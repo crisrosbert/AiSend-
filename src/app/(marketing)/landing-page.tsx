@@ -29,16 +29,16 @@ import { WhatsAppVsEmail } from '@/components/marketing/whatsapp-vs-email'
  */
 
 const BROADCAST_BULLETS = [
-  { title: '8+ Powerful Messaging Categories', body: 'Send Promotions, Offers, Coupon codes, Carousels and More- Risk-Free!' },
-  { title: 'Add CTAs. Drive 3x Conversions', body: 'Turn conversations into conversions with eye-catching CTA and Quick Reply buttons' },
-  { title: 'Schedule your WhatsApp messages', body: 'Streamline your work, Schedule Broadcasts 2 months ahead of time' },
+  { title: 'Marketing, utility and service messages', body: 'Send offers, updates and reminders using templates approved by WhatsApp, to contacts who opted in.' },
+  { title: 'Add buttons that make replying easy', body: 'Add call-to-action and quick-reply buttons to your templates, so customers can respond in one tap.' },
+  { title: 'Schedule your broadcasts', body: 'Plan campaigns ahead and send them at the right time.' },
 ]
 
 const METRICS = [
-  { n: '98%', label: 'Open Rates' },
-  { n: '45-60%', label: 'Click Rates' },
-  { n: '2.6Bn+', label: 'Active Users' },
-  { n: '70%', label: 'Engagement Rate' },
+  { n: 'Opt-in', label: 'Messages go only to people who agreed' },
+  { n: 'Templates', label: 'Approved by WhatsApp before sending' },
+  { n: 'One inbox', label: 'Shared by your whole team' },
+  { n: 'AI agent', label: 'Answers first, hands over to a person' },
 ]
 
 const ADVANCED_CARDS = [
@@ -78,7 +78,7 @@ const HUB_CHECKS = [
   { strong: 'Reporting that adds up', rest: ', instead of five dashboards that disagree.' },
 ]
 
-const CAMPAIGN_STATS = ['98.4% Delivered', '68.2% Opened', '24.8% Click-Through']
+const CAMPAIGN_STATS = ['Delivered', 'Read', 'Replied']
 
 const AGENT_TAB_CHECKS = [
   'Asks the two or three things you actually need before a call',
@@ -90,9 +90,9 @@ const AGENT_TAB_CHECKS = [
 const FAQS = [
   { q: 'What does PerfChat do?', a: 'PerfChat provides businesses with a WhatsApp marketing software they can use to Broadcast & automate messages, run Click to WhatsApp Ads, build Chatbots, showcase catalogues, provide multi-agent Live chat support, collect payments within WhatsApp and much more.' },
   { q: 'Does PerfChat use the official WhatsApp API?', a: 'PerfChat is built on the official WhatsApp Business Platform (Cloud API) and connects your own WhatsApp Business Account through Meta\'s Embedded Signup. We are not run by Meta or WhatsApp.' },
-  { q: 'Does PerfChat offer a FREE account?', a: 'Yes. PerfChat offers a FREE forever plan, providing businesses with free access to the WhatsApp Business API. This plan is perfect for small and medium-sized businesses to start their WhatsApp marketing journey with zero upfront costs.' },
-  { q: 'Is there any WhatsApp Business API procurement fee for a brand/business?', a: "No. There is no Setup fee, just a subscription fee. PerfChat doesn't charge a single penny to procure the WhatsApp Business API for a Brand/Business. Businesses can procure the API completely free through PerfChat." },
-  { q: 'How do you handle Customer Support?', a: 'We have a dedicated customer support team available via Live Chat, Email, Phone, and Zoom, ready to assist our customers with any questions or support they may need.' },
+  { q: 'Does PerfChat offer a free account?', a: 'You can create an account and explore PerfChat before choosing a plan. Plan details are shown inside the app. WhatsApp message charges are set by Meta and are separate from PerfChat.' },
+  { q: 'Is there a WhatsApp Business API setup fee?', a: 'Meta does not charge to connect an account through Embedded Signup, but it charges for some message types. Any PerfChat plan fees are shown in the app. Message charges from WhatsApp are separate.' },
+  { q: 'How do I get support?', a: 'Email admin@performancemktg.net or message us on WhatsApp at +91 87078 79485. You can also use the Contact page.' },
   { q: 'What is the Cost of Broadcasting messages?', a: 'WhatsApp charges per message at rates set by Meta, which depend on the message category (marketing, utility, authentication) and the recipient\'s country. Check Meta\'s current WhatsApp Business pricing page for exact rates. Replies inside the customer service window are free of charge.' },
   { q: 'How many messages can I Broadcast in a day to my customers?', a: 'Your daily sending limit is set by Meta based on your WhatsApp Business Account\'s verification status and message quality, and it can grow over time as you send good-quality messages. You can see your current limit in your Meta Business settings.' },
 ]
@@ -128,7 +128,7 @@ export default function LandingPage() {
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1B6B4A] to-[#6FD9A0]">Now Your Sales Can Be</span> Too
                   </h1>
                   <p className="mt-6 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed">
-                    Broadcast campaigns to millions, automate conversations with intelligent AI agents, collect seamless in-chat payments, and turn more chats into customers with the official WhatsApp Business Platform.
+                    Broadcast campaigns to your opted-in contacts, automate conversations with intelligent AI agents, collect seamless in-chat payments, and turn more chats into customers with the official WhatsApp Business Platform.
                   </p>
                   <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-bold text-base px-8 py-4 rounded-xl shadow-lg hover:shadow-[#1B6B4A]/25 transition-all duration-200 transform hover:-translate-y-0.5" href="/signup">
@@ -198,7 +198,7 @@ export default function LandingPage() {
                   </div>
                   <div className="mt-10">
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-semibold text-base px-7 py-3 rounded-lg shadow-sm hover:shadow transition-colors" href="/signup">
-                      Start for FREE <span className="ml-2">→</span>
+                      Get started <span className="ml-2">→</span>
                     </Link>
                   </div>
                 </div>
@@ -222,7 +222,7 @@ export default function LandingPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                   <div className="order-2 lg:order-1">
                     <h3 className="text-2xl sm:text-3xl font-bold">Run AI powered Ads that Click to WhatsApp</h3>
-                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Run Ads on Facebook &amp; Instagram that land on WhatsApp. 5X Your lead generations &amp; 2-3X Conversions Instantly!</p>
+                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Run ads on Facebook &amp; Instagram that land on WhatsApp, and bring every lead into one inbox.</p>
                     <p className="mt-3 text-base text-gray-600 leading-relaxed">Run Ads from PerfChat, get quality leads with AI &amp; conversions API, smartly segregate your leads and build Chatbot Flows to automate everything!</p>
                     <div className="mt-6">
                       <a className="inline-flex items-center text-[#1B6B4A] hover:text-emerald-700 font-semibold text-base group" href="/signup">Explore <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span></a>
@@ -248,7 +248,7 @@ export default function LandingPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                   <div className="order-2 lg:order-1">
                     <h3 className="text-2xl sm:text-3xl font-bold">Collect Payments on WhatsApp</h3>
-                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Collect Payments now on WhatsApp seamlessly with WhatsApp Pay and other modes of payment (Razorpay, Payu etc) and grow your revenue.</p>
+                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Share payment links in your WhatsApp chats, so customers can pay without leaving the conversation.</p>
                     <div className="mt-6">
                       <a className="inline-flex items-center text-[#1B6B4A] hover:text-emerald-700 font-semibold text-base group" href="/signup">Explore <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span></a>
                     </div>
@@ -282,7 +282,7 @@ export default function LandingPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
                 <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Advanced Features that Drive Conversions</h2>
-                <p className="mt-3 text-base sm:text-lg text-gray-600">3X Your revenues using PerfChat Marketing Platform</p>
+                <p className="mt-3 text-base sm:text-lg text-gray-600">Tools that help you turn more conversations into customers</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {ADVANCED_CARDS.map((c) => (
@@ -319,8 +319,8 @@ export default function LandingPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 lg:p-16 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-7">
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Start WhatsApp Marketing in 10 Minutes</h2>
-                  <p className="mt-4 text-base sm:text-lg text-gray-600">PerfChat Platform is powered by Official Whatsapp Business APIs and is in alignment with all Whatsapp Rules.</p>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Start WhatsApp Marketing in Minutes</h2>
+                  <p className="mt-4 text-base sm:text-lg text-gray-600">PerfChat is built on the WhatsApp Business Platform. You stay responsible for following WhatsApp's policies, and we build the product to help you do that.</p>
                   <div className="mt-8 space-y-4">
                     {PREFOOTER_ITEMS.map((item) => (
                       <div key={item.title} className="flex items-start">
@@ -334,7 +334,7 @@ export default function LandingPage() {
                   </div>
                   <div className="mt-8">
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-semibold text-base px-8 py-3.5 rounded-lg shadow transition-colors" href="/signup">
-                      Start Now for FREE <span className="ml-2">→</span>
+                      Get started now <span className="ml-2">→</span>
                     </Link>
                   </div>
                 </div>
@@ -401,7 +401,7 @@ export default function LandingPage() {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#1B6B4A]">CAMPAIGNS</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-                  Personal campaigns on <span className="text-[#1B6B4A]">WhatsApp</span>, sent to thousands at once
+                  Personal campaigns on <span className="text-[#1B6B4A]">WhatsApp</span>, sent to your opted-in contacts at once
                 </h2>
                 <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">Write it once with the customer&apos;s name, order and city filled in automatically. Meta reviews the template, we handle the sending, and every reply lands back in your shared inbox.</p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -478,7 +478,7 @@ export default function LandingPage() {
                     <div className="space-y-3 text-xs sm:text-sm">
                       <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Hi there! Welcome to PerfChat How many contacts do you plan to message monthly?</div>
                       <div className="bg-[#1B6B4A] text-[#fff] p-3 rounded-2xl rounded-tr-none ml-auto max-w-[80%]">Around 50,000 customers for our upcoming festive promotion.</div>
-                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Perfect! Based on your volume, you qualify for our Enterprise API tier with unlimited broadcast speed. Would you like to schedule a quick 10-minute demo today?</div>
+                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Thanks! Based on your volume, we can suggest the right setup. Would you like to schedule a quick 10-minute demo today? (Sample conversation)</div>
                       <div className="flex gap-2 pt-2">
                         <button className="flex-1 bg-emerald-50 text-[#1B6B4A] border border-emerald-200 py-2 rounded-lg font-semibold text-xs" type="button">📅 Book 2:30 PM Demo</button>
                         <button className="flex-1 bg-white text-gray-700 border border-gray-200 py-2 rounded-lg font-semibold text-xs" type="button">💬 Talk to Human</button>

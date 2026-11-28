@@ -17,7 +17,7 @@ export default function TermsPage() {
     <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: October 2026">
       <p>
         These Terms &amp; Conditions (&quot;Terms&quot;) govern your access to and use of the
-        <strong> PerfChat</strong> platform (the &quot;Service&quot;). By creating an account or
+        <strong> PerfChat</strong> platform (the &quot;Service&quot;), operated by <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg). By creating an account or
         using the Service, you agree to these Terms. If you do not agree, do not use the Service.
       </p>
 

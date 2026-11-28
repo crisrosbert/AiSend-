@@ -8,15 +8,15 @@
 //   videos — a YouTube or Vimeo link, or a direct https:// .mp4 / .webm
 // Leave '' and the spot shows a placeholder (big slots) or an icon (cards).
 //
-// Testimonial `company` still says "[Company Name]" — the doc's own
-// placeholder. Replace it with each customer's real company before launch.
+// Social-proof blocks (logos, statistics, testimonials, case studies) were removed
+// because they could not be verified. Add real ones back only with proof.
 
 import type { LandingContent } from '@/lib/landing/types'
 
 const content: LandingContent = {
   slug: 'whatsapp-business-api',
   seo: {
-    title: 'Get the Official WhatsApp Business API. Free to Start.',
+    title: 'WhatsApp Business API with PerfChat',
     description:
       'Run broadcasts, automate notifications, build AI-powered agents, and manage customer support on WhatsApp, all at scale with PerformanceMktg.',
   },
@@ -26,36 +26,14 @@ const content: LandingContent = {
   sections: [
     {
       type: 'hero',
-      title: 'Get the Official WhatsApp Business API. Free to Start.',
+      title: 'WhatsApp Business API with PerfChat',
       lead: 'Run broadcasts, automate notifications, build AI-powered agents, and manage customer support on WhatsApp, all at scale with PerformanceMktg.',
       subtitle: 'WhatsApp API Without the Headache',
-      body: 'Get official WhatsApp API access with no hidden fees, no messy setup, and everything you need to turn WhatsApp into a powerful business channel.',
-      primaryCta: { label: 'Get FREE WhatsApp API', href: '/signup' },
+      body: 'Connect your WhatsApp Business account through Meta\'s Embedded Signup and manage broadcasts, chats and automation from one workspace. WhatsApp message charges are set by Meta.',
+      primaryCta: { label: 'Get started', href: '/signup' },
       secondaryCta: { label: 'Book a Demo', href: '/contact' },
       image: '',
       imageAlt: 'PerformanceMktg WhatsApp Business API dashboard',
-    },
-
-    {
-      type: 'logos',
-      title: 'Loved by Founders & Marketers',
-      body: 'PerformanceMktg helps businesses use the Official WhatsApp Business API to reach customers, automate conversations, and manage support at scale.',
-      image: '',
-      imageAlt: 'Logos of businesses using PerformanceMktg',
-    },
-
-    {
-      type: 'stats',
-      title: 'Why WhatsApp in 2026?',
-      body: 'WhatsApp is not only a messaging application. It integrates news from the business, customer interactions, and even support into one application.',
-      stats: [
-        { value: '98%', label: 'Open Rate' },
-        { value: '45–60%', label: 'Click Rate' },
-        { value: '2.6B+', label: 'Active Users' },
-        { value: '70%', label: 'Engagement Rate' },
-      ],
-      image: '',
-      imageAlt: 'WhatsApp engagement statistics',
     },
 
     {
@@ -154,7 +132,7 @@ const content: LandingContent = {
       type: 'video',
       id: 'setup',
       title: 'Ready to Put WhatsApp to Work?',
-      body: 'Get started for FREE and see how easy the setup can be.',
+      body: 'Create an account and see how the setup works.',
       cta: 'Watch the 10-Minute Setup →',
       video: '',
       videoTitle: 'Watch the 10-Minute Setup',
@@ -195,8 +173,8 @@ const content: LandingContent = {
         },
         {
           icon: 'badge-check',
-          title: 'Get Your Official WhatsApp Blue Tick',
-          body: "Give your business profile a more trusted look with WhatsApp's official verification. It helps customers know they are talking to the right business.",
+          title: 'Apply for a verified business profile',
+          body: "WhatsApp decides which businesses get a verified (green tick) badge. We can help you prepare your profile and application, but approval is up to Meta.",
         },
         {
           icon: 'bar-chart',
@@ -302,78 +280,10 @@ const content: LandingContent = {
     },
 
     {
-      type: 'testimonials',
-      title: 'Hear It From Businesses Like Yours',
-      body: 'Trusted by businesses using WhatsApp to reach, engage, and support their customers.',
-      items: [
-        {
-          headline: '“WhatsApp has become much easier to manage.”',
-          quote:
-            '“PerformanceMktg made it easier for our team to manage WhatsApp conversations and stay connected with customers.”',
-          name: 'Priyanka',
-          role: 'Marketing Manager',
-          company: '[Company Name]',
-          avatar: '',
-        },
-        {
-          headline: '“We can reach more customers, faster.”',
-          quote:
-            '“From campaigns to customer updates, PerformanceMktg helps us handle our WhatsApp communication without the usual back-and-forth.”',
-          name: 'Piyush',
-          role: 'Business Head',
-          company: '[Company Name]',
-          avatar: '',
-        },
-        {
-          headline: '“Our team saves a lot of time.”',
-          quote:
-            '“The automation features have taken care of many repetitive tasks. Our team can now spend more time on customers and less time on manual work.”',
-          name: 'Swastik',
-          role: 'Founder',
-          company: '[Company Name]',
-          avatar: '',
-        },
-      ],
-    },
-
-    {
-      type: 'cards',
-      id: 'case-studies',
-      title: 'See How Brands Use WhatsApp to Grow',
-      body: 'Real businesses. Real use cases. See how companies are using WhatsApp Business API for sales, support, lead generation, and everyday customer communication.',
-      columns: 3,
-      variant: 'media',
-      cta: 'Explore Case Study →',
-      items: [
-        {
-          title: 'Delhi Transport Corporation',
-          body: 'See how Delhi Transport Corporation used WhatsApp to make bus ticket booking easier for passengers.',
-          image: '',
-          video: '',
-          href: '/contact',
-        },
-        {
-          title: 'PhysicsWallah',
-          body: 'See how the EdTech platform used WhatsApp to connect with more students and generate leads through WhatsApp campaigns.',
-          image: '',
-          video: '',
-          href: '/contact',
-        },
-        {
-          title: 'IndiaMART',
-          body: 'See how IndiaMART used WhatsApp to simplify customer communication, reduce manual work, and improve conversions.',
-          image: '',
-          video: '',
-          href: '/contact',
-        },
-      ],
-    },
-
-    {
       type: 'cta',
       title: 'Ready to Make WhatsApp Work Harder?',
-      body: 'Get started with WhatsApp Business API for FREE. No credit card. No fuss.',
-      cta: { label: 'Get Started for FREE →', href: '/signup' },
+      body: 'Create a PerfChat account and connect your WhatsApp Business number.',
+      cta: { label: 'Get started →', href: '/signup' },
       image: '',
       imageAlt: 'Get started with the WhatsApp Business API',
     },

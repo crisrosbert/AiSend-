@@ -238,7 +238,7 @@ export const FEATURES: FeaturePage[] = [
     industries: ['ecommerce-d2c', 'real-estate', 'education'],
     tools: [T.widget, T.bot],
     guides: [
-      { label: 'WhatsApp Business API guide', href: '/blog/whatsapp-business-api-guide' },
+      { label: 'WhatsApp Business API guide', href: '/blog/official-whatsapp-business-api' },
       { label: 'What is a BSP?', href: '/blog/whatsapp-business-solution-provider-bsp' },
     ],
     faq: [

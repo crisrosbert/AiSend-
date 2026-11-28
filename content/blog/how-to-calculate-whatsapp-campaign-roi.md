@@ -81,4 +81,4 @@ The break-even conversion is the share of responders who must buy for the campai
 
 # Try it with your numbers
 
-Open the free [WhatsApp vs SMS vs email ROI calculator](/tools/whatsapp-roi-calculator), enter your own figures and see the profit, the return and the break-even for each channel. For help sending approved messages to opted-in contacts, read the [guide to the WhatsApp Business API](/blog/whatsapp-business-api-guide).
+Open the free [WhatsApp vs SMS vs email ROI calculator](/tools/whatsapp-roi-calculator), enter your own figures and see the profit, the return and the break-even for each channel. For help sending approved messages to opted-in contacts, read the [guide to the WhatsApp Business API](/blog/official-whatsapp-business-api).

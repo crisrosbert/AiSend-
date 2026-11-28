@@ -68,4 +68,4 @@ The wording is fixed by Meta. You choose whether to add the security reminder an
 
 The free [WhatsApp template generator](/tools/whatsapp-template-generator) has an example for each category. Pick one, change the wording to suit your business, and the checker will warn you if a utility template starts to sound like a promotion.
 
-For the wider picture of how templates fit into the platform, read our [guide to the WhatsApp Business API](/blog/whatsapp-business-api-guide).
+For the wider picture of how templates fit into the platform, read our [guide to the WhatsApp Business API](/blog/official-whatsapp-business-api).

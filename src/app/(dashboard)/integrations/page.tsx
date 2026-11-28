@@ -65,7 +65,7 @@ interface CategoryNav {
 
 const CATEGORIES: CategoryNav[] = [
   { value: "all", label: "Discover", icon: LayoutGrid },
-  { value: "whatsapp-pay", label: "WhatsApp Pay", icon: Wallet },
+  { value: "whatsapp-pay", label: "Payments", icon: Wallet },
   { value: "store-setup", label: "Store Setup", icon: Settings2 },
 ];
 

@@ -1,6 +1,6 @@
 ---
 title: WhatsApp Business Bulk Message Sender (Official)
-description: Send bulk WhatsApp messages with the official Business API. Approved templates, scheduling, analytics and no ban risk. Start free with PerfChat.
+description: Send bulk WhatsApp messages with the official Business API. Approved templates, scheduling, analytics and consent-based sending. Start free with PerfChat.
 date: 2026-10-20
 author: Team PerfChat
 category: Bulk Messaging

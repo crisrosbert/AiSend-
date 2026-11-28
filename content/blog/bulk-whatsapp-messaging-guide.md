@@ -28,8 +28,6 @@ Your customers are already on WhatsApp. That makes it easier to reach them where
 
 Use WhatsApp to share updates, promote products, answer queries, and drive customers towards action.
 
-**98%** Open Rate **45–60%** Click Rate **2.60Bn+** Active Users **70%** Engagement Rate
-
 ## WhatsApp Broadcast Features
 
 

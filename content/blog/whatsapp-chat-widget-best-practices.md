@@ -47,4 +47,4 @@ Change one thing at a time and give each change a few weeks. That way you learn 
 
 # Make the button now
 
-The free [WhatsApp chat button generator](/tools/whatsapp-chat-widget) lets you set all of this and preview it live. If you need the basic steps first, read [how to add a chat button to your website](/blog/add-whatsapp-chat-button-to-website). To handle the chats once they arrive, see the [guide to the WhatsApp Business API](/blog/whatsapp-business-api-guide).
+The free [WhatsApp chat button generator](/tools/whatsapp-chat-widget) lets you set all of this and preview it live. If you need the basic steps first, read [how to add a chat button to your website](/blog/add-whatsapp-chat-button-to-website). To handle the chats once they arrive, see the [guide to the WhatsApp Business API](/blog/official-whatsapp-business-api).

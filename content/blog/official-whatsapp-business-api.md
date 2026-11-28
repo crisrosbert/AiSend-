@@ -30,8 +30,6 @@ PerformanceMktg helps businesses use the Official WhatsApp Business API to reach
 
 WhatsApp is not only a messaging application. It integrates news from the business, customer interactions, and even support into one application.
 
-98% Open Rate 45–60% Click Rate 2.6B+ Active Users 70% Engagement Rate
-
 ## WhatsApp Business or WhatsApp API? Know the Difference.
 
 

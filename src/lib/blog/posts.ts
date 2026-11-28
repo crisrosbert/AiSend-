@@ -23,6 +23,19 @@ import { FrontmatterError, parseFrontmatter } from './frontmatter'
 import { parseMarkdown, plainText, type Block } from './markdown'
 import { TOOL_SLUGS } from './tool-catalog'
 
+/**
+ * Our own cover images live in public/covers/. If a post points at one that has not been
+ * uploaded yet, show the post without a cover instead of a broken image. Links to other
+ * hosts are left alone.
+ */
+function coverFileExists(url: string | undefined): boolean {
+  if (!url) return false
+  const m = url.match(/^https:\/\/app\.performancemktg\.net\/(covers\/[^?#\s]+)$/)
+  if (!m) return true
+  return existsSync(path.join(process.cwd(), 'public', m[1]))
+}
+
+
 export interface TocItem {
   id: string
   text: string
@@ -230,8 +243,8 @@ export function parsePost(file: string, source: string): Post {
     author,
     category,
     tags: rawTags ?? [],
-    ...(cover ? { cover, coverAlt } : {}),
-    ...(cover && coverMobile ? { coverMobile } : {}),
+    ...(coverFileExists(cover) ? { cover, coverAlt } : {}),
+    ...(coverFileExists(cover) && coverFileExists(coverMobile) && coverMobile ? { coverMobile } : {}),
     draft: draftRaw === 'true',
     hideDate: hideDateRaw === 'true',
     accordion: accordionRaw === 'true',

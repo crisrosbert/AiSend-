@@ -449,7 +449,7 @@ export default function DashboardPage() {
             ₹0.00
           </div>
           <p className="mt-1 text-[12.5px]" style={{ color: "var(--ink-2)" }}>
-            Run Click-to-WhatsApp ads on Facebook &amp; Instagram directly from PerfChat.
+            Track leads from Click-to-WhatsApp ads you run on Meta.
           </p>
           <Button
             render={<Link href="/ads" />}

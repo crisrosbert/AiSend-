@@ -54,15 +54,15 @@ WhatsApp helps businesses:
 
 - Drive more clicks and conversions
 
-### 98% Open Rates
+### High visibility
 
 Messages on WhatsApp are hard to miss.
 
-### 45–60% Click Rates
+### Clear calls to action
 
 Give customers a clear reason to click, and make the next step easy.
 
-### 2.6B+ Users
+### A large audience
 
 Your customers are already on WhatsApp. Meet them there.
 
@@ -386,9 +386,9 @@ It depends on your usage and the WhatsApp pricing that applies to your messages.
 
 PerformanceMktg works with the Official WhatsApp Business API. This gives businesses a reliable way to manage WhatsApp marketing and customer conversations.
 
-### Is there a free trial?
+### Is there a free plan?
 
-Yes. You can try PerformanceMktg before deciding on a paid plan. It is a simple way to see if it fits your business.
+Yes. PerfChat has a Free plan with limits, so you can see if it fits your business before choosing a paid plan.
 
 ### How effective is WhatsApp marketing?
 

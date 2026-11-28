@@ -79,7 +79,7 @@ Two or more "yes" answers means your number is at risk.
 
 ## Safe way to send bulk WhatsApp messages: the official API
 
-The WhatsApp Business API is the official channel Meta provides for businesses that need to message at scale. You access it through a Business Solution Provider, also called a BSP. PerfChat is a Meta Business Solution Partner, so your campaigns run on the official platform instead of a workaround.
+The WhatsApp Business API is the official channel Meta provides for businesses that need to message at scale. You access it through a Business Solution Provider, also called a BSP. PerfChat is built on the official WhatsApp Business Platform, so your campaigns run on the official platform instead of a workaround.
 
 With the official API:
 

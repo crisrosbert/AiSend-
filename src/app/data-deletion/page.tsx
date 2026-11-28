@@ -61,7 +61,7 @@ function describe(status: string): { headline: string; detail: string; tone: 'do
       return {
         headline: 'There was nothing to delete',
         detail:
-          'We received your request, but no PerfChat account was linked to your Facebook profile. No data about you is held.',
+          'We received your request, but we could not match it to a PerfChat account using the Facebook profile ID Meta sent us. That can happen if your account was connected without a recorded Facebook ID, so we cannot yet confirm that no data is held about you. To make sure everything is removed, please email admin@performancemktg.net from the address on your PerfChat account (or quote your confirmation code) and we will delete it by hand.',
         tone: 'done',
       }
     case 'processing':

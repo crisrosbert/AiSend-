@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { buildOptInFields, buildOptOutFields } from '@/lib/optin/consent'
 
 export async function POST(request: Request) {
   try {
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
       const { error } = await supabase
         .from('contacts')
         .update({
-          opted_out_at: new Date().toISOString(),
-          opt_out_keyword: 'MANUAL',
+          // One helper writes opt_in_status + opt_out_at + opted_out_at together (A-14).
+          ...buildOptOutFields('MANUAL'),
           updated_at: new Date().toISOString(),
         })
         .eq('id', contact_id)
@@ -61,8 +62,8 @@ export async function POST(request: Request) {
       const { error } = await supabase
         .from('contacts')
         .update({
-          opted_out_at: null,
-          opt_out_keyword: null,
+          // Owner explicitly re-subscribes the contact; clears every opt-out marker.
+          ...buildOptInFields('manual_reopt_in', new Date(), 'Re-subscribed manually by account owner'),
           updated_at: new Date().toISOString(),
         })
         .eq('id', contact_id)

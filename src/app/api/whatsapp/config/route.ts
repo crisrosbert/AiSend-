@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { verifyPhoneNumber } from '@/lib/whatsapp/meta-api'
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { currentBusinessId } from '@/lib/business/server'
+import { GRAPH_BASE_URL } from '@/lib/meta/graph-version'
+import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
 
 /**
  * GET /api/whatsapp/config
@@ -16,6 +18,8 @@ import { currentBusinessId } from '@/lib/business/server'
  *   { connected: false, reason: 'no_config',        message: '...' }
  *   { connected: false, reason: 'token_corrupted',  message: '...', needs_reset: true }
  *   { connected: false, reason: 'meta_api_error',   message: '...' }
+ *   { connected: false, reason: 'disconnected',     message: '...', needs_connect: true }
+ *   { connected: false, reason: 'reconnect_required', message: '...', needs_reconnect: true }  (Graph error 190)
  */
 export async function GET() {
   try {
@@ -32,7 +36,7 @@ export async function GET() {
 
     const { data: config, error: configError } = await supabase
       .from('whatsapp_config')
-      .select('phone_number_id, access_token, status')
+      .select('id, phone_number_id, access_token, status')
       .eq('user_id', user.id)
       .maybeSingle()
 
@@ -50,6 +54,19 @@ export async function GET() {
           connected: false,
           reason: 'no_config',
           message: 'No WhatsApp configuration saved yet. Fill in the form and click Save Configuration.',
+        },
+        { status: 200 }
+      )
+    }
+
+    // Disconnected by the owner (or after Graph error 190): no token to test.
+    if (config.status === 'disconnected' || !config.access_token) {
+      return NextResponse.json(
+        {
+          connected: false,
+          reason: 'disconnected',
+          needs_connect: true,
+          message: 'WhatsApp is disconnected. Use "Connect WhatsApp" to link your number again.',
         },
         { status: 200 }
       )
@@ -84,6 +101,21 @@ export async function GET() {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown Meta API error'
       console.error('[whatsapp/config GET] Meta API verification failed:', message)
+      // A-25: Graph error 190 = token expired/revoked. Flip to disconnected and
+      // ask the user to reconnect instead of showing a raw Meta error.
+      const mapped = mapMetaError(err)
+      if (mapped.needsReconnect) {
+        await markDisconnectedOnAuthError(supabase, { configId: config.id }, err)
+        return NextResponse.json(
+          {
+            connected: false,
+            reason: 'reconnect_required',
+            needs_reconnect: true,
+            message: mapped.userMessage,
+          },
+          { status: 200 }
+        )
+      }
       return NextResponse.json(
         {
           connected: false,
@@ -188,6 +220,12 @@ export async function POST(request: Request) {
 
       if (updateError) {
         console.error('Error updating whatsapp_config:', updateError)
+        if (updateError.code === '23505') {
+          return NextResponse.json(
+            { error: 'This WhatsApp number is already connected to another account.' },
+            { status: 409 }
+          )
+        }
         return NextResponse.json(
           { error: 'Failed to update configuration' },
           { status: 500 }
@@ -212,6 +250,12 @@ export async function POST(request: Request) {
 
       if (insertError) {
         console.error('Error inserting whatsapp_config:', insertError)
+        if (insertError.code === '23505') {
+          return NextResponse.json(
+            { error: 'This WhatsApp number is already connected to another account.' },
+            { status: 409 }
+          )
+        }
         return NextResponse.json(
           { error: 'Failed to save configuration' },
           { status: 500 }
@@ -229,9 +273,15 @@ export async function POST(request: Request) {
 /**
  * DELETE /api/whatsapp/config
  *
- * Removes the authenticated user's WhatsApp configuration row.
- * Used by the "Reset Configuration" button to recover from a corrupted
- * encrypted token (mismatched ENCRYPTION_KEY across environments).
+ * "Disconnect WhatsApp". Does NOT delete the row or any contacts/messages:
+ *   1. best effort: DELETE /{waba_id}/subscribed_apps with the stored token so
+ *      Meta stops posting this WABA's webhooks to our app (A-10). Failure here
+ *      (expired token, undecryptable token, network) never blocks step 2.
+ *   2. status = 'disconnected' and access_token = NULL (the token is gone from
+ *      our database; two_step_pin is kept so the same number can be reconnected).
+ *
+ * Also covers the old "Reset Configuration" recovery for an undecryptable token.
+ * Requires access_token to be nullable (migration 011).
  */
 export async function DELETE() {
   try {
@@ -246,20 +296,55 @@ export async function DELETE() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { error: deleteError } = await supabase
+    const { data: config } = await supabase
       .from('whatsapp_config')
-      .delete()
+      .select('id, waba_id, access_token')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (!config) {
+      return NextResponse.json({ success: true, unsubscribed: false, already_disconnected: true })
+    }
+
+    // 1) Best-effort unsubscribe our app from the customer's WABA.
+    let unsubscribed = false
+    if (config.waba_id && config.access_token) {
+      try {
+        const token = decrypt(config.access_token)
+        const res = await fetch(`${GRAPH_BASE_URL}/${encodeURIComponent(config.waba_id)}/subscribed_apps`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        unsubscribed = res.ok
+        if (!res.ok) {
+          console.warn('[whatsapp/config DELETE] unsubscribe returned HTTP', res.status)
+        }
+      } catch {
+        // Never log the error object: it could carry request details.
+        console.warn('[whatsapp/config DELETE] unsubscribe skipped (token unusable or network error)')
+      }
+    }
+
+    // 2) Mark disconnected and drop the token. Keep contacts/messages/config row.
+    const { error: updateError } = await supabase
+      .from('whatsapp_config')
+      .update({
+        status: 'disconnected',
+        access_token: null,
+        verify_token: null,
+        updated_at: new Date().toISOString(),
+      })
       .eq('user_id', user.id)
 
-    if (deleteError) {
-      console.error('Error deleting whatsapp_config:', deleteError)
+    if (updateError) {
+      console.error('Error disconnecting whatsapp_config:', updateError)
       return NextResponse.json(
-        { error: 'Failed to delete configuration' },
+        { error: 'Failed to disconnect WhatsApp' },
         { status: 500 }
       )
     }
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, unsubscribed })
   } catch (error) {
     console.error('Error in WhatsApp config DELETE:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

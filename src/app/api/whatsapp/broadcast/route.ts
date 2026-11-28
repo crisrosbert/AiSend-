@@ -31,8 +31,17 @@ import {
   deductCredits,
 } from '@/lib/billing/credits'
 import { filterBroadcastPhones } from '@/lib/optin/manager'
+import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
 import { verifyCron } from '@/lib/cron/auth'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
+
+/**
+ * Retrying other number formats re-addresses a message to a number the user
+ * did not give us. Only valid with Meta's sandbox test numbers, so it is
+ * off in production unless ALLOW_PHONE_VARIANTS=true is set explicitly.
+ */
+const ALLOW_PHONE_VARIANTS =
+  process.env.NODE_ENV !== 'production' || process.env.ALLOW_PHONE_VARIANTS === 'true'
 
 interface BroadcastResult {
   phone: string
@@ -147,16 +156,23 @@ export async function POST(request: Request) {
       )
     }
 
-    // ── OPT-IN GUARD (compliance safety net) ──────────────────────
-    // Filter out recipients who have opted out (replied STOP). This is
-    // the legally-required, number-protecting step. Default mode blocks
-    // ONLY opted-out contacts so it won't accidentally block untagged
-    // contacts. To tighten to "opted-in only", change 'block_opted_out'
-    // to 'require_opted_in' below (do this once warm contacts are tagged).
+    // ── CONSENT GUARD (compliance safety net, A-04 / A-13 / A-14) ──
+    // Marketing templates (and any template whose category is unknown)
+    // go ONLY to contacts recorded as opted in. Utility / authentication
+    // templates go to everyone who has not opted out (STOP). The same
+    // rule lives in src/lib/optin/can-message.ts.
+    const category = await getTemplateCategory(
+      supabase,
+      user.id,
+      template_name,
+      template_language || undefined,
+    )
+    const consentMode =
+      category === 'marketing' ? 'require_opted_in' : 'block_opted_out'
     const optinGuard = await filterBroadcastPhones(
       user.id,
       recipients.map((r) => r.phone),
-      'block_opted_out',
+      consentMode,
     )
     const blockedSet = new Set(optinGuard.blocked.map((b) => b.phone))
     const skippedResults: BroadcastResult[] = optinGuard.blocked.map((b) => ({
@@ -164,6 +180,20 @@ export async function POST(request: Request) {
       status: 'skipped',
       error: `Skipped: ${b.reason}`,
     }))
+    // Close out the campaign rows of excluded recipients so 'pending' keeps
+    // meaning "not tried yet" and the sweep never loops on them.
+    if (broadcast_id) {
+      for (const r of recipients) {
+        if (!r.contact_id || !blockedSet.has(r.phone)) continue
+        const reason = optinGuard.blocked.find((b) => b.phone === r.phone)?.reason ?? 'consent'
+        const { error: skipErr } = await supabase
+          .from('broadcast_recipients')
+          .update({ status: 'failed', error_message: `Skipped: ${reason}`.slice(0, 500) })
+          .eq('broadcast_id', broadcast_id)
+          .eq('contact_id', r.contact_id)
+        if (skipErr) console.error('[broadcast] could not mark skipped recipient:', skipErr.message)
+      }
+    }
     // Keep only recipients that passed the guard.
     recipients = recipients.filter((r) => !blockedSet.has(r.phone))
 
@@ -175,7 +205,10 @@ export async function POST(request: Request) {
         failed: 0,
         skipped: skippedResults.length,
         results: skippedResults,
-        message: 'All recipients were skipped (opted out or not eligible).',
+        message:
+          category === 'marketing'
+            ? 'All recipients were skipped (no recorded opt-in, or opted out). Marketing messages go only to opted-in contacts.'
+            : 'All recipients were skipped (opted out or not eligible).',
       })
     }
 
@@ -193,15 +226,15 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
+    if (config.status === 'disconnected' || !config.access_token) {
+      return NextResponse.json(
+        { error: 'WhatsApp is disconnected. Please reconnect WhatsApp in Settings.', code: 'WHATSAPP_DISCONNECTED' },
+        { status: 409 }
+      )
+    }
     const accessToken = decrypt(config.access_token)
 
     const orgId = await getOrgIdForUser(supabase, user.id)
-    const category = await getTemplateCategory(
-      supabase,
-      user.id,
-      template_name,
-      template_language || undefined,
-    )
     const unitPrice = priceForCategory(category)
     if (unitPrice > 0) {
       if (!orgId) {
@@ -236,7 +269,17 @@ export async function POST(request: Request) {
     let failedCount = 0
     let totalCharged = 0
     let stoppedForCredits = false
+    let stoppedForAuth = false
     for (const recipient of recipients) {
+      if (stoppedForAuth) {
+        results.push({
+          phone: recipient.phone,
+          status: 'failed',
+          error: 'WhatsApp connection expired - reconnect in Settings',
+        })
+        failedCount++
+        continue
+      }
       if (stoppedForCredits) {
         results.push({
           phone: recipient.phone,
@@ -256,7 +299,9 @@ export async function POST(request: Request) {
         failedCount++
         continue
       }
-      const variants = phoneVariants(sanitized)
+      // A-19: alternative number formats are a sandbox/test-number workaround
+      // only. In production we send to exactly the number the user supplied.
+      const variants = ALLOW_PHONE_VARIANTS ? phoneVariants(sanitized) : [sanitized]
       let sentMessageId: string | null = null
       let lastError: string | null = null
       for (const variant of variants) {
@@ -273,8 +318,15 @@ export async function POST(request: Request) {
           lastError = null
           break
         } catch (error) {
+          const mapped = mapMetaError(error)
           const errorMessage =
-            error instanceof Error ? error.message : 'Unknown error'
+            mapped.appCode !== 'META_ERROR'
+              ? `${mapped.userMessage} (code ${mapped.code})`
+              : error instanceof Error ? error.message : 'Unknown error'
+          if (mapped.needsReconnect) {
+            await markDisconnectedOnAuthError(supabase, { configId: config.id }, error)
+            stoppedForAuth = true
+          }
           if (!isRecipientNotAllowedError(errorMessage)) {
             lastError = errorMessage
             break

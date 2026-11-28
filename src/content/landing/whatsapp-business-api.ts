@@ -6,7 +6,7 @@
 // Pictures and videos are URLs: paste a link between the quotes.
 //   images — any https:// PNG / JPG / WebP / SVG link
 //   videos — a YouTube or Vimeo link, or a direct https:// .mp4 / .webm
-// Leave '' and the spot shows a placeholder (big slots) or an icon (cards).
+// Leave '' and the spot is simply left out (no placeholder is shown).
 //
 // Social-proof blocks (logos, statistics, testimonials, case studies) were removed
 // because they could not be verified. Add real ones back only with proof.
@@ -60,7 +60,7 @@ const content: LandingContent = {
           'Up to 5 linked devices',
           'Multiple users and agents can access customer chats',
         ],
-        ['Broadcast messaging', 'Limited daily broadcasts', 'High-volume broadcasts'],
+        ['Broadcast messaging', 'Limited daily broadcasts', 'Broadcasts to opted-in contacts'],
         [
           'Automation',
           'No advanced automated messaging',
@@ -95,7 +95,7 @@ const content: LandingContent = {
         {
           icon: 'users',
           title: 'Reach Customers Where They Already Are',
-          body: 'Billions of people use WhatsApp every month. Meet your customers on a platform they already know and use, instead of making them switch channels.',
+          body: 'Many of your customers already use WhatsApp. Meet your customers on a platform they already know and use, instead of making them switch channels.',
         },
         {
           icon: 'badge-check',
@@ -133,9 +133,9 @@ const content: LandingContent = {
       id: 'setup',
       title: 'Ready to Put WhatsApp to Work?',
       body: 'Create an account and see how the setup works.',
-      cta: 'Watch the 10-Minute Setup →',
+      cta: 'Watch the setup video →',
       video: '',
-      videoTitle: 'Watch the 10-Minute Setup',
+      videoTitle: 'PerfChat setup video',
     },
 
     {
@@ -152,24 +152,14 @@ const content: LandingContent = {
           body: 'Bring your contacts to one place and send approved WhatsApp messages in just a few clicks. No need to message customers one by one.',
         },
         {
-          icon: 'credit-card',
-          title: 'Collect Payments on WhatsApp',
-          body: 'Make payments easier for your customers. Accept payments through WhatsApp Pay, UPI, net banking, and cards.',
-        },
-        {
-          icon: 'megaphone',
-          title: 'Run Click-to-WhatsApp Ads',
-          body: 'Turn ad clicks into real conversations. Send people straight from your ad to WhatsApp, capture leads, and start chatting right away.',
-        },
-        {
           icon: 'bot',
-          title: 'Build No-Code WhatsApp Chatbots',
-          body: 'No coding skills? No problem. Build WhatsApp chatbots with a simple drag-and-drop setup and let them handle common customer questions automatically.',
+          title: 'Automations and an AI agent',
+          body: 'Set up keyword automations and an AI agent that answers common customer questions from your own business information, and hands the chat over to your team when a person is needed.',
         },
         {
           icon: 'bell',
           title: 'Send Automated Notifications',
-          body: 'Update your customers without having to send out every single notification manually. Connect your CRM, payment processors, Shopify, Hubspot, and more for automated order confirmations and cart abandonment alerts.',
+          body: 'Update your customers without having to send out every single notification manually. Send approved template messages for order confirmations, reminders and follow-ups to contacts who opted in.',
         },
         {
           icon: 'badge-check',
@@ -179,12 +169,12 @@ const content: LandingContent = {
         {
           icon: 'bar-chart',
           title: 'Track What Your Campaigns Are Doing',
-          body: 'See how your WhatsApp campaigns are performing from one dashboard. Track delivery, reads, clicks, conversions, and other key numbers.',
+          body: 'See how your WhatsApp campaigns are performing from one dashboard. Track sent, delivered, read and replied counts.',
         },
         {
           icon: 'plug',
-          title: 'Connect With the Tools You Already Use',
-          body: "WhatsApp doesn't have to work alone. Connect PerformanceMktg with tools like Shopify, Zoho, HubSpot, Google Sheets, and other business tools to keep your workflows connected.",
+          title: 'Send Leads to Google Sheets',
+          body: "WhatsApp doesn't have to work alone. Connect PerformanceMktg with Google Sheets to keep your lead data flowing into the tools you already use.",
         },
         {
           icon: 'messages',
@@ -213,12 +203,6 @@ const content: LandingContent = {
           icon: 'graduation-cap',
           title: 'Education & EdTech',
           body: 'From new enquiries to admission updates, keep students and parents informed without endless follow-ups.',
-          href: '/contact',
-        },
-        {
-          icon: 'landmark',
-          title: 'Banking & Fintech',
-          body: 'Make customer communication easier with payment alerts, service updates, KYC reminders, and quick support.',
           href: '/contact',
         },
         {
@@ -266,8 +250,8 @@ const content: LandingContent = {
           body: 'Get access to the official WhatsApp Business API and build your customer communication on a trusted platform.',
         },
         {
-          title: 'Free to Get Started',
-          body: 'Start with WhatsApp API without worrying about hidden setup fees. Simple pricing, no surprises.',
+          title: 'Start on the Free plan',
+          body: 'PerfChat has a Free plan with limits and paid plans listed on the Pricing page. WhatsApp message charges set by Meta are separate.',
         },
         {
           title: 'Support When You Need It',
@@ -295,11 +279,11 @@ const content: LandingContent = {
       items: [
         {
           q: 'Is WhatsApp Business API free?',
-          a: 'It can be. The API itself does not come with a fixed monthly subscription fee. However, WhatsApp messaging charges may apply based on your usage and message type.',
+          a: 'Meta does not charge a fixed monthly fee for the API itself, but WhatsApp charges per message depending on the message type and country. PerfChat has a Free plan with limits and paid plans; see the Pricing page. Meta message charges are separate from PerfChat plan fees.',
         },
         {
-          q: 'How can I get WhatsApp Business API for free?',
-          a: 'You can get started through PerformanceMktg without paying a setup fee. Sign up, complete the required business details, and follow the onboarding steps.',
+          q: 'How do I get started with the WhatsApp Business API on PerfChat?',
+          a: 'Sign up for a PerfChat account and connect your WhatsApp Business Account through Meta\'s Embedded Signup. You can start on the Free plan.',
         },
         {
           q: 'Can I use WhatsApp Business and WhatsApp Business API on the same number?',

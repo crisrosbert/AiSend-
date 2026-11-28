@@ -31,8 +31,8 @@ const TOOLS = [
   {
     href: '/tools/whatsapp-bulk-sender',
     motif: 'bulk' as Motif,
-    name: 'WhatsApp Bulk Sender',
-    desc: 'Send templated WhatsApp messages to thousands of contacts, officially.',
+    name: 'WhatsApp Broadcast Tool',
+    desc: 'Send approved template messages to contacts who opted in.',
     tag: 'Official API',
   },
   {

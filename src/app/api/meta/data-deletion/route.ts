@@ -27,6 +27,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifySignedRequest, newConfirmationCode } from '@/lib/meta/signed-request'
 import { findTenantByFacebookId } from '@/lib/meta/tenant-lookup'
+import { checkRateLimit, clientIp, rateLimitResponse, PUBLIC_IP_LIMITS } from '@/lib/rate-limit'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _db: any = null
@@ -41,6 +42,9 @@ function db() {
 }
 
 export async function POST(request: Request) {
+  // A-23: per-IP cap on this public endpoint (in-memory; see rate-limit.ts).
+  const ipLimit = checkRateLimit(`data-deletion:ip:${clientIp(request)}`, PUBLIC_IP_LIMITS.dataDeletion)
+  if (!ipLimit.success) return rateLimitResponse(ipLimit)
   try {
     // Meta sends this form-encoded, but accept JSON too — it costs
     // nothing and saves an afternoon if they ever change it.

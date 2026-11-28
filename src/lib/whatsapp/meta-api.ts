@@ -32,18 +32,40 @@ export interface MetaPhoneInfo {
 }
 
 interface MetaErrorResponse {
-  error?: { message?: string; code?: number; type?: string }
+  error?: { message?: string; code?: number; type?: string; error_subcode?: number }
+}
+
+/**
+ * Error thrown for any non-2xx Graph response. `message` is unchanged from
+ * before (existing callers match on it); `code` / `subcode` / `httpStatus`
+ * carry Meta's numeric error code so callers can map it (see meta-errors.ts).
+ */
+export class MetaApiError extends Error {
+  code?: number
+  subcode?: number
+  httpStatus?: number
+  constructor(message: string, opts: { code?: number; subcode?: number; httpStatus?: number } = {}) {
+    super(message)
+    this.name = 'MetaApiError'
+    this.code = opts.code
+    this.subcode = opts.subcode
+    this.httpStatus = opts.httpStatus
+  }
 }
 
 async function throwMetaError(response: Response, fallback: string): Promise<never> {
   let message = fallback
+  let code: number | undefined
+  let subcode: number | undefined
   try {
     const data = (await response.json()) as MetaErrorResponse
     if (data.error?.message) message = data.error.message
+    code = data.error?.code
+    subcode = data.error?.error_subcode
   } catch {
     // response body wasn't JSON — keep the fallback
   }
-  throw new Error(message)
+  throw new MetaApiError(message, { code, subcode, httpStatus: response.status })
 }
 
 // ============================================================

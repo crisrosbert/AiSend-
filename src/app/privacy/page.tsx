@@ -17,7 +17,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" subtitle="Last updated: October 2026">
+    <LegalShell title="Privacy Policy" subtitle="Last updated: November 2026">
       <p>
         This Privacy Policy explains how <strong>PerfChat</strong> (&quot;PerfChat&quot;,
         &quot;we&quot;, &quot;us&quot;), a product of <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg), collects, uses, shares, and protects information when you use our
@@ -63,29 +63,26 @@ export default function PrivacyPage() {
         Meta platform data for advertising, for profiling beyond your own customer management, or sell it.
       </p>
 
-      <h3>Facebook Login, Lead Ads and ad-click data</h3>
-      <p>
-        If you choose &quot;Connect with Facebook&quot;, you authorise us, through Facebook Login, to
-        see the Facebook Pages you manage and to receive the leads submitted on those Pages&apos;
-        Lead Ad forms. We request only these permissions: <em>pages_show_list</em>,{' '}
-        <em>pages_read_engagement</em>, <em>pages_manage_metadata</em> and <em>leads_retrieval</em>.
-        We use them solely to (a) list your Pages so you can pick which to connect, (b) subscribe
-        the selected Page to lead notifications, and (c) fetch the details a person typed into
-        your lead form (for example name, phone number, email and answers to your form questions).
-        Page access tokens are stored encrypted. You can disconnect a Page at any time from the
-        Leads &rarr; Lead sources screen, which removes the subscription and deletes the stored
-        token.
-      </p>
+      <h3>Ad-click referral data</h3>
       <p>
         When someone messages your WhatsApp number from a Click-to-WhatsApp ad, WhatsApp includes
-        ad reference details (such as the ad ID and headline). We save these with the lead so you
-        can see which ad produced it. We do not use Meta platform data for advertising to anyone,
-        build profiles for any purpose other than your own lead management, or sell it.
+        ad reference details (such as the ad ID and headline) in the incoming message. We save
+        these with the contact so you can see which ad produced the conversation. We do not use
+        Meta platform data for advertising to anyone, build profiles for any purpose other than
+        your own customer management, or sell it.
       </p>
       <h3>Optional integrations</h3>
       <p>
         If you enable the Google Sheets integration, new leads are appended to a spreadsheet you
         own and have shared with our service account. We only write rows to that sheet.
+      </p>
+      <h3>AI agents</h3>
+      <p>
+        If you or your team turn on an AI agent or AI-assisted features, the text of your
+        customers&apos; WhatsApp messages, together with the business information and
+        conversation context needed to write a reply, may be sent to our AI providers (OpenAI and
+        Google Gemini) so they can generate a response. This only happens when AI features are
+        enabled for your account. The providers act as sub-processors for us (see Section 4).
       </p>
 
       <h2>3. How we use information</h2>
@@ -99,20 +96,63 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>4. How we share information</h2>
-      <p>We do not sell your personal data. We share information only with:</p>
+      <p>We do not sell your personal data. We share information only with the following recipients:</p>
       <ul>
         <li><strong>Meta / WhatsApp:</strong> to deliver messages through the Official WhatsApp Business API.</li>
+        <li><strong>OpenAI and Google (Gemini):</strong> AI providers that process customer message text and conversation context when a business enables AI agents, to generate replies.</li>
+        <li><strong>Supabase:</strong> our database and authentication provider, which stores account data, contacts, conversations and messages.</li>
+        <li><strong>Our hosting provider:</strong> which runs the application and processes requests and logs on our behalf.</li>
+        <li><strong>Razorpay:</strong> our payment processor, for subscriptions and message-credit purchases.</li>
         <li><strong>Google (only if you enable the Google Sheets integration):</strong> to write lead rows to your spreadsheet.</li>
-        <li><strong>Payment processors (Razorpay):</strong> to process transactions securely.</li>
-        <li><strong>Infrastructure providers</strong> (e.g. hosting and database providers) who process data on our behalf under confidentiality obligations.</li>
         <li><strong>Authorities</strong> when required by law or to protect rights and safety.</li>
       </ul>
+      <p>
+        These providers process data on our behalf under confidentiality and data-protection
+        obligations and only for the purposes described in this Policy.
+      </p>
+
+      <h3>Transfers outside India</h3>
+      <p>
+        Some of these providers (including Meta, OpenAI, Google and Supabase) store or process data
+        on servers located outside India. By using the Service you understand that your data, and
+        your customers&apos; message data, may be transferred to and processed in other countries.
+        We transfer data only to the providers listed above and only to deliver the Service.
+      </p>
 
       <h2>5. Data retention</h2>
       <p>
-        We retain your data for as long as your account is active or as needed to provide the
-        Service, comply with legal obligations, resolve disputes, and enforce agreements. You may
-        request deletion of your account and associated data at any time (see Section 7).
+        We keep data only as long as needed for the purposes in this Policy. In practice:
+      </p>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, margin: '8px 0' }}>
+        <thead>
+          <tr>
+            <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #d5ded9' }}>Data</th>
+            <th style={{ textAlign: 'left', padding: '8px', borderBottom: '1px solid #d5ded9' }}>How long we keep it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Account, contacts, conversations and messages</td>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>While your account is active. Deleted within 30 days of an account deletion request, unless the law requires us to keep it.</td>
+          </tr>
+          <tr>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>WhatsApp access token</td>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Stored encrypted while your number is connected. Removed when you disconnect or when your account is deleted.</td>
+          </tr>
+          <tr>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Billing and tax records (invoices, payment references)</td>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Kept for the period required by Indian tax and accounting law, even after account deletion.</td>
+          </tr>
+          <tr>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Security and server logs (IP address, timestamps)</td>
+            <td style={{ padding: '8px', borderBottom: '1px solid #eef2ef' }}>Kept for a limited period for security and reliability, then deleted or anonymised.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        You may request deletion of your account and associated data at any time (see Section 7).
+        When your account is deleted we remove your data as described above, except records that we
+        must keep to comply with legal obligations such as tax and accounting rules.
       </p>
 
       <h2>6. Security</h2>
@@ -130,8 +170,10 @@ export default function PrivacyPage() {
         rights, contact us at the address in Section 10.
       </p>
       <p>
-        You can also request deletion of your account and data using our{' '}
-        <a href="/data-deletion">data deletion page</a>.
+        <strong>Deleting your account and data:</strong> email{' '}
+        <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a> from your account
+        email address, or use our <a href="/data-deletion">data deletion page</a>, which also shows
+        the status of requests made through Facebook. We process deletion requests within 30 days.
       </p>
 
       <h2>8. Your customers&apos; data</h2>
@@ -150,6 +192,15 @@ export default function PrivacyPage() {
         For any privacy questions or requests, contact us at{' '}
         <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a>. We aim to respond within a
         reasonable timeframe.
+      </p>
+
+      <h3>Grievance Officer</h3>
+      <p>
+        Grievance Officer, WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar
+        Pradesh 208013, India. Email:{' '}
+        <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a>. Phone: +91 87078
+        79485. Write to this address with any complaint about how your personal data is handled and
+        we will acknowledge it and reply within a reasonable time.
       </p>
 
       <h2>11. Changes to this Policy</h2>

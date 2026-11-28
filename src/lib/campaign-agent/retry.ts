@@ -7,6 +7,8 @@ const PERMANENT = [
   /not.*whatsapp (user|account)/i,
   /undeliverable/i,
   /opted.?out/i,
+  /not opted in/i,
+  /^skipped:/i,
   /unsubscrib/i,
   /blocked/i,
   /recipient.*not.*allowed/i,

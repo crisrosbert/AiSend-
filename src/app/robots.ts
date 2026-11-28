@@ -31,7 +31,6 @@ const DISALLOW = [
   '/signup',
   '/forgot-password',
   '/callback',
-  '/data-deletion',
   '/admin',
   '/api',
 ]

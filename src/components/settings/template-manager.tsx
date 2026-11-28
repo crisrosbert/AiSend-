@@ -33,6 +33,9 @@ const statusColors: Record<string, string> = {
   Pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
   Approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Rejected: 'bg-red-50 text-red-700 border-red-200',
+  Paused: 'bg-orange-50 text-orange-700 border-orange-200',
+  Flagged: 'bg-orange-50 text-orange-700 border-orange-200',
+  Disabled: 'bg-slate-100 text-slate-500 border-slate-200',
 };
 
 interface TemplateButtonForm {
@@ -737,8 +740,7 @@ export function TemplateManager() {
                     Phone numbers need the country code, e.g. <code>+91…</code>, not just the 10 digits.
                   </p>
 
-                  {/* Click tracking — free here, unlike AiSensy's Pro-gated
-                      toggle, and backed by an actual count (see the badge
+                  {/* Click tracking — backed by an actual count (see the badge
                       on each template card below), not just a promise. */}
                   {form.buttons.some((b) => b.type === 'url') && (
                     <label className="flex items-start gap-2 rounded-lg border border-[#e7ece9] bg-[#f8faf9] p-2.5 cursor-pointer">

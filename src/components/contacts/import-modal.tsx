@@ -26,6 +26,7 @@ import {
   type PrepareResult,
 } from '@/lib/contacts/import-parse';
 import { useScopedBusinessId } from '@/hooks/use-business';
+import { CONSENT_ATTESTATION_LABEL, buildOptInFields } from '@/lib/optin/consent';
 
 interface ImportModalProps {
   open: boolean;
@@ -72,6 +73,8 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
   const [allTags, setAllTags] = useState<Tag[]>([]);
   const [tagIds, setTagIds] = useState<Set<string>>(new Set());
 
+  // Required attestation (WhatsApp Business Messaging Policy: opt-in before business-initiated messages).
+  const [consentConfirmed, setConsentConfirmed] = useState(false);
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<{ imported: number; failed: number } | null>(null);
@@ -94,6 +97,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
     setResult(null);
     setProgress(0);
     setTagIds(new Set());
+    setConsentConfirmed(false);
     setExistingPhones(new Set());
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
@@ -200,6 +204,10 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
 
   async function handleImport() {
     if (!preparation || preparation.valid.length === 0) return;
+    if (!consentConfirmed) {
+      toast.error('Please confirm that these contacts opted in before importing.');
+      return;
+    }
 
     setImporting(true);
     setProgress(0);
@@ -222,6 +230,8 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
           name: row.name,
           email: row.email,
           company: row.company,
+          // Consent attestation recorded with each contact (who/when/how).
+          ...buildOptInFields('csv_import'),
         }));
 
         const { data, error } = await supabase.from('contacts').insert(chunk).select('id');
@@ -503,6 +513,24 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
               </div>
             )}
 
+            {/* Consent attestation: required before import */}
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <input
+                type="checkbox"
+                checked={consentConfirmed}
+                onChange={(e) => setConsentConfirmed(e.target.checked)}
+                disabled={importing}
+                className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+              />
+              <span className="text-xs text-amber-900">
+                <span className="font-semibold">{CONSENT_ATTESTATION_LABEL}.</span>{' '}
+                <span className="text-amber-800">
+                  WhatsApp requires permission before you send business-initiated messages. Marketing
+                  broadcasts only reach contacts recorded as opted in.
+                </span>
+              </span>
+            </label>
+
             {importing && (
               <div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100">
@@ -572,7 +600,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
           {step === 'map' && (
             <Button
               onClick={handleImport}
-              disabled={importing || !preparation || preparation.valid.length === 0}
+              disabled={importing || !consentConfirmed || !preparation || preparation.valid.length === 0}
               className="bg-emerald-500 text-white hover:bg-emerald-600"
             >
               {importing ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}

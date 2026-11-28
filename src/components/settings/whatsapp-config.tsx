@@ -20,7 +20,7 @@ import { useScopedBusinessId } from '@/hooks/use-business';
 const MASKED_TOKEN = '••••••••••••••••';
 
 type ConnectionStatus = 'connected' | 'disconnected' | 'unknown';
-type ResetReason = 'token_corrupted' | 'meta_api_error' | null;
+type ResetReason = 'token_corrupted' | 'meta_api_error' | 'reconnect_required' | null;
 
 export function WhatsAppConfig() {
   const supabase = createClient();
@@ -85,7 +85,7 @@ export function WhatsAppConfig() {
             setStatusMessage('');
           } else {
             setConnectionStatus('disconnected');
-            setResetReason(payload.needs_reset ? 'token_corrupted' : payload.reason === 'meta_api_error' ? 'meta_api_error' : null);
+            setResetReason(payload.needs_reset ? 'token_corrupted' : payload.reason === 'meta_api_error' ? 'meta_api_error' : payload.needs_reconnect ? 'reconnect_required' : null);
             setStatusMessage(payload.message || '');
           }
         } catch {
@@ -254,7 +254,7 @@ export function WhatsAppConfig() {
           : 'API connection successful');
       } else {
         setConnectionStatus('disconnected');
-        setResetReason(payload.needs_reset ? 'token_corrupted' : payload.reason === 'meta_api_error' ? 'meta_api_error' : null);
+        setResetReason(payload.needs_reset ? 'token_corrupted' : payload.reason === 'meta_api_error' ? 'meta_api_error' : payload.needs_reconnect ? 'reconnect_required' : null);
         setStatusMessage(payload.message || '');
         toast.error(payload.message || 'API connection failed');
       }
@@ -266,19 +266,23 @@ export function WhatsAppConfig() {
     }
   }
 
-  async function handleReset() {
-    if (!confirm('This will delete the current WhatsApp config. Continue?')) return;
+  async function handleDisconnect() {
+    if (!confirm('Disconnect WhatsApp? You will stop receiving and sending messages until you reconnect. Your contacts and message history are kept.')) return;
     try {
       setResetting(true);
       const res = await fetch('/api/whatsapp/config', { method: 'DELETE' });
       const data = await res.json();
-      if (!res.ok) { toast.error(data.error || 'Failed to reset'); return; }
-      toast.success('Configuration cleared. Re-enter your credentials.');
-      setConfig(null);
-      setPhoneNumberId(''); setWabaId(''); setAccessToken(''); setVerifyToken('');
+      if (!res.ok) { toast.error(data.error || 'Failed to disconnect'); return; }
+      toast.success(
+        data.unsubscribed
+          ? 'WhatsApp disconnected. Your contacts and messages are kept.'
+          : 'WhatsApp disconnected on our side. Your contacts and messages are kept. (We could not notify Meta; remove this app from your WhatsApp Business settings if needed.)',
+      );
+      setAccessToken(''); setVerifyToken('');
       setTokenEdited(false); setConnectionStatus('disconnected');
       setResetReason(null); setStatusMessage('');
-    } catch { toast.error('Failed to reset'); }
+      if (user) await fetchConfig(user.id);
+    } catch { toast.error('Failed to disconnect'); }
     finally { setResetting(false); }
   }
 
@@ -291,9 +295,7 @@ export function WhatsAppConfig() {
   }
 
   return (
-    <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_360px]">
-      {/* LEFT — config form */}
-      <div className="space-y-5">
+    <div className="mt-4 space-y-5">
 
         {/* Corrupted token banner */}
         {resetReason === 'token_corrupted' && (
@@ -302,9 +304,9 @@ export function WhatsAppConfig() {
             <div className="flex-1">
               <p className="text-sm font-bold text-amber-800">Stored token can&apos;t be decrypted</p>
               <p className="mt-1 text-xs text-amber-700">{statusMessage}</p>
-              <Button onClick={handleReset} disabled={resetting} size="sm"
+              <Button onClick={handleDisconnect} disabled={resetting} size="sm"
                 className="mt-3 bg-amber-500 hover:bg-amber-600 text-white">
-                {resetting ? <><Loader2 className="size-4 animate-spin" /> Resetting…</> : <><RotateCcw className="size-4" /> Reset Config</>}
+                {resetting ? <><Loader2 className="size-4 animate-spin" /> Disconnecting…</> : <><RotateCcw className="size-4" /> Disconnect WhatsApp</>}
               </Button>
             </div>
           </div>
@@ -331,6 +333,81 @@ export function WhatsAppConfig() {
           </div>
         </div>
 
+        {/* WhatsApp Username card — only meaningful once connected */}
+        {connectionStatus === 'connected' && (
+          <div className="rounded-xl border border-[#e7ece9] bg-white shadow-sm">
+            <div className="border-b border-[#e7ece9] px-6 py-4">
+              <h2 className="flex items-center gap-1.5 text-base font-bold text-[#0c1f17]" style={{ fontFamily: 'var(--font-display)' }}>
+                <AtSign className="size-4 text-emerald-600" /> WhatsApp Username
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Let customers message this number by username instead of its phone number — your number stays hidden.
+              </p>
+            </div>
+            <div className="space-y-3 px-6 py-5">
+              {usernameLoading ? (
+                <div className="flex items-center gap-2 text-sm text-slate-400">
+                  <Loader2 className="size-4 animate-spin" /> Checking current username…
+                </div>
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">@</span>
+                      <Input
+                        placeholder="yourbusiness"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value.replace(/^@/, ''))}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleSaveUsername(); }}
+                        className="border-[#e7ece9] bg-white pl-7 text-[#0c1f17] placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20"
+                      />
+                    </div>
+                    <Button
+                      onClick={handleSaveUsername}
+                      disabled={usernameSaving || !username.trim() || username.trim() === savedUsername}
+                      className="shrink-0 bg-emerald-500 text-white hover:bg-emerald-600"
+                    >
+                      {usernameSaving ? <Loader2 className="size-4 animate-spin" /> : savedUsername ? 'Update' : 'Claim'}
+                    </Button>
+                  </div>
+                  {savedUsername && (
+                    <p className="text-[11px] text-emerald-600 flex items-center gap-1">
+                      <CheckCircle2 className="size-3" /> Live as @{savedUsername}
+                    </p>
+                  )}
+                  {usernameError && (
+                    <p className="text-[11px] text-red-600">{usernameError}</p>
+                  )}
+                  <p className="text-[11px] text-slate-400">3-30 characters — letters, numbers, dots or underscores only.</p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Action buttons (Test / Disconnect). Saving manual credentials lives under Advanced. */}
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={handleTestConnection} disabled={testing || !config}
+            className="border-[#e7ece9] text-slate-600 hover:bg-slate-50">
+            {testing ? <><Loader2 className="size-4 animate-spin" /> Testing…</> : <><Zap className="size-4" /> Test Connection</>}
+          </Button>
+          {config && config.status !== 'disconnected' && (
+            <Button variant="outline" onClick={handleDisconnect} disabled={resetting}
+              className="border-red-200 text-red-500 hover:bg-red-50">
+              {resetting ? <><Loader2 className="size-4 animate-spin" /> Disconnecting…</> : <><RotateCcw className="size-4" /> Disconnect WhatsApp</>}
+            </Button>
+          )}
+        </div>
+
+
+        {/* A-34: manual token entry is NOT the primary flow. Collapsed by default
+            so the Embedded Signup "Connect WhatsApp" card is the one visible path. */}
+        <details className="group rounded-xl border border-[#e7ece9] bg-white">
+          <summary className="cursor-pointer select-none px-5 py-3 text-sm font-semibold text-slate-600 hover:text-emerald-700">
+            Advanced (manual setup)
+          </summary>
+          <div className="grid gap-6 border-t border-[#e7ece9] p-5 lg:grid-cols-[1fr_360px]">
+            <div className="space-y-5">
         {/* API Credentials card */}
         <div className="rounded-xl border border-[#e7ece9] bg-white shadow-sm">
           <div className="border-b border-[#e7ece9] px-6 py-4">
@@ -437,58 +514,6 @@ export function WhatsAppConfig() {
           </div>
         </div>
 
-        {/* WhatsApp Username card — only meaningful once connected */}
-        {connectionStatus === 'connected' && (
-          <div className="rounded-xl border border-[#e7ece9] bg-white shadow-sm">
-            <div className="border-b border-[#e7ece9] px-6 py-4">
-              <h2 className="flex items-center gap-1.5 text-base font-bold text-[#0c1f17]" style={{ fontFamily: 'var(--font-display)' }}>
-                <AtSign className="size-4 text-emerald-600" /> WhatsApp Username
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Let customers message this number by username instead of its phone number — your number stays hidden.
-              </p>
-            </div>
-            <div className="space-y-3 px-6 py-5">
-              {usernameLoading ? (
-                <div className="flex items-center gap-2 text-sm text-slate-400">
-                  <Loader2 className="size-4 animate-spin" /> Checking current username…
-                </div>
-              ) : (
-                <>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">@</span>
-                      <Input
-                        placeholder="yourbusiness"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value.replace(/^@/, ''))}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleSaveUsername(); }}
-                        className="border-[#e7ece9] bg-white pl-7 text-[#0c1f17] placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20"
-                      />
-                    </div>
-                    <Button
-                      onClick={handleSaveUsername}
-                      disabled={usernameSaving || !username.trim() || username.trim() === savedUsername}
-                      className="shrink-0 bg-emerald-500 text-white hover:bg-emerald-600"
-                    >
-                      {usernameSaving ? <Loader2 className="size-4 animate-spin" /> : savedUsername ? 'Update' : 'Claim'}
-                    </Button>
-                  </div>
-                  {savedUsername && (
-                    <p className="text-[11px] text-emerald-600 flex items-center gap-1">
-                      <CheckCircle2 className="size-3" /> Live as @{savedUsername}
-                    </p>
-                  )}
-                  {usernameError && (
-                    <p className="text-[11px] text-red-600">{usernameError}</p>
-                  )}
-                  <p className="text-[11px] text-slate-400">3-30 characters — letters, numbers, dots or underscores only.</p>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* Webhook URL card */}
         <div className="rounded-xl border border-[#e7ece9] bg-white shadow-sm">
           <div className="border-b border-[#e7ece9] px-6 py-4">
@@ -510,26 +535,14 @@ export function WhatsAppConfig() {
           </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3">
           <Button onClick={handleSave} disabled={saving}
             className="bg-emerald-500 hover:bg-emerald-600 text-white">
             {saving ? <><Loader2 className="size-4 animate-spin" /> Saving…</> : 'Save Configuration'}
           </Button>
-          <Button variant="outline" onClick={handleTestConnection} disabled={testing || !config}
-            className="border-[#e7ece9] text-slate-600 hover:bg-slate-50">
-            {testing ? <><Loader2 className="size-4 animate-spin" /> Testing…</> : <><Zap className="size-4" /> Test Connection</>}
-          </Button>
-          {config && (
-            <Button variant="outline" onClick={handleReset} disabled={resetting}
-              className="border-red-200 text-red-500 hover:bg-red-50">
-              {resetting ? <><Loader2 className="size-4 animate-spin" /> Resetting…</> : <><RotateCcw className="size-4" /> Reset Config</>}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* RIGHT — setup instructions */}
+              </div>
+            </div>
+            {/* RIGHT — setup instructions (manual setup only) */}
       <div className="rounded-xl border border-[#e7ece9] bg-white shadow-sm">
         <div className="border-b border-[#e7ece9] px-5 py-4">
           <h2 className="text-base font-bold text-[#0c1f17]" style={{ fontFamily: 'var(--font-display)' }}>
@@ -572,6 +585,8 @@ export function WhatsAppConfig() {
           </div>
         </div>
       </div>
-    </div>
+          </div>
+        </details>
+      </div>
   );
 }

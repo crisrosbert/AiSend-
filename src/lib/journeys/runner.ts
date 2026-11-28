@@ -728,6 +728,13 @@ function evaluateCondition(
  * messages that is the body text; the buttons themselves are not part of
  * the transcript.
  */
+// POLICY NOTE (A-13): journeys run ONLY as a reply to an inbound customer
+// message (runJourneysForInbound), so every send here is a free-form service
+// reply inside the 24 h window. canMessage(contact, { category: 'service',
+// inWindow: true }) is therefore always allowed, including for a contact who
+// opted out of marketing (they just wrote to us). A journey that ever sends a
+// business-initiated TEMPLATE must call canMessage() from
+// src/lib/optin/can-message.ts first.
 async function deliver(
   args: RunJourneysArgs,
   orgId: string | null,

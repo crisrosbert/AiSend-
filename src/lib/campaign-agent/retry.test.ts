@@ -18,3 +18,14 @@ describe('failure classification', () => {
     expect(isRetryableFailure('Insufficient wallet balance')).toBe(false)
   })
 })
+
+describe('consent skips are permanent', () => {
+  it('never retries or rolls over a recipient skipped for consent', () => {
+    expect(isPermanentFailure('Skipped: not opted in (unknown)')).toBe(true)
+    expect(isRetryableFailure('Skipped: opted out')).toBe(false)
+  })
+  it('classifies mapped Meta codes', () => {
+    expect(isPermanentFailure('Too many... (code 131047)')).toBe(true)
+    expect(isRetryableFailure('Pair rate limit (code 131056)')).toBe(true)
+  })
+})

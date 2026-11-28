@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { GRAPH_BASE_URL } from '@/lib/meta/graph-version'
+import { mapTemplateStatus, type LocalTemplateStatus } from '@/lib/whatsapp/template-status'
 
 /**
  * Sync message templates from Meta → local message_templates table.
@@ -43,7 +44,7 @@ interface MetaTemplate {
   id: string
   name: string
   language: string
-  status: 'APPROVED' | 'PENDING' | 'REJECTED' | 'PAUSED'
+  status: 'APPROVED' | 'PENDING' | 'REJECTED' | 'PAUSED' | 'FLAGGED' | 'DISABLED'
   category: string
   components?: MetaTemplateComponent[]
 }
@@ -64,23 +65,12 @@ function normalizeCategory(
 /**
  * Meta's template status is UPPERCASE; our DB uses TitleCase.
  */
-function normalizeStatus(
-  meta: string,
-): 'Draft' | 'Pending' | 'Approved' | 'Rejected' {
-  switch (meta.toUpperCase()) {
-    case 'APPROVED':
-      return 'Approved'
-    case 'PENDING':
-    case 'IN_APPEAL':
-    case 'PENDING_DELETION':
-      return 'Pending'
-    case 'REJECTED':
-    case 'DISABLED':
-    case 'PAUSED':
-      return 'Rejected'
-    default:
-      return 'Draft'
+function normalizeStatus(meta: string): LocalTemplateStatus {
+  // PAUSED / FLAGGED / DISABLED are distinct states, not "Rejected" (A-20).
+  if (!['APPROVED', 'REINSTATED', 'REJECTED', 'PAUSED', 'FLAGGED', 'DISABLED', 'PENDING', 'IN_APPEAL', 'PENDING_DELETION', 'DELETED'].includes((meta ?? '').toUpperCase())) {
+    return 'Draft'
   }
+  return mapTemplateStatus(meta)
 }
 
 export async function POST() {

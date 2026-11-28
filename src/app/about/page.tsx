@@ -39,7 +39,6 @@ export default function AboutPage() {
         <li><strong>Brands:</strong> {LEGAL.brandNames}</li>
         <li><strong>Address:</strong> {LEGAL.addressOneLine}</li>
         <li><strong>Udyam Registration No.:</strong> {LEGAL.udyam}</li>
-        <li><strong>GSTIN:</strong> {LEGAL.gstin}</li>
         <li><strong>Phone / WhatsApp:</strong> <a href="https://wa.me/918707879485">+91 87078 79485</a></li>
         <li><strong>Email:</strong> <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a></li>
         <li><strong>Website:</strong> <a href={LEGAL.agencySite}>{LEGAL.agencySite.replace('https://', '')}</a></li>

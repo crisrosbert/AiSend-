@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isPermanentFailure, isRetryableFailure } from './retry'
+import { canMessage } from '@/lib/optin/can-message'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = SupabaseClient<any, any, any>
@@ -96,6 +97,7 @@ interface ContactRow {
   name: string | null
   created_at: string | null
   opted_out_at?: string | null
+  opt_out_at?: string | null
   opt_in_status?: string | null
 }
 
@@ -104,7 +106,9 @@ export async function resolveAudience(
   scope: { userId: string; businessId?: string | null },
   audience: CampaignAudience,
   now = new Date(),
-): Promise<{ contacts: AudienceContact[]; skippedOptOut: number }> {
+  /** Template category of what is about to be sent. Unknown/marketing => opted-in only. */
+  category: string = 'marketing',
+): Promise<{ contacts: AudienceContact[]; skippedOptOut: number; skippedNoConsent: number }> {
   let rows: ContactRow[] = []
 
   if (audience.type === 'contacts') {
@@ -112,7 +116,7 @@ export async function resolveAudience(
     for (let i = 0; i < ids.length; i += 200) {
       let q = db
         .from('contacts')
-        .select('id, phone, name, created_at, opted_out_at, opt_in_status')
+        .select('id, phone, name, created_at, opted_out_at, opt_out_at, opt_in_status')
         .eq('user_id', scope.userId)
         .in('id', ids.slice(i, i + 200))
       if (scope.businessId) q = q.eq('business_id', scope.businessId)
@@ -122,7 +126,7 @@ export async function resolveAudience(
     }
   } else if (audience.type === 'tags') {
     const tagIds = audience.tagIds ?? []
-    if (tagIds.length === 0) return { contacts: [], skippedOptOut: 0 }
+    if (tagIds.length === 0) return { contacts: [], skippedOptOut: 0, skippedNoConsent: 0 }
     const links = await pageAll<{ contact_id: string }>((f, t) =>
       db.from('contact_tags').select('contact_id').in('tag_id', tagIds).range(f, t),
     )
@@ -130,7 +134,7 @@ export async function resolveAudience(
     for (let i = 0; i < ids.length; i += 200) {
       let q = db
         .from('contacts')
-        .select('id, phone, name, created_at, opted_out_at, opt_in_status')
+        .select('id, phone, name, created_at, opted_out_at, opt_out_at, opt_in_status')
         .eq('user_id', scope.userId)
         .in('id', ids.slice(i, i + 200))
       if (scope.businessId) q = q.eq('business_id', scope.businessId)
@@ -142,7 +146,7 @@ export async function resolveAudience(
     rows = await pageAll<ContactRow>((f, t) => {
       let q = db
         .from('contacts')
-        .select('id, phone, name, created_at, opted_out_at, opt_in_status')
+        .select('id, phone, name, created_at, opted_out_at, opt_out_at, opt_in_status')
         .eq('user_id', scope.userId)
         .order('created_at', { ascending: true })
         .range(f, t)
@@ -176,10 +180,17 @@ export async function resolveAudience(
     rows = rows.filter((r) => active.has(r.id))
   }
 
-  // Compliance: opted-out contacts are never messaged, however they got here.
-  const before = rows.length
-  rows = rows.filter((r) => !r.opted_out_at && r.opt_in_status !== 'opted_out')
-  const skippedOptOut = before - rows.length
+  // Compliance (A-04/A-13/A-14): same rule as the send route. Opted-out
+  // contacts are never messaged; marketing also needs a recorded opt-in.
+  let skippedOptOut = 0
+  let skippedNoConsent = 0
+  rows = rows.filter((r) => {
+    const v = canMessage(r, { category })
+    if (v.allowed) return true
+    if (v.code === 'OPTED_OUT') skippedOptOut++
+    else skippedNoConsent++
+    return false
+  })
 
   const seen = new Set<string>()
   const contacts: AudienceContact[] = []
@@ -190,7 +201,7 @@ export async function resolveAudience(
     seen.add(key)
     contacts.push({ id: r.id, phone: r.phone as string, name: r.name })
   }
-  return { contacts, skippedOptOut }
+  return { contacts, skippedOptOut, skippedNoConsent }
 }
 
 export interface RecipientRow {
@@ -231,18 +242,18 @@ export function selectRetryIds(rows: RecipientRow[]): string[] {
   return [...new Set(rows.filter((r) => r.contact_id && r.status === 'failed' && !reached.has(r.contact_id) && isRetryableFailure(r.error_message)).map((r) => r.contact_id as string))]
 }
 
-async function contactsByIds(db: Db, userId: string, ids: string[]): Promise<AudienceContact[]> {
+async function contactsByIds(db: Db, userId: string, ids: string[], category: string = 'marketing'): Promise<AudienceContact[]> {
   const out: AudienceContact[] = []
   for (let i = 0; i < ids.length; i += 200) {
     const { data, error } = await db
       .from('contacts')
-      .select('id, phone, name, opted_out_at, opt_in_status')
+      .select('id, phone, name, opted_out_at, opt_out_at, opt_in_status')
       .eq('user_id', userId)
       .in('id', ids.slice(i, i + 200))
     if (error) throw new Error(error.message)
     for (const c of (data ?? []) as ContactRow[]) {
       // Opt-outs that arrived since the first message are removed here.
-      if (c.opted_out_at || c.opt_in_status === 'opted_out' || !usablePhone(c.phone)) continue
+      if (!canMessage(c, { category }).allowed || !usablePhone(c.phone)) continue
       out.push({ id: c.id, phone: c.phone as string, name: c.name })
     }
   }

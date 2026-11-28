@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import './landing.css'
-import { ImageSlot } from './image-slot'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { WhatsAppVsEmail } from '@/components/marketing/whatsapp-vs-email'
@@ -9,19 +8,16 @@ import { WhatsAppVsEmail } from '@/components/marketing/whatsapp-vs-email'
  * PerfChat — public marketing home page.
  *
  * Reproduces the user-supplied reference design. Static by default (a
- * Server Component); the header's mobile menu and every picture's
- * load/error fallback are the only client-side pieces, and both are
- * self-contained components.
+ * Server Component); the header's mobile menu is the only client-side piece.
  *
  * `text-white` is written as `text-[#fff]` throughout — globals.css has a
  * legacy `.text-white{color:var(--ink)!important}` rule left over from
  * the dashboard's re-theme, and the bracket form is a distinct Tailwind
  * class name that isn't caught by it. Same fix as the footer.
  *
- * Every photo is an <ImageSlot> rather than a bare <img>: the reference's
- * image URLs are Google AI Studio demo hotlinks, not PerfChat's own assets,
- * so they're left blank (dashed placeholder) until a real image URL is
- * pasted into the relevant `src` prop below.
+ * There are no screenshots on this page on purpose: no real product images
+ * exist yet, and placeholder panels must never reach production. When real
+ * screenshots exist, add them back as plain <Image> elements.
  *
  * Social-proof claims that could not be verified (customer logos, named
  * testimonials, review counts, awards, partner status) were removed so the
@@ -35,32 +31,39 @@ const BROADCAST_BULLETS = [
 ]
 
 const METRICS = [
-  { n: 'Opt-in', label: 'Messages go only to people who agreed' },
+  { n: 'Opt-in', label: 'Built for contacts who agreed to hear from you' },
   { n: 'Templates', label: 'Approved by WhatsApp before sending' },
   { n: 'One inbox', label: 'Shared by your whole team' },
   { n: 'AI agent', label: 'Answers first, hands over to a person' },
 ]
 
+const PILLARS = [
+  { title: 'Shared team inbox', body: 'Every customer conversation in one place, with your whole team working on the same WhatsApp Business number.' },
+  { title: 'Message templates', body: 'Create templates, submit them to Meta for approval and reuse them across broadcasts and replies.' },
+  { title: 'Broadcasts to opted-in contacts', body: 'Send approved templates to contacts who agreed to hear from you, and schedule campaigns ahead.' },
+  { title: 'Automations', body: 'Keyword replies and follow-up sequences that run on their own, so routine questions do not wait for a person.' },
+  { title: 'AI agent with human handover', body: 'An assistant that answers common questions from your own business information and hands the chat to your team when a person is needed.' },
+  { title: 'CRM and analytics', body: 'Keep contacts, tags and conversation history together, and see delivered, read and replied counts for each campaign.' },
+]
+
 const ADVANCED_CARDS = [
-  { title: 'Multiple Human Live Chat', body: ['Have multiple team members to drive Live Chat Support on the Same WhatsApp Business Number.', 'Filter Chats according to tags, campaigns and attributes for Smart Agent Chat Routing.'], alt: 'Live Chat UI Interface', img: 'home-live-chat' },
-  { title: 'Real-Time Analytics', body: ['Track your campaign results in real-time.', 'Monitor Read, Replied & Clicked rates for each campaign and retarget smartly for higher conversions!'], alt: 'Campaign Analytics UI', img: 'home-analytics' },
-  { title: 'Build no-code Chatbot in minutes', body: ['Build your Own Chatbot Flows your Way! Easy-to-use Chatbot & Catalog Flow builder to build your conversational journeys'], alt: 'Drag and drop chatbot flow builder', img: 'home-chatbot-flow' },
-  { title: 'Import & Broadcast Instantly', body: ['Simply Import all your Contacts and Broadcast approved messages Instantly.', 'See real-time analytics on the PerfChat Platform for delivered, read rates and more'], alt: 'Import contacts and broadcast console', img: 'home-import-broadcast' },
+  { title: 'Shared team inbox', body: ['Let several team members handle conversations on the same WhatsApp Business number.', 'Filter chats by tags and attributes.'], alt: 'Live Chat UI Interface', img: 'home-live-chat' },
+  { title: 'Campaign analytics', body: ['Track your campaign results.', 'See sent, delivered, read and replied counts for each campaign.'], alt: 'Campaign Analytics UI', img: 'home-analytics' },
+  { title: 'Build no-code automations', body: ['Build your own automation flows with an easy-to-use builder for conversational journeys.'], alt: 'Drag and drop chatbot flow builder', img: 'home-chatbot-flow' },
+  { title: 'Import contacts and broadcast', body: ['Import contacts who have opted in and send them approved template messages.', 'See delivered and read counts on the PerfChat platform.'], alt: 'Import contacts and broadcast console', img: 'home-import-broadcast' },
 ]
 
 const PERKS = [
   'Green Tick application guidance',
-  'Free WhatsApp Business API',
-  'Free Onboarding',
-  'Zero Setup fee',
+  'Free plan available',
   'Free Website Widget',
   'Free QR & Link',
 ]
 
 const PREFOOTER_ITEMS = [
   { title: 'Green Tick guidance', body: 'We guide you through applying for the verified Green Tick (approval is decided by Meta)', d: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { title: 'Dedicated Live Chat Support', body: 'Priority Chat Support by PerfChat Team over WhatsApp, Phone, Live Chat & Email', d: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
-  { title: 'Blazing Fast Feature launches', body: "We're constantly adding new WhatsApp features, so you can always offer the best experience to your customers.", d: 'M13 10V3L4 14h7v7l9-11h-7z' },
+  { title: 'Support by email and WhatsApp', body: 'Reach the PerfChat team at admin@performancemktg.net or on WhatsApp at +91 87078 79485.', d: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+  { title: 'Built on the official platform', body: 'PerfChat uses the WhatsApp Business Platform (Cloud API) and connects your own WhatsApp Business Account through Meta\'s Embedded Signup.', d: 'M13 10V3L4 14h7v7l9-11h-7z' },
 ]
 
 const CHANNEL_NODES = [
@@ -88,10 +91,10 @@ const AGENT_TAB_CHECKS = [
 ]
 
 const FAQS = [
-  { q: 'What does PerfChat do?', a: 'PerfChat provides businesses with a WhatsApp marketing software they can use to Broadcast & automate messages, run Click to WhatsApp Ads, build Chatbots, showcase catalogues, provide multi-agent Live chat support, collect payments within WhatsApp and much more.' },
+  { q: 'What does PerfChat do?', a: 'PerfChat is a WhatsApp CRM for businesses. You can use it for a shared team inbox, message templates, broadcasts to contacts who opted in, automations, an AI agent that hands over to a person, contact management and campaign analytics.' },
   { q: 'Does PerfChat use the official WhatsApp API?', a: 'PerfChat is built on the official WhatsApp Business Platform (Cloud API) and connects your own WhatsApp Business Account through Meta\'s Embedded Signup. We are not run by Meta or WhatsApp.' },
-  { q: 'Does PerfChat offer a free account?', a: 'You can create an account and explore PerfChat before choosing a plan. Plan details are shown inside the app. WhatsApp message charges are set by Meta and are separate from PerfChat.' },
-  { q: 'Is there a WhatsApp Business API setup fee?', a: 'Meta does not charge to connect an account through Embedded Signup, but it charges for some message types. Any PerfChat plan fees are shown in the app. Message charges from WhatsApp are separate.' },
+  { q: 'Does PerfChat offer a free account?', a: 'Yes. PerfChat has a Free plan with limits, plus paid plans (Starter, Growth and Scale). See the Pricing page for current plan prices and limits. WhatsApp message charges are set by Meta and are separate from PerfChat plan fees.' },
+  { q: 'Is there a WhatsApp Business API setup fee?', a: 'Meta does not charge to connect an account through Embedded Signup, but it charges for some message types. PerfChat plan fees are listed on the Pricing page. Message charges from WhatsApp are separate.' },
   { q: 'How do I get support?', a: 'Email admin@performancemktg.net or message us on WhatsApp at +91 87078 79485. You can also use the Contact page.' },
   { q: 'What is the Cost of Broadcasting messages?', a: 'WhatsApp charges per message at rates set by Meta, which depend on the message category (marketing, utility, authentication) and the recipient\'s country. Check Meta\'s current WhatsApp Business pricing page for exact rates. Replies inside the customer service window are free of charge.' },
   { q: 'How many messages can I Broadcast in a day to my customers?', a: 'Your daily sending limit is set by Meta based on your WhatsApp Business Account\'s verification status and message quality, and it can grow over time as you send good-quality messages. You can see your current limit in your Meta Business settings.' },
@@ -115,7 +118,7 @@ export default function LandingPage() {
           <section className="relative pt-12 pb-20 md:pt-16 md:pb-28 overflow-hidden gradient-hero-bg">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16 relative z-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-                <div className="lg:col-span-7 flex flex-col items-start text-left">
+                <div className="lg:col-span-12 max-w-4xl flex flex-col items-start text-left">
                   <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 shadow-sm text-xs sm:text-sm font-semibold text-emerald-950 mb-6">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -128,11 +131,11 @@ export default function LandingPage() {
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1B6B4A] to-[#6FD9A0]">Now Your Sales Can Be</span> Too
                   </h1>
                   <p className="mt-6 text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed">
-                    Broadcast campaigns to your opted-in contacts, automate conversations with intelligent AI agents, collect seamless in-chat payments, and turn more chats into customers with the official WhatsApp Business Platform.
+                    Broadcast campaigns to your opted-in contacts, automate conversations with AI agents that hand over to your team, and manage every chat in one shared inbox, on the official WhatsApp Business Platform.
                   </p>
                   <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-bold text-base px-8 py-4 rounded-xl shadow-lg hover:shadow-[#1B6B4A]/25 transition-all duration-200 transform hover:-translate-y-0.5" href="/signup">
-                      Start 14-Day Free Trial <span className="ml-2">→</span>
+                      Start free <span className="ml-2">→</span>
                     </Link>
                     <a className="inline-flex items-center justify-center bg-white/90 hover:bg-white text-gray-800 font-semibold text-base px-7 py-4 rounded-xl border border-gray-200 shadow-sm hover:border-emerald-300 transition-all duration-200" href="/contact">
                       <svg className="w-5 h-5 mr-2.5 text-emerald-600 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
@@ -140,36 +143,8 @@ export default function LandingPage() {
                     </a>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm font-medium text-gray-500">
-                    <span>✓ No credit card required</span>
-                    <span>✓ 10-minute setup</span>
+                    <span>✓ Free plan, no card needed</span>
                     <span>✓ Official WhatsApp Business Platform (Cloud API)</span>
-                  </div>
-                </div>
-                <div className="lg:col-span-5 relative">
-                  <div className="absolute -top-12 -left-12 w-72 h-72 bg-[#1B6B4A]/20 rounded-full blur-3xl pointer-events-none" />
-                  <div className="absolute -bottom-10 -right-10 w-72 h-72 bg-[#6FD9A0]/25 rounded-full blur-3xl pointer-events-none" />
-                  <div className="relative mx-auto max-w-lg lg:max-w-none">
-                    <div className="relative rounded-3xl p-2 bg-gradient-to-b from-white/90 to-white/40 backdrop-blur-xl border border-white/60 shadow-2xl">
-                      <ImageSlot src="/home/home-hero.webp" alt="WhatsApp AI Marketing & Sales in Action" label="Hero product shot" dimensions="1200 × 900 · PNG, JPG or WebP" variant="flush" />
-                      <div className="absolute -top-4 -left-4 sm:-left-6 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-3 animate-pulse">
-                        <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg border border-amber-200">🔥</div>
-                        <div>
-                          <div className="text-xs text-gray-400 font-medium">Campaign analytics</div>
-                          <div className="text-sm font-extrabold text-gray-900">Sent · Delivered · Read</div>
-                        </div>
-                      </div>
-                      <div className="absolute -bottom-5 -left-3 sm:-left-4 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#1B6B4A] flex items-center justify-center font-bold text-base border border-emerald-200">✓</div>
-                        <div>
-                          <div className="text-xs text-gray-400 font-medium">Direct WhatsApp Checkout</div>
-                          <div className="text-sm font-extrabold text-gray-900">Order Confirmed • ₹1,299</div>
-                        </div>
-                      </div>
-                      <div className="absolute -top-3 -right-3 sm:-right-5 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-2">
-                        <span className="text-emerald-500 font-bold text-sm">⚡</span>
-                        <span className="text-xs font-bold text-gray-900">Live delivery status</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -179,10 +154,10 @@ export default function LandingPage() {
           {/* Broadcast feature */}
           <section className="py-20 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div className="max-w-3xl mx-auto">
                 <div>
                   <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Broadcast Marketing Messages on WhatsApp (Officially)</h2>
-                  <p className="mt-4 text-base sm:text-lg text-gray-600">Enjoy a Limitless Broadcasting experience on WhatsApp</p>
+                  <p className="mt-4 text-base sm:text-lg text-gray-600">Send approved template messages to contacts who opted in</p>
                   <div className="mt-8 space-y-6">
                     {BROADCAST_BULLETS.map((b) => (
                       <div key={b.title} className="flex items-start">
@@ -202,11 +177,6 @@ export default function LandingPage() {
                     </Link>
                   </div>
                 </div>
-                <div className="flex justify-center">
-                  <div className="relative w-full max-w-lg">
-                    <ImageSlot src="/home/home-broadcast.webp" alt="WhatsApp Broadcasting Preview" label="Broadcast preview" dimensions="1000 × 900 · PNG, JPG or WebP" variant="plain" />
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -215,48 +185,16 @@ export default function LandingPage() {
           <section className="py-20 bg-gray-50/60">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
-                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Packed with Powerful WhatsApp Marketing Features</h2>
-                <p className="mt-4 text-base sm:text-lg text-gray-600">PerfChat launches latest WhatsApp API and AI Features at Blazing fast speed⚡</p>
+                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Core WhatsApp CRM features</h2>
+                <p className="mt-4 text-base sm:text-lg text-gray-600">Everything you need to talk to your customers on WhatsApp</p>
               </div>
-              <div className="space-y-20">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                  <div className="order-2 lg:order-1">
-                    <h3 className="text-2xl sm:text-3xl font-bold">Run AI powered Ads that Click to WhatsApp</h3>
-                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Run ads on Facebook &amp; Instagram that land on WhatsApp, and bring every lead into one inbox.</p>
-                    <p className="mt-3 text-base text-gray-600 leading-relaxed">Run Ads from PerfChat, get quality leads with AI &amp; conversions API, smartly segregate your leads and build Chatbot Flows to automate everything!</p>
-                    <div className="mt-6">
-                      <a className="inline-flex items-center text-[#1B6B4A] hover:text-emerald-700 font-semibold text-base group" href="/signup">Explore <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span></a>
-                    </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {PILLARS.map((p) => (
+                  <div key={p.title} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 hover:shadow-md transition-shadow">
+                    <h3 className="text-xl font-bold">{p.title}</h3>
+                    <p className="mt-3 text-base text-gray-600 leading-relaxed">{p.body}</p>
                   </div>
-                  <div className="order-1 lg:order-2 flex justify-center">
-                    <ImageSlot src="/home/home-click-to-whatsapp-ads.webp" alt="Click to WhatsApp Ads illustration" label="Click-to-WhatsApp ads" dimensions="800 × 700" variant="plain" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                  <div className="flex justify-center order-1">
-                    <ImageSlot src="/home/home-whatsapp-forms.webp" alt="WhatsApp Native Forms illustration" label="WhatsApp forms" dimensions="800 × 700" variant="plain" />
-                  </div>
-                  <div className="order-2">
-                    <h3 className="text-2xl sm:text-3xl font-bold">Build WhatsApp Forms</h3>
-                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Capture Leads &amp; collect useful information <strong className="font-semibold">Directly in WhatsApp Chats</strong> with WhatsApp Forms.</p>
-                    <p className="mt-3 text-base text-gray-600 leading-relaxed">From feedback to gathering user insights, collect it all on WhatsApp.</p>
-                    <div className="mt-6">
-                      <a className="inline-flex items-center text-[#1B6B4A] hover:text-emerald-700 font-semibold text-base group" href="/signup">Explore <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span></a>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                  <div className="order-2 lg:order-1">
-                    <h3 className="text-2xl sm:text-3xl font-bold">Collect Payments on WhatsApp</h3>
-                    <p className="mt-4 text-base text-gray-600 leading-relaxed">Share payment links in your WhatsApp chats, so customers can pay without leaving the conversation.</p>
-                    <div className="mt-6">
-                      <a className="inline-flex items-center text-[#1B6B4A] hover:text-emerald-700 font-semibold text-base group" href="/signup">Explore <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span></a>
-                    </div>
-                  </div>
-                  <div className="order-1 lg:order-2 flex justify-center">
-                    <ImageSlot src="/home/home-whatsapp-payments.webp" alt="WhatsApp Payments feature illustration" label="WhatsApp payments" dimensions="800 × 700" variant="plain" />
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </section>
@@ -286,15 +224,12 @@ export default function LandingPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {ADVANCED_CARDS.map((c) => (
-                  <div key={c.title} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
+                  <div key={c.title} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                     <div className="p-6 sm:p-8">
                       <h3 className="text-xl font-bold">{c.title}</h3>
                       {c.body.map((p) => (
                         <p key={p} className="mt-2 text-sm sm:text-base text-gray-600">{p}</p>
                       ))}
-                    </div>
-                    <div className="px-6 pb-6 pt-2 bg-gradient-to-b from-transparent to-gray-50 flex items-center justify-center">
-                      <ImageSlot src={`/home/${c.img}.webp`} alt={c.alt} label={c.alt} dimensions="900 × 600" variant="flush" />
                     </div>
                   </div>
                 ))}
@@ -317,9 +252,9 @@ export default function LandingPage() {
           {/* Pre-footer CTA */}
           <section className="py-16 bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 lg:p-16 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div className="lg:col-span-7">
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Start WhatsApp Marketing in Minutes</h2>
+              <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 lg:p-16 shadow-lg overflow-hidden">
+                <div className="max-w-3xl">
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Start with PerfChat</h2>
                   <p className="mt-4 text-base sm:text-lg text-gray-600">PerfChat is built on the WhatsApp Business Platform. You stay responsible for following WhatsApp's policies, and we build the product to help you do that.</p>
                   <div className="mt-8 space-y-4">
                     {PREFOOTER_ITEMS.map((item) => (
@@ -337,9 +272,6 @@ export default function LandingPage() {
                       Get started now <span className="ml-2">→</span>
                     </Link>
                   </div>
-                </div>
-                <div className="lg:col-span-5 flex justify-center">
-                  <ImageSlot src="/home/home-onboarding.webp" alt="PerfChat Onboarding and Features Console" label="Onboarding console" dimensions="900 × 900" variant="plain" />
                 </div>
               </div>
             </div>
@@ -401,7 +333,7 @@ export default function LandingPage() {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#1B6B4A]">CAMPAIGNS</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-                  Personal campaigns on <span className="text-[#1B6B4A]">WhatsApp</span>, sent to your opted-in contacts at once
+                  Personal campaigns on <span className="text-[#1B6B4A]">WhatsApp</span>, sent to your opted-in contacts
                 </h2>
                 <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">Write it once with the customer&apos;s name, order and city filled in automatically. Meta reviews the template, we handle the sending, and every reply lands back in your shared inbox.</p>
                 <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -411,11 +343,11 @@ export default function LandingPage() {
               </div>
               <div className="rounded-3xl border border-gray-200 bg-white shadow-xl overflow-hidden p-3 sm:p-6">
                 <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 sm:p-6 flex flex-col lg:flex-row gap-6 items-center justify-between">
-                  <div className="w-full lg:w-1/2 space-y-4">
+                  <div className="w-full space-y-4">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
                       <span className="w-2 h-2 rounded-full bg-[#1B6B4A]" /> Template Approved by Meta
                     </div>
-                    <h3 className="text-xl font-bold">Personalised Flash Sale Broadcast</h3>
+                    <h3 className="text-xl font-bold">Example: personalised flash sale broadcast</h3>
                     <div className="bg-white rounded-xl p-4 border border-gray-200 text-sm font-mono text-gray-700 space-y-2 shadow-sm">
                       <p className="text-xs text-gray-400">{'// Template with dynamic variable mapping'}</p>
                       <p>Hey <span className="bg-amber-100 text-amber-900 px-1 rounded">{'{{1: First Name}}'}</span>! 👋 We noticed you left <span className="bg-amber-100 text-amber-900 px-1 rounded">{'{{2: Product Name}}'}</span> in your cart.</p>
@@ -426,9 +358,6 @@ export default function LandingPage() {
                         <span key={s} className="flex items-center gap-1"><span className="text-[#1B6B4A]">✓</span> {s}</span>
                       ))}
                     </div>
-                  </div>
-                  <div className="w-full lg:w-1/2 flex justify-center">
-                    <ImageSlot src="/home/home-campaign-builder.webp" alt="Campaign builder interface" label="Campaign builder" dimensions="900 × 700" variant="plain" />
                   </div>
                 </div>
               </div>
@@ -444,7 +373,7 @@ export default function LandingPage() {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#1B6B4A]">AI AGENTS</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">An assistant for each part of the conversation</h2>
-                <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">Trained on your catalogue, your prices and your policies — so it answers like someone who works there, and hands over the moment a person is needed.</p>
+                <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">Set up with your own business information, prices and policies, so it answers questions about your business and hands over the moment a person is needed.</p>
               </div>
               <div className="border-b border-gray-200 mb-10 flex space-x-8 text-sm sm:text-base font-semibold">
                 <button className="pb-4 text-[#1B6B4A] border-b-2 border-[#1B6B4A] flex items-center gap-2" type="button">Capturing leads</button>
@@ -485,36 +414,6 @@ export default function LandingPage() {
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Video walkthrough */}
-          <section className="py-24 bg-gray-50/50 border-t border-gray-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-3xl mb-12">
-                <div className="inline-flex items-center gap-2 mb-4">
-                  <span className="h-1 w-5 rounded-full bg-[#1B6B4A]" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#1B6B4A]">SEE IT WORKING</span>
-                </div>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">From a customer list to a sent broadcast, in one sitting</h2>
-                <p className="mt-4 text-base sm:text-lg text-gray-600 leading-relaxed">A three-minute walkthrough: import contacts, pick an approved template, send, and watch replies land in the shared inbox.</p>
-              </div>
-              <div className="relative rounded-3xl bg-[#092b1f] border border-emerald-900/60 shadow-2xl overflow-hidden w-full aspect-[16/9] md:h-[500px] flex items-center justify-center p-6">
-                <div className="absolute inset-0 bg-radial from-emerald-600/20 via-transparent to-transparent pointer-events-none" />
-                <div className="relative z-10 flex flex-col items-center cursor-pointer group">
-                  <div className="relative flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#1B6B4A] text-[#fff] shadow-2xl group-hover:scale-110 transition-transform duration-300">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1B6B4A] opacity-40" />
-                    <svg className="w-8 h-8 sm:w-10 sm:h-10 ml-1 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                  </div>
-                  <div className="mt-4 text-center">
-                    <div className="text-[#fff] font-bold text-base sm:text-lg">Product walkthrough</div>
-                    <div className="text-emerald-300 text-xs sm:text-sm font-medium">Watch how PerfChat works in 3 minutes</div>
-                  </div>
-                </div>
-                <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs font-mono text-[#fff] flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" /> 3:12
                 </div>
               </div>
             </div>

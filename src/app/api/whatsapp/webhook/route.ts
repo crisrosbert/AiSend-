@@ -1,7 +1,8 @@
 import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
-import { getMediaUrl } from '@/lib/whatsapp/meta-api'
+import { getMediaUrl, verifyPhoneNumber } from '@/lib/whatsapp/meta-api'
+import { mapTemplateStatus } from '@/lib/whatsapp/template-status'
 import { normalizePhone, phonesMatch } from '@/lib/whatsapp/phone-utils'
 import { verifyMetaWebhookSignature } from '@/lib/whatsapp/webhook-signature'
 import { platformTokenMatches, findTenantByVerifyToken } from '@/lib/whatsapp/verify-token'
@@ -12,7 +13,6 @@ import { ingestLead } from '@/lib/leads/ingest'
 import { linkWebsiteWhatsAppLead } from '@/lib/leads/website-whatsapp'
 import { handleWhatsAppMessage } from '@/lib/whatsapp-agent/handler'
 import { handleAiAgentMessage } from '@/lib/ai-agent/engine'
-import { parseEcho, isCoexistenceField } from '@/lib/whatsapp/coexistence'
 import { handleInboundConsent } from '@/lib/optin/manager'
 import { routeMessage, type RoutingDecision } from '@/lib/agent-router/router'
 // Lazy-initialized to avoid build-time crash when env vars are missing
@@ -62,17 +62,17 @@ interface WhatsAppWebhookEntry {
         phone_number_id: string
       }
       contacts?: Array<{
-        profile: { name: string }
+        profile?: { name?: string }
         wa_id: string
       }>
       messages?: WhatsAppMessage[]
-      /** Coexistence: messages the owner sent from the WhatsApp Business app. */
-      message_echoes?: unknown[]
       statuses?: Array<{
         id: string
         status: string
         timestamp: string
         recipient_id: string
+        /** Present on failed statuses: [{ code, title, message, error_data }] */
+        errors?: Array<{ code?: number; title?: string; message?: string }>
       }>
       // message_template_status_update events carry these instead of
       // messages/statuses. Meta pushes them when a submitted template is
@@ -82,6 +82,16 @@ interface WhatsAppWebhookEntry {
       message_template_language?: string
       event?: string
       reason?: string | null
+      // phone_number_quality_update / account_update / template quality+category
+      // events (VERIFY exact payloads against Meta's webhook reference).
+      display_phone_number?: string
+      current_limit?: string
+      phone_number?: string
+      ban_info?: { waba_ban_state?: string; waba_ban_date?: string }
+      previous_category?: string
+      new_category?: string
+      previous_quality_score?: string
+      new_quality_score?: string
     }
     field: string
   }>
@@ -194,133 +204,143 @@ export async function POST(request: Request) {
 
 async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
   if (!body.entry) return
+  // One bad entry/change must never abort the rest of the batch (A-21):
+  // every level has its own try/catch + continue.
   for (const entry of body.entry) {
-    for (const change of entry.changes) {
-      const value = change.value
-      if (
-        change.field === 'message_template_status_update' ||
-        value.message_template_name
-      ) {
-        await handleTemplateStatusUpdate(value)
-        continue
-      }
-      // Coexistence traffic (owner using the phone while the number is also
-      // on the Cloud API). Handled on its own so it can never affect the
-      // normal inbound path below.
-      if (isCoexistenceField(change.field) || value.message_echoes) {
+    try {
+      for (const change of entry?.changes ?? []) {
         try {
-          await handleCoexistenceChange(change.field, value)
+          await processChange(entry, change)
         } catch (err) {
-          console.error('[webhook] coexistence handling failed:', err)
+          console.error(
+            '[webhook] change failed:',
+            change?.field,
+            err instanceof Error ? err.message : 'unknown error',
+          )
+          continue
         }
-        continue
       }
-      if (value.statuses) {
-        for (const status of value.statuses) {
-          await handleStatusUpdate(status)
-        }
-      }
-      if (!value.messages || !value.contacts) continue
-      const phoneNumberId = value.metadata!.phone_number_id
-      const { data: config, error: configError } = await supabaseAdmin()
-        .from('whatsapp_config')
-        .select('*')
-        .eq('phone_number_id', phoneNumberId)
-        .single()
-      if (configError || !config) {
-        console.error('No config found for phone_number_id:', phoneNumberId)
-        continue
-      }
-      const decryptedAccessToken = decrypt(config.access_token)
-      for (let i = 0; i < value.messages.length; i++) {
-        const message = value.messages[i]
-        const contact = value.contacts[i] || value.contacts[0]
-        await processMessage(
-          message,
-          contact,
-          config.user_id,
-          decryptedAccessToken,
-          phoneNumberId,
-          config.ads_agent_enabled ?? false,
-          config.ads_agent_id ?? null,
-          config.whatsapp_agent_id ?? null,
-          // Inbound messages have no signed-in user to ask, so the
-          // business comes from the number the message arrived on.
-          // That row is the only thing that knows.
-          config.business_id ?? null,
-        )
-      }
+    } catch (err) {
+      console.error('[webhook] entry failed:', err instanceof Error ? err.message : 'unknown error')
+      continue
     }
   }
 }
-/**
- * Coexistence webhooks.
- *  - smb_message_echoes: the owner replied from the phone. Save it as an
- *    outgoing agent message so the team sees the whole conversation in AiSend.
- *    Never triggers the bot, automations or journeys (it is not an inbound).
- *  - history / smb_app_state_sync: acknowledged and logged. Importing old chats
- *    and contacts is a separate step.
- */
-async function handleCoexistenceChange(
-  field: string,
-  value: {
-    metadata?: { display_phone_number: string; phone_number_id: string }
-    message_echoes?: unknown[]
-  },
+
+async function processChange(
+  entry: WhatsAppWebhookEntry,
+  change: WhatsAppWebhookEntry['changes'][number],
 ) {
-  if (field !== 'smb_message_echoes' && !value.message_echoes) {
-    console.log('[webhook] coexistence event received:', field)
+  const value = change?.value
+  if (!value) return
+  const wabaId = entry?.id ? String(entry.id) : null
+
+  // ── Account / quality / template-lifecycle fields (A-20) ──
+  switch (change.field) {
+    case 'message_template_status_update':
+      await handleTemplateStatusUpdate(wabaId, value)
+      return
+    case 'template_category_update':
+      await handleTemplateCategoryUpdate(wabaId, value)
+      return
+    case 'message_template_quality_update':
+      await handleTemplateQualityUpdate(wabaId, value)
+      return
+    case 'phone_number_quality_update':
+      await handlePhoneQualityUpdate(wabaId, value)
+      return
+    case 'account_update':
+    case 'account_alerts':
+      await handleAccountUpdate(wabaId, value, change.field)
+      return
+  }
+  if (value.message_template_name && value.event) {
+    // Older payloads without a recognised field name.
+    await handleTemplateStatusUpdate(wabaId, value)
     return
   }
+
+  if (value.statuses) {
+    for (const status of value.statuses) {
+      try {
+        await handleStatusUpdate(status, value.metadata?.phone_number_id ?? null)
+      } catch (err) {
+        console.error('[webhook] status update failed:', err instanceof Error ? err.message : 'unknown')
+        continue
+      }
+    }
+  }
+  if (!value.messages || !value.contacts) return
   const phoneNumberId = value.metadata?.phone_number_id
-  if (!phoneNumberId || !value.message_echoes?.length) return
-
-  const { data: config } = await supabaseAdmin()
-    .from('whatsapp_config')
-    .select('user_id, business_id')
-    .eq('phone_number_id', phoneNumberId)
-    .single()
-  if (!config) {
-    console.error('[webhook] echo for unknown phone_number_id:', phoneNumberId)
+  if (!phoneNumberId) {
+    console.warn('[webhook] messages change without metadata.phone_number_id')
     return
   }
-
-  for (const raw of value.message_echoes) {
-    const echo = parseEcho(raw)
-    if (!echo) continue
-
-    // Same message delivered twice? Skip.
-    const { data: dup } = await supabaseAdmin()
-      .from('messages')
-      .select('id')
-      .eq('message_id', echo.id)
-      .limit(1)
-      .maybeSingle()
-    if (dup) continue
-
-    const outcome = await findOrCreateContact(config.user_id, normalizePhone(echo.to), '', config.business_id ?? null)
-    if (!outcome) continue
-    const conversation = await findOrCreateConversation(config.user_id, outcome.contact.id, config.business_id ?? null)
-    if (!conversation) continue
-
-    const { error } = await supabaseAdmin().from('messages').insert({
-      conversation_id: conversation.id,
-      sender_type: 'agent',
-      content_type: echo.contentType,
-      content_text: echo.contentText,
-      message_id: echo.id,
-      status: 'sent',
-      created_at: echo.createdAt,
-    })
-    if (error) console.error('[webhook] could not save echo:', error.message)
-    else {
-      await supabaseAdmin()
-        .from('conversations')
-        .update({ last_message_text: echo.contentText, last_message_at: echo.createdAt })
-        .eq('id', conversation.id)
+  // maybeSingle + UNIQUE(phone_number_id) (migration 011): never throws on duplicates.
+  const { data: config, error: configError } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('*')
+    .eq('phone_number_id', phoneNumberId)
+    .maybeSingle()
+  if (configError || !config) {
+    console.error('No config found for phone_number_id:', phoneNumberId)
+    return
+  }
+  // Disconnected tenant (owner disconnected, or token revoked): do not process,
+  // and do not try to decrypt an empty/NULL token (A-10).
+  if (config.status === 'disconnected' || !config.access_token) {
+    console.warn('[webhook] skipping disconnected/tokenless config for phone_number_id:', phoneNumberId)
+    return
+  }
+  let decryptedAccessToken: string
+  try {
+    decryptedAccessToken = decrypt(config.access_token)
+  } catch {
+    console.error('[webhook] could not decrypt token for phone_number_id:', phoneNumberId)
+    return
+  }
+  for (let i = 0; i < value.messages.length; i++) {
+    try {
+      const message = value.messages[i]
+      // Match the contact entry by wa_id; fall back to index, then a bare
+      // object, so a missing profile never throws.
+      const contact =
+        value.contacts.find((c) => c?.wa_id && c.wa_id === message?.from) ??
+        value.contacts[i] ??
+        value.contacts[0] ??
+        { wa_id: message?.from, profile: undefined }
+      await processMessage(
+        message,
+        contact,
+        config.user_id,
+        decryptedAccessToken,
+        phoneNumberId,
+        config.ads_agent_enabled ?? false,
+        config.ads_agent_id ?? null,
+        config.whatsapp_agent_id ?? null,
+        // Inbound messages have no signed-in user to ask, so the
+        // business comes from the number the message arrived on.
+        // That row is the only thing that knows.
+        config.business_id ?? null,
+      )
+    } catch (err) {
+      console.error('[webhook] message failed:', err instanceof Error ? err.message : 'unknown error')
+      continue
     }
   }
 }
+
+/** All tenants (user ids) connected to this WABA. Empty when unknown. */
+async function tenantsForWaba(wabaId: string | null): Promise<string[]> {
+  if (!wabaId) return []
+  const { data, error } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('user_id')
+    .eq('waba_id', wabaId)
+  if (error || !data) return []
+  return (data as Array<{ user_id: string }>).map((r) => r.user_id)
+}
+
 const RECIPIENT_STATUS_LADDER = [
   'pending',
   'sent',
@@ -345,13 +365,16 @@ function isValidStatusTransition(current: string, incoming: string): boolean {
   if (ci < 0) return true
   return ii > ci
 }
-async function handleTemplateStatusUpdate(value: {
-  message_template_id?: number | string
-  message_template_name?: string
-  message_template_language?: string
-  event?: string
-  reason?: string | null
-}) {
+async function handleTemplateStatusUpdate(
+  wabaId: string | null,
+  value: {
+    message_template_id?: number | string
+    message_template_name?: string
+    message_template_language?: string
+    event?: string
+    reason?: string | null
+  },
+) {
   const metaId =
     value.message_template_id != null
       ? String(value.message_template_id)
@@ -363,56 +386,223 @@ async function handleTemplateStatusUpdate(value: {
     console.warn('[webhook] template status update with no id or name')
     return
   }
-  let status: 'Approved' | 'Rejected' | 'Pending'
-  switch (event) {
-    case 'APPROVED':
-      status = 'Approved'
-      break
-    case 'REJECTED':
-    case 'DISABLED':
-    case 'PAUSED':
-    case 'FLAGGED':
-      status = 'Rejected'
-      break
-    default:
-      status = 'Pending'
+  // A-11: resolve the tenant from the WABA id FIRST. There is deliberately no
+  // name-only fallback: a template called "welcome" approved for tenant A must
+  // never flip tenant B's "welcome".
+  const userIds = await tenantsForWaba(wabaId)
+  if (userIds.length === 0) {
+    console.warn('[webhook] template status update for unknown WABA, ignored:', wabaId)
+    return
   }
+  // PAUSED / FLAGGED / DISABLED are their own states, not "Rejected" (A-20).
   const patch: Record<string, unknown> = {
-    status,
+    status: mapTemplateStatus(event),
     updated_at: new Date().toISOString(),
   }
+  let matchedIds: string[] = []
   if (metaId) {
     const { data, error } = await supabaseAdmin()
       .from('message_templates')
       .update(patch)
       .eq('meta_template_id', metaId)
+      .in('user_id', userIds)
       .select('id')
-    if (!error && data && data.length > 0) return
+    if (!error && data && data.length > 0) matchedIds = data.map((r: { id: string }) => r.id)
   }
-  if (name) {
+  if (matchedIds.length === 0 && name) {
     let q = supabaseAdmin()
       .from('message_templates')
       .update(patch)
       .eq('name', name)
+      .in('user_id', userIds)
     if (language) q = q.eq('language', language)
-    const { error } = await q
+    const { data, error } = await q.select('id')
     if (error) {
       console.error('[webhook] template status update failed:', error.message)
+      return
     }
+    matchedIds = (data ?? []).map((r: { id: string }) => r.id)
+  }
+  // Best-effort: keep Meta's reason (e.g. why it was rejected/paused). Separate
+  // update so a database without the column (migration 011) loses nothing else.
+  if (matchedIds.length > 0 && value.reason && value.reason !== 'NONE') {
+    const { error } = await supabaseAdmin()
+      .from('message_templates')
+      .update({ status_reason: String(value.reason).slice(0, 500) })
+      .in('id', matchedIds)
+    if (error) console.warn('[webhook] status_reason not stored:', error.message)
   }
 }
-async function handleStatusUpdate(status: {
-  id: string
-  status: string
-  timestamp: string
-  recipient_id: string
-}) {
+
+/** template_category_update: Meta re-categorised a template (e.g. UTILITY -> MARKETING). Affects billing + consent rules. */
+async function handleTemplateCategoryUpdate(
+  wabaId: string | null,
+  value: {
+    message_template_id?: number | string
+    message_template_name?: string
+    message_template_language?: string
+    new_category?: string
+  },
+) {
+  const userIds = await tenantsForWaba(wabaId)
+  if (userIds.length === 0 || !value.new_category) return
+  const upper = value.new_category.toUpperCase()
+  const category =
+    upper === 'UTILITY' ? 'Utility' : upper === 'AUTHENTICATION' ? 'Authentication' : 'Marketing'
+  let q = supabaseAdmin()
+    .from('message_templates')
+    .update({ category, updated_at: new Date().toISOString() })
+    .in('user_id', userIds)
+  if (value.message_template_id != null) q = q.eq('meta_template_id', String(value.message_template_id))
+  else if (value.message_template_name) {
+    q = q.eq('name', value.message_template_name)
+    if (value.message_template_language) q = q.eq('language', value.message_template_language)
+  } else return
+  const { error } = await q
+  if (error) console.error('[webhook] template category update failed:', error.message)
+}
+
+/** message_template_quality_update: store the quality score (best effort; needs migration 011). */
+async function handleTemplateQualityUpdate(
+  wabaId: string | null,
+  value: {
+    message_template_id?: number | string
+    message_template_name?: string
+    message_template_language?: string
+    new_quality_score?: string
+  },
+) {
+  const userIds = await tenantsForWaba(wabaId)
+  if (userIds.length === 0 || !value.new_quality_score) return
+  let q = supabaseAdmin()
+    .from('message_templates')
+    .update({ quality_score: String(value.new_quality_score).toUpperCase(), updated_at: new Date().toISOString() })
+    .in('user_id', userIds)
+  if (value.message_template_id != null) q = q.eq('meta_template_id', String(value.message_template_id))
+  else if (value.message_template_name) {
+    q = q.eq('name', value.message_template_name)
+    if (value.message_template_language) q = q.eq('language', value.message_template_language)
+  } else return
+  const { error } = await q
+  if (error) console.warn('[webhook] template quality not stored:', error.message)
+}
+
+/**
+ * phone_number_quality_update: messaging tier / flagged state changed.
+ * Stores the tier Meta reports (current_limit) and the raw event, then
+ * best-effort refreshes quality_rating from the Graph API (the event itself
+ * does not carry the GREEN/YELLOW/RED rating).
+ */
+async function handlePhoneQualityUpdate(
+  wabaId: string | null,
+  value: { event?: string; current_limit?: string; display_phone_number?: string },
+) {
+  if (!wabaId) return
+  const { data: configs } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('id, phone_number_id, access_token, status')
+    .eq('waba_id', wabaId)
+  for (const cfg of (configs ?? []) as Array<{ id: string; phone_number_id: string; access_token: string | null; status: string | null }>) {
+    const patch: Record<string, unknown> = {
+      quality_event: value.event ?? null,
+      quality_updated_at: new Date().toISOString(),
+    }
+    if (value.current_limit) patch.messaging_limit_tier = value.current_limit
+    if (cfg.access_token && cfg.status !== 'disconnected') {
+      try {
+        const info = await verifyPhoneNumber({
+          phoneNumberId: cfg.phone_number_id,
+          accessToken: decrypt(cfg.access_token),
+        })
+        if (info.quality_rating) patch.quality_rating = info.quality_rating
+        if (info.messaging_limit_tier) patch.messaging_limit_tier = info.messaging_limit_tier
+      } catch {
+        // Refresh is optional; keep what the event gave us.
+      }
+    }
+    const { error } = await supabaseAdmin().from('whatsapp_config').update(patch).eq('id', cfg.id)
+    if (error) console.warn('[webhook] quality update not stored:', error.message)
+  }
+}
+
+/**
+ * account_update / account_alerts: restrictions, bans, partner removal.
+ * VERIFY event names against Meta docs. We record the event and flip the
+ * tenant to 'disconnected' only for events that make sending impossible.
+ */
+async function handleAccountUpdate(
+  wabaId: string | null,
+  value: { event?: string; ban_info?: { waba_ban_state?: string } },
+  field: string,
+) {
+  if (!wabaId) return
+  const event = (value.event || '').toUpperCase()
+  const banned = (value.ban_info?.waba_ban_state || '').toUpperCase() === 'DISABLE'
+  const patch: Record<string, unknown> = {
+    account_status: (event || field).slice(0, 100),
+    account_status_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+  if (event === 'ACCOUNT_DELETED' || event === 'PARTNER_REMOVED' || (event === 'DISABLED_UPDATE' && banned)) {
+    patch.status = 'disconnected'
+  }
+  const { error } = await supabaseAdmin().from('whatsapp_config').update(patch).eq('waba_id', wabaId)
+  if (error) console.warn('[webhook] account update not stored:', error.message)
+}
+async function handleStatusUpdate(
+  status: {
+    id: string
+    status: string
+    timestamp: string
+    recipient_id: string
+    errors?: Array<{ code?: number; title?: string; message?: string }>
+  },
+  phoneNumberId: string | null,
+) {
+  // Tenant guard (A-11): when we know which number this status came from,
+  // only touch messages whose conversation belongs to that number's tenant.
+  let tenantUserId: string | null = null
+  if (phoneNumberId) {
+    const { data: cfg } = await supabaseAdmin()
+      .from('whatsapp_config')
+      .select('user_id')
+      .eq('phone_number_id', phoneNumberId)
+      .maybeSingle()
+    tenantUserId = cfg?.user_id ?? null
+  }
+  if (tenantUserId) {
+    const { data: owner } = await supabaseAdmin()
+      .from('messages')
+      .select('id, conversations!inner(user_id)')
+      .eq('message_id', status.id)
+      .limit(1)
+    const conv = owner?.[0]?.conversations as { user_id?: string } | { user_id?: string }[] | undefined
+    const ownerId = Array.isArray(conv) ? conv[0]?.user_id : conv?.user_id
+    if (ownerId && ownerId !== tenantUserId) {
+      console.warn('[webhook] status for a message of another tenant ignored')
+      return
+    }
+  }
   const { error: msgErr } = await supabaseAdmin()
     .from('messages')
     .update({ status: status.status })
     .eq('message_id', status.id)
   if (msgErr) {
     console.error('Error updating message status:', msgErr)
+  }
+  // Persist WHY it failed (A-20): code + title from errors[0]. Separate
+  // best-effort update so a DB without these columns (migration 011) still
+  // gets the status change above.
+  if (status.status === 'failed' && status.errors && status.errors.length > 0) {
+    const e0 = status.errors[0]
+    const { error: errColErr } = await supabaseAdmin()
+      .from('messages')
+      .update({
+        error_code: e0.code ?? null,
+        error_title: (e0.title || e0.message || '').slice(0, 300) || null,
+      })
+      .eq('message_id', status.id)
+    if (errColErr) console.warn('[webhook] failure reason not stored:', errColErr.message)
   }
   const tsIso = new Date(parseInt(status.timestamp) * 1000).toISOString()
   const { data: recipient, error: recFetchErr } = await supabaseAdmin()
@@ -539,7 +729,7 @@ async function handleReaction(
 }
 async function processMessage(
   message: WhatsAppMessage,
-  contact: { profile: { name: string }; wa_id: string },
+  contact: { profile?: { name?: string }; wa_id?: string },
   userId: string,
   accessToken: string,
   phoneNumberId: string,
@@ -549,7 +739,8 @@ async function processMessage(
   businessId: string | null,
 ) {
   const senderPhone = normalizePhone(message.from)
-  const contactName = contact.profile.name
+  // Users without a profile name (and some system messages) carry no profile.
+  const contactName = contact?.profile?.name ?? ''
   const contactOutcome = await findOrCreateContact(
     userId,
     senderPhone,
@@ -965,15 +1156,38 @@ async function findOrCreateContact(
   name: string,
   businessId: string | null
 ): Promise<ContactOutcome | null> {
-  const { data: contacts, error: contactsError } = await supabaseAdmin()
-    .from('contacts')
-    .select('*')
-    .eq('user_id', userId)
-  if (contactsError) {
-    console.error('Error fetching contacts:', contactsError)
-    return null
+  // A-22: query by normalised phone with a limit instead of loading every
+  // contact of the tenant on each inbound message. Pass 1 hits the common
+  // stored forms exactly; pass 2 narrows by the last 4 digits and applies the
+  // trunk-prefix-tolerant phonesMatch in JS on at most 200 rows.
+  const digits = normalizePhone(phone)
+  let existingContact: ContactRow | undefined
+  {
+    const { data: exact, error: exactError } = await supabaseAdmin()
+      .from('contacts')
+      .select('*')
+      .eq('user_id', userId)
+      .in('phone', [phone, digits, `+${digits}`])
+      .limit(5)
+    if (exactError) {
+      console.error('Error fetching contacts:', exactError)
+      return null
+    }
+    existingContact = (exact ?? []).find((c: ContactRow) => phonesMatch(c.phone, phone))
+    if (!existingContact && digits.length >= 8) {
+      const { data: near, error: nearError } = await supabaseAdmin()
+        .from('contacts')
+        .select('*')
+        .eq('user_id', userId)
+        .like('phone', `%${digits.slice(-4)}`)
+        .limit(200)
+      if (nearError) {
+        console.error('Error fetching contacts:', nearError)
+        return null
+      }
+      existingContact = (near ?? []).find((c: ContactRow) => phonesMatch(c.phone, phone))
+    }
   }
-  const existingContact = contacts?.find((c: ContactRow) => phonesMatch(c.phone, phone))
   if (existingContact) {
     if (name && name !== existingContact.name) {
       await supabaseAdmin()

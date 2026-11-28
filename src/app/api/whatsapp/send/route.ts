@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sendTextMessage, sendTemplateMessage } from '@/lib/whatsapp/meta-api'
+import { canMessage } from '@/lib/optin/can-message'
+import { isConversationInWindow } from '@/lib/whatsapp/window'
+import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
 import {
   sanitizePhoneForMeta,
@@ -20,6 +23,14 @@ import {
   priceForCategory,
   deductCredits,
 } from '@/lib/billing/credits'
+
+/**
+ * Retrying other number formats (and rewriting contacts.phone) is only valid
+ * with Meta sandbox test numbers. Off in production unless explicitly enabled
+ * with ALLOW_PHONE_VARIANTS=true (A-19).
+ */
+const ALLOW_PHONE_VARIANTS =
+  process.env.NODE_ENV !== 'production' || process.env.ALLOW_PHONE_VARIANTS === 'true'
 
 export async function POST(request: Request) {
   try {
@@ -122,6 +133,30 @@ export async function POST(request: Request) {
       )
     }
 
+    if (config.status === 'disconnected' || !config.access_token) {
+      return NextResponse.json(
+        {
+          error: 'WhatsApp is disconnected. Please reconnect WhatsApp in Settings.',
+          code: 'WHATSAPP_DISCONNECTED',
+        },
+        { status: 409 }
+      )
+    }
+
+    // ── Policy guard (A-12 / A-13): 24 h window + consent ──────────
+    //   free-form (text/media): only inside the 24 h customer-service window
+    //   template: marketing needs recorded opt-in; utility blocked if opted out
+    if (message_type !== 'template') {
+      const inWindow = await isConversationInWindow(supabase, conversation_id)
+      const verdict = canMessage(contact, { category: 'service', inWindow })
+      if (!verdict.allowed) {
+        return NextResponse.json(
+          { error: verdict.reason, code: verdict.code },
+          { status: 409 }
+        )
+      }
+    }
+
     const accessToken = decrypt(config.access_token)
 
     // Self-heal legacy CBC-encrypted tokens. Fire-and-forget: we
@@ -161,6 +196,13 @@ export async function POST(request: Request) {
         body.template_language || undefined,
       )
       billUnitPrice = priceForCategory(billCategory)
+      const consent = canMessage(contact, { category: billCategory })
+      if (!consent.allowed) {
+        return NextResponse.json(
+          { error: consent.reason, code: consent.code },
+          { status: 403 }
+        )
+      }
       if (billUnitPrice > 0) {
         if (!billOrgId) {
           return NextResponse.json(
@@ -245,7 +287,8 @@ export async function POST(request: Request) {
     }
 
     try {
-      const variants = phoneVariants(sanitizedPhone)
+      // A-19: other number formats are a sandbox workaround; never in production.
+      const variants = ALLOW_PHONE_VARIANTS ? phoneVariants(sanitizedPhone) : [sanitizedPhone]
       let lastError: unknown = null
 
       for (const variant of variants) {
@@ -270,7 +313,18 @@ export async function POST(request: Request) {
       if (lastError) throw lastError
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown Meta API error'
-      console.error('Meta API send failed for all variants:', message)
+      console.error('Meta API send failed:', message)
+      const mapped = mapMetaError(err)
+      // A-25: Graph error 190 => token dead; flag the tenant as disconnected.
+      if (mapped.needsReconnect) {
+        await markDisconnectedOnAuthError(supabase, { configId: config.id }, err)
+      }
+      if (mapped.appCode !== 'META_ERROR') {
+        return NextResponse.json(
+          { error: mapped.userMessage, code: mapped.appCode, meta_code: mapped.code },
+          { status: mapped.httpStatus }
+        )
+      }
       return NextResponse.json(
         { error: `Meta API error: ${message}` },
         { status: 502 }
@@ -280,7 +334,7 @@ export async function POST(request: Request) {
     // If a non-original variant succeeded, update the contact so future
     // sends go straight through. sanitizePhoneForMeta on workingPhone
     // will yield workingPhone itself, so re-storing preserves it.
-    if (workingPhone !== sanitizedPhone) {
+    if (ALLOW_PHONE_VARIANTS && workingPhone !== sanitizedPhone) {
       console.log(
         `[whatsapp/send] Auto-corrected contact phone: ${sanitizedPhone} → ${workingPhone}`
       )

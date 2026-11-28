@@ -264,7 +264,7 @@ export const TOOLS_RAIL = {
     },
     {
       href: '/tools/whatsapp-bulk-sender',
-      name: 'WhatsApp bulk message sender',
+      name: 'WhatsApp broadcast tool',
       text: 'Send approved template messages to opted-in contacts through the official API.',
       tag: 'Official API',
       icon: 'megaphone',

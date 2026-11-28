@@ -289,7 +289,7 @@ export default function SignupPage() {
                 <li>
                   <BadgeCheck size={15} />
                   <div><b>Official WhatsApp Business API</b>
-                    <em>Verified setup through Meta, not an unofficial workaround</em></div>
+                    <em>Official WhatsApp Business Platform, not an unofficial workaround</em></div>
                 </li>
                 <li>
                   <Bot size={15} />
@@ -324,7 +324,7 @@ export default function SignupPage() {
           <div className="sg-card">
             <div className="sg-card-head">
               <h2>Create your account</h2>
-              <p>Free to start. No card, no sales call, no setup fee.</p>
+              <p>Start on the Free plan. No card needed.</p>
             </div>
 
             {error && (

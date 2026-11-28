@@ -26,7 +26,7 @@ const TAKEN_SLUGS = new Set([
   'pipelines', 'broadcasts', 'automations', 'bookings', 'leads', 'widget', 'settings',
   'agents', 'journeys', 'analytics', 'health', 'billing', 'media', 'candidates', 'ads',
   'recent', 'integrations', 'sitemap.xml', 'robots.txt',
-  'about', 'features', 'faq', 'pricing', 'industries',
+  'about', 'features', 'faq', 'pricing', 'industries', 'disclaimer',
 ])
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/

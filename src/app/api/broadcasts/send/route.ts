@@ -11,6 +11,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { verifyCron } from '@/lib/cron/auth'
+import { getTemplateCategory } from '@/lib/billing/credits'
 import { firstName, prepareRecipients, resolveAudience, type CampaignAudience } from '@/lib/campaign-agent/audience'
 
 export const dynamic = 'force-dynamic'
@@ -39,10 +40,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    const category = await getTemplateCategory(db, userId, bc.template_name, bc.template_language || undefined)
     const { contacts } = await resolveAudience(
       db,
       { userId, businessId: (bc as { business_id?: string | null }).business_id ?? null },
       audience as unknown as CampaignAudience,
+      new Date(),
+      category,
     )
     if (contacts.length === 0) {
       await db.from('broadcasts').update({ status: 'failed', total_recipients: 0, updated_at: new Date().toISOString() }).eq('id', broadcastId)

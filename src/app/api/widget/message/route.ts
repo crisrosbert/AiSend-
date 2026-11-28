@@ -24,6 +24,7 @@ import {
   sanitizeInboundText,
 } from '@/lib/agent/input-guard'
 import { resolveLanguage, t } from '@/lib/agent/reply-language'
+import { checkRateLimit, clientIp, PUBLIC_IP_LIMITS } from '@/lib/rate-limit'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _client: any = null
@@ -96,6 +97,12 @@ export async function POST(req: Request) {
   // else — every replayed message is an LLM call the merchant pays for.
   const origin = req.headers.get('origin')
   let CORS: Record<string, string> = OPEN_CORS
+
+  // A-23: per-IP cap before any LLM work (in-memory; see rate-limit.ts).
+  const ipLimit = checkRateLimit(`widget-message:ip:${clientIp(req)}`, PUBLIC_IP_LIMITS.widgetMessage)
+  if (!ipLimit.success) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: CORS })
+  }
 
   try {
     const body = await req.json().catch(() => ({}))

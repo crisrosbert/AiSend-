@@ -249,7 +249,7 @@ export function LinkGeneratorTool() {
       </div>
 
       <p className="tl-upsell">
-        Want to message thousands of contacts instead of one at a time, with delivery tracking and auto-replies?{' '}
+        Want to message contacts who opted in, with delivery tracking and auto-replies?{' '}
         <Link href="/signup">Try PerfChat free</Link>
       </p>
     </div>

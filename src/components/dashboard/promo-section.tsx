@@ -197,7 +197,7 @@ export function PromoSection() {
             <div className="promo-tag promo-tag-slate"><TrendingUp size={15} /></div>
             <h4>Grow Faster</h4>
           </div>
-          <p className="promo-desc">Unlock higher messaging limits, more team seats, and priority support.</p>
+          <p className="promo-desc">Unlock higher limits and more team seats.</p>
           <button className="promo-solid" onClick={() => { window.location.href = "/billing"; }}>
             Explore plans <ArrowRight size={13} />
           </button>

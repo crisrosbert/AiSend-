@@ -26,7 +26,29 @@ import crypto from 'crypto'
  *   `src/app/api/whatsapp/send/route.ts`.
  */
 
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY!
+/**
+ * Validate ENCRYPTION_KEY at module load (A-24): exactly 64 hex characters
+ * (32 bytes for AES-256). A missing/short key used to surface only at the
+ * first send as an opaque crypto error; now the process fails fast with a
+ * message that says what to fix. The stored token format is unchanged.
+ *
+ * `next build` imports route modules to collect page data, often without
+ * runtime secrets, so the check is skipped during the build phase only.
+ */
+export function validateEncryptionKey(key: string | undefined): string {
+  if (!key || !/^[0-9a-fA-F]{64}$/.test(key)) {
+    throw new Error(
+      'ENCRYPTION_KEY is missing or invalid: it must be exactly 64 hex characters (32 bytes). ' +
+        'Generate one with: openssl rand -hex 32',
+    )
+  }
+  return key
+}
+
+const ENCRYPTION_KEY: string =
+  process.env.NEXT_PHASE === 'phase-production-build'
+    ? (process.env.ENCRYPTION_KEY ?? '')
+    : validateEncryptionKey(process.env.ENCRYPTION_KEY)
 // 12 bytes is the NIST-recommended IV length for GCM — keeps the
 // counter block well below 2^32 and matches the default web-crypto
 // behaviour, so any future port is straightforward.

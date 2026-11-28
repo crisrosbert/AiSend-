@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown } from 'lucide-react'
 import { ImageSlot } from '@/app/(marketing)/image-slot'
 import { VideoSlot } from '@/app/(marketing)/video-slot'
+import { parseVideoUrl } from '@/lib/video-embed'
 import { getIcon } from '@/lib/landing/icons'
 import type {
   CardsSection,
@@ -84,7 +85,7 @@ export function Hero({ section }: { section: HeroSection }) {
   return (
     <section id={section.id} className="relative overflow-hidden gradient-hero-bg">
       <Container>
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center py-14 md:py-20">
+        <div className={`grid ${section.image ? 'lg:grid-cols-2' : ''} gap-10 lg:gap-14 items-center py-14 md:py-20`}>
           <div>
             {section.eyebrow ? (
               <p className="mb-4 inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs sm:text-sm font-semibold text-emerald-950">
@@ -145,6 +146,8 @@ export function Hero({ section }: { section: HeroSection }) {
 /* ── Logos ────────────────────────────────────────────────────────── */
 
 export function Logos({ section, tone }: { section: LogosSection; tone: Tone }) {
+  // The section is only an image strip; with no image there is nothing to show.
+  if (!section.image) return null
   return (
     <section id={section.id} className={`py-14 md:py-16 scroll-mt-24 ${TONE_CLASS[tone]}`}>
       <Container>
@@ -170,7 +173,7 @@ export function Stats({ section, tone }: { section: StatsSection; tone: Tone }) 
   return (
     <section id={section.id} className={`py-16 md:py-20 scroll-mt-24 ${TONE_CLASS[tone]}`}>
       <Container>
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+        <div className={`grid ${section.image ? 'lg:grid-cols-2' : ''} gap-10 lg:gap-14 items-center`}>
           <div>
             <SectionHead
               title={section.title}
@@ -281,6 +284,7 @@ export function Comparison({ section, tone }: { section: ComparisonSection; tone
           </p>
         ) : null}
 
+        {section.image ? (
         <div className="mt-10 max-w-5xl mx-auto">
           <ImageSlot
             src={section.image}
@@ -291,6 +295,7 @@ export function Comparison({ section, tone }: { section: ComparisonSection; tone
             minHeight={240}
           />
         </div>
+        ) : null}
       </Container>
     </section>
   )
@@ -427,6 +432,8 @@ export function Cards({ section, tone }: { section: CardsSection; tone: Tone }) 
 /* ── Video band ───────────────────────────────────────────────────── */
 
 export function VideoBand({ section }: { section: VideoSection }) {
+  // No playable video yet: skip the whole band instead of showing a dead player.
+  if (!parseVideoUrl(section.video) || parseVideoUrl(section.video).kind === 'none') return null
   const anchor = section.id ? `${section.id}-player` : 'video-player'
   return (
     <section id={section.id} className="py-16 md:py-20 bg-[#1B6B4A] scroll-mt-24">
@@ -543,7 +550,7 @@ export function Cta({ section }: { section: CtaSection }) {
     <section id={section.id} className="pb-16 md:pb-20 bg-white scroll-mt-24">
       <Container>
         <div className="rounded-3xl bg-[#1B6B4A] px-6 py-12 sm:px-12 sm:py-14">
-          <div className="grid lg:grid-cols-2 gap-10 items-center">
+          <div className={`grid ${section.image ? 'lg:grid-cols-2' : ''} gap-10 items-center`}>
             <div>
               <h2
                 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
@@ -561,6 +568,7 @@ export function Cta({ section }: { section: CtaSection }) {
                 {section.cta.label}
               </Link>
             </div>
+            {section.image ? (
             <div className="rounded-2xl bg-[#fff] p-3">
               <ImageSlot
                 src={section.image}
@@ -571,6 +579,7 @@ export function Cta({ section }: { section: CtaSection }) {
                 minHeight={240}
               />
             </div>
+            ) : null}
           </div>
         </div>
       </Container>

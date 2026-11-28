@@ -26,7 +26,7 @@ interface MessageBubbleProps {
   onToggleReaction?: (emoji: string) => void;
 }
 
-function StatusIcon({ status }: { status: Message["status"] }) {
+function StatusIcon({ status, reason }: { status: Message["status"]; reason?: string | null }) {
   switch (status) {
     case "sending":
       return <Clock className="h-3 w-3 text-slate-400" />;
@@ -37,7 +37,12 @@ function StatusIcon({ status }: { status: Message["status"] }) {
     case "read":
       return <CheckCheck className="h-3 w-3 text-blue-400" />;
     case "failed":
-      return <XCircle className="h-3 w-3 text-red-400" />;
+      return (
+        <span className="inline-flex items-center gap-1" title={reason ? `Failed: ${reason}` : "Failed"}>
+          <XCircle className="h-3 w-3 text-red-400" />
+          {reason && <span className="max-w-[160px] truncate text-[10px] text-red-400">Failed: {reason}</span>}
+        </span>
+      );
     default:
       return null;
   }
@@ -168,18 +173,6 @@ function MessageContent({ message }: { message: Message }) {
           ) : (
             <MediaUnavailable label="Audio" />
           )}
-          {/* Voice-note transcript (written by the webhook when the
-              tenant has voice notes switched on). Only customer messages
-              can carry one: audio sent from the inbox stores a file name
-              here, and that must not be shown as a transcript. */}
-          {message.sender_type === "customer" && message.content_text && (
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-              <span className="mr-1 text-[10px] font-medium uppercase text-slate-400">
-                Voice note text:
-              </span>
-              {message.content_text}
-            </p>
-          )}
         </div>
       );
 
@@ -276,7 +269,7 @@ export function MessageBubble({
           )}
         >
           <span className="text-[10px] text-[#0c1f17]/60">{time}</span>
-          {isAgent && <StatusIcon status={message.status} />}
+          {isAgent && <StatusIcon status={message.status} reason={message.error_title} />}
         </div>
       </div>
       {reactions && reactions.length > 0 && onToggleReaction && (

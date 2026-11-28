@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CatalogExtractorTool } from './catalog-extractor-tool'
-import { ImageSlot } from '@/app/(marketing)/image-slot'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import '../../(marketing)/landing.css'
@@ -76,7 +75,7 @@ export default function WhatsAppCatalogBuilderPage() {
         <section className="relative pt-16 pb-16 md:pt-20 md:pb-24 overflow-hidden gradient-hero-bg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-              <div className="lg:col-span-7 flex flex-col items-start text-left">
+              <div className="lg:col-span-12 flex flex-col items-start text-left">
                 <span className="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-[#14523A] mb-5">
                   Free tool · No signup
                 </span>
@@ -94,38 +93,6 @@ export default function WhatsAppCatalogBuilderPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 relative">
-                <div className="absolute -top-12 -left-12 w-72 h-72 bg-[#1B6B4A]/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-10 -right-10 w-72 h-72 bg-[#6FD9A0]/25 rounded-full blur-3xl pointer-events-none" />
-                <div className="relative mx-auto max-w-lg lg:max-w-none">
-                  <div className="relative rounded-3xl p-2 bg-gradient-to-b from-white/90 to-white/40 backdrop-blur-xl border border-white/60 shadow-2xl">
-                    <ImageSlot
-                      alt="A WhatsApp catalogue built from a store's own product list"
-                      label="Catalogue preview"
-                      dimensions="1000 × 900 · PNG, JPG or WebP"
-                      variant="flush"
-                    />
-                    <div className="absolute -top-4 -left-4 sm:-left-6 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#1B6B4A] flex items-center justify-center font-bold text-lg border border-emerald-200">🛍️</div>
-                      <div>
-                        <div className="text-xs text-gray-400 font-medium">Products found</div>
-                        <div className="text-sm font-extrabold text-gray-900">24 items, one paste</div>
-                      </div>
-                    </div>
-                    <div className="absolute -bottom-5 -left-3 sm:-left-4 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#1B6B4A] flex items-center justify-center font-bold text-base border border-emerald-200">✓</div>
-                      <div>
-                        <div className="text-xs text-gray-400 font-medium">Works with</div>
-                        <div className="text-sm font-extrabold text-gray-900">Shopify &amp; SEO-friendly stores</div>
-                      </div>
-                    </div>
-                    <div className="absolute -top-3 -right-3 sm:-right-5 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-2">
-                      <span className="text-emerald-500 font-bold text-sm">⚡</span>
-                      <span className="text-xs font-bold text-gray-900">Under 15 seconds</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>

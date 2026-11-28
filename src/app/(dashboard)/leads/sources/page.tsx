@@ -63,6 +63,11 @@ interface LeadSource {
   meta_page_id: string | null;
 }
 
+// Facebook Lead Ads is switched off by default: it needs extra Meta
+// permissions (pages_*, leads_retrieval) that are not part of the current app
+// review. Set NEXT_PUBLIC_ENABLE_LEAD_ADS=true (and rebuild) to show it.
+const LEAD_ADS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_LEAD_ADS === "true";
+
 const KEY_SOURCE_TYPES = [
   { value: "website_form", label: "Website form" },
   { value: "google_ads", label: "Google Ads lead form" },
@@ -207,7 +212,7 @@ export default function LeadSourcesPage() {
       </div>
 
       {/* ── Facebook OAuth result banner (conditional) ── */}
-      {banner && (
+      {LEAD_ADS_ENABLED && banner && (
         <div
           role="alert"
           className="mb-5 flex items-start gap-2 rounded-[12px] border p-3 text-[12.5px]"
@@ -227,6 +232,7 @@ export default function LeadSourcesPage() {
       )}
 
       {/* ── Section 1: Meta Lead Ads ── */}
+      {LEAD_ADS_ENABLED && (
       <Panel className="mb-5 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -333,6 +339,7 @@ export default function LeadSourcesPage() {
           </div>
         )}
       </Panel>
+      )}
 
       {/* ── Section 2: Click-to-WhatsApp ── */}
       <Panel className="mb-5 p-5">
@@ -510,7 +517,7 @@ export default function LeadSourcesPage() {
           >
             {keySources.map((s) => {
               const snippet = s.public_key
-                ? `<script src="${scriptOrigin}/aisend.js" data-key="${s.public_key}" async></script>`
+                ? `<script src="${scriptOrigin}/perfchat.js" data-key="${s.public_key}" async></script>`
                 : null;
               return (
                 <div

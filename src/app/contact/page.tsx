@@ -23,7 +23,7 @@ export default function ContactContent() {
   )}&body=${encodeURIComponent(`From: ${name} <${email}>\n\n${message}`)}`
 
   return (
-    <LegalShell title="Contact us" subtitle="We'd love to hear from you. We typically reply within one business day.">
+    <LegalShell title="Contact us" subtitle="We'd love to hear from you. Email us or message us on WhatsApp.">
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 28 }}>
         {/* details */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Settings, MessageSquare, Tag, User, Zap, Download, Building2 } from 'lucide-react';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
@@ -37,6 +37,8 @@ function SettingsInner() {
   const searchParams = useSearchParams();
   const queryTab = searchParams.get('tab');
   const tab: TabValue = isTabValue(queryTab) ? queryTab : 'profile';
+  // Bumped after Embedded Signup finishes so the config card remounts and refetches.
+  const [waRefresh, setWaRefresh] = useState(0);
 
   const onChange = (next: TabValue) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -91,8 +93,8 @@ function SettingsInner() {
 
       <div className={tab === 'whatsapp' ? 'block' : 'hidden'}>
         <div className="space-y-6">
-          <ConnectWhatsApp />
-          <WhatsAppConfig />
+          <ConnectWhatsApp onConnected={() => setWaRefresh((n) => n + 1)} />
+          <WhatsAppConfig key={waRefresh} />
           <BusinessProfile />
         </div>
       </div>

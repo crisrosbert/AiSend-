@@ -57,7 +57,7 @@ export const PLANS: Plan[] = [
       '3 team members',
       'All template library',
       'Automations & bot flows',
-      'Priority support',
+      'Email and WhatsApp support',
     ],
     freeServiceConversations: 1000,
   },
@@ -75,7 +75,7 @@ export const PLANS: Plan[] = [
       '10 team members',
       'Unlimited automations',
       'Advanced analytics',
-      'Dedicated support',
+      'Email and WhatsApp support',
     ],
     freeServiceConversations: 1000,
   },
@@ -93,7 +93,7 @@ export const PLANS: Plan[] = [
       'Unlimited broadcasts',
       'Unlimited automations',
       'Advanced analytics',
-      'Dedicated support',
+      'Email and WhatsApp support',
     ],
     freeServiceConversations: 1000,
   },
@@ -154,16 +154,6 @@ function pack(amount: number): CreditPack {
 // quick top-up buttons looked broken next to a wallet meant to hold
 // enough credit for real WhatsApp sending volume.
 export const CREDIT_PACKS: CreditPack[] = [500, 1000, 2500, 5000].map(pack);
-
-// Meta's approximate per-conversation cost in India (INR).
-// These are indicative — update from Meta's official rate card.
-// Used to estimate/deduct credits when a conversation opens.
-export const CONVERSATION_RATES_INR: Record<string, number> = {
-  marketing: 0.78,
-  utility: 0.115,
-  authentication: 0.115,
-  service: 0.35,
-};
 
 export function getPlan(id: string | null | undefined): Plan {
   return PLANS.find((p) => p.id === id) || PLANS[0];

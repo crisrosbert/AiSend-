@@ -1,8 +1,5 @@
 'use client';
 
-import { useAuth } from '@/hooks/use-auth';
-import { WaPhonePreview, normalizeTemplateButtons } from '@/components/settings/wa-phone-preview';
-import type { MessageTemplate } from '@/types';
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { CustomField, Tag } from '@/types';
@@ -18,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBusiness } from '@/hooks/use-business';
+import { isOptedIn, type ConsentFields } from '@/lib/optin/consent';
 
 type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
 type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -68,8 +66,6 @@ export function recencyBounds(f?: RecencyFilter): { from?: string; to?: string }
 }
 
 interface Step2Props {
-  /** Selected template — drives the phone preview. Optional so older callers still compile. */
-  template?: MessageTemplate | null;
   audience: AudienceConfig;
   onUpdate: (audience: AudienceConfig) => void;
   onNext: () => void;
@@ -115,13 +111,11 @@ const OPERATOR_OPTIONS: { value: CustomFieldOperator; label: string }[] = [
 ];
 
 export function Step2SelectAudience({
-  template,
   audience,
   onUpdate,
   onNext,
   onBack,
 }: Step2Props) {
-  const { profile } = useAuth();
   const [tags, setTags] = useState<Tag[]>([]);
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingTags, setLoadingTags] = useState(false);
@@ -129,6 +123,8 @@ export function Step2SelectAudience({
   const { businessId } = useBusiness();
   const [estimatedCount, setEstimatedCount] = useState<number | null>(null);
   const [loadingCount, setLoadingCount] = useState(false);
+  // Contacts in the audience left out because they have no recorded opt-in or opted out.
+  const [excludedCount, setExcludedCount] = useState(0);
   const [csvFileName, setCsvFileName] = useState<string | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [csvSkipped, setCsvSkipped] = useState(0);
@@ -259,6 +255,7 @@ export function Step2SelectAudience({
 
   const fetchEstimatedCount = useCallback(async () => {
     setLoadingCount(true);
+    setExcludedCount(0);
     try {
       const supabase = createClient();
 
@@ -318,11 +315,22 @@ export function Step2SelectAudience({
       // Opted-out contacts are never sent to (enforced again, unconditionally,
       // at actual send time) — subtracting them here too keeps this estimate
       // honest instead of promising a reach the send won't deliver.
-      const { data: optedOutRows } = await supabase
-        .from('contacts')
-        .select('id')
-        .not('opted_out_at', 'is', null);
-      const optedOutSet = new Set((optedOutRows ?? []).map((r) => r.id));
+      //
+      // A-04: marketing messages ALSO require a recorded opt-in, so the
+      // estimate counts only opted-in contacts and reports how many were
+      // excluded. (Utility templates can still reach non-opted-out contacts;
+      // the server decides per template category at send time.)
+      const consentById = new Map<string, ConsentFields>();
+      for (let from = 0; from < 100_000; from += 1000) {
+        const { data: consentRows } = await supabase
+          .from('contacts')
+          .select('id, opt_in_status, opted_out_at, opt_out_at')
+          .range(from, from + 999);
+        if (!consentRows || consentRows.length === 0) break;
+        for (const r of consentRows) consentById.set(r.id, r as ConsentFields);
+        if (consentRows.length < 1000) break;
+      }
+      const consentOk = (id: string) => isOptedIn(consentById.get(id));
 
       // "Created At" — contacts.created_at within the chosen window.
       let createdSet: Set<string> | null = null;
@@ -349,13 +357,14 @@ export function Step2SelectAudience({
 
       const passesFilters = (id: string) =>
         !excludeSet?.has(id) &&
-        !optedOutSet.has(id) &&
         (!createdSet || createdSet.has(id)) &&
         (!lastSeenSet || lastSeenSet.has(id));
 
       if (baseIds) {
-        const effective = [...baseIds].filter(passesFilters);
+        const candidates = [...baseIds].filter(passesFilters);
+        const effective = candidates.filter(consentOk);
         setEstimatedCount(effective.length);
+        setExcludedCount(candidates.length - effective.length);
       } else {
         // "All" — fetch every contact id for this business, then apply
         // the same filters client-side. A broadcast goes out from one
@@ -370,7 +379,10 @@ export function Step2SelectAudience({
           // ("web_..." placeholder) — a broadcast can't reach them.
           .not('phone', 'ilike', 'web%');
         const ids = (data ?? []).map((r) => r.id);
-        setEstimatedCount(ids.filter(passesFilters).length);
+        const candidates = ids.filter(passesFilters);
+        const effective = candidates.filter(consentOk);
+        setEstimatedCount(effective.length);
+        setExcludedCount(candidates.length - effective.length);
       }
     } finally {
       setLoadingCount(false);
@@ -435,7 +447,6 @@ export function Step2SelectAudience({
       audience.csvContacts.length > 0);
 
   return (
-    <div className={template ? 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]' : ''}>
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-white">Select Audience</h2>
@@ -785,6 +796,12 @@ export function Step2SelectAudience({
             Select an audience type to see the estimate.
           </p>
         )}
+        {!loadingCount && estimatedCount !== null && excludedCount > 0 && (
+          <p className="mt-2 text-xs text-amber-400">
+            {excludedCount.toLocaleString()} contact{excludedCount === 1 ? '' : 's'} excluded: no
+            recorded opt-in, or opted out. Marketing messages go only to opted-in contacts.
+          </p>
+        )}
       </div>
 
       <div className="flex items-center justify-between border-t border-slate-800 pt-4">
@@ -805,28 +822,6 @@ export function Step2SelectAudience({
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
-    </div>
-    {template && (
-      <aside className="lg:sticky lg:top-4 lg:self-start">
-        <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Message preview
-        </p>
-        <div className="rounded-3xl bg-gradient-to-b from-[#f4f9f6] to-[#e6efe9] px-3 py-6">
-          <WaPhonePreview
-            businessName={profile?.business_name ?? profile?.full_name ?? 'Your Business'}
-            headerType={template.header_type ?? ''}
-            headerContent={template.header_content ?? ''}
-            body={template.body_text}
-            footer={template.footer_text ?? ''}
-            buttons={normalizeTemplateButtons(template.buttons)}
-            sampleValues={[]}
-          />
-        </div>
-        <p className="mt-2 text-center text-[11px] text-slate-500">
-          Variables show as {'{{1}}'} here — you fill them in the next step.
-        </p>
-      </aside>
-    )}
     </div>
   );
 }

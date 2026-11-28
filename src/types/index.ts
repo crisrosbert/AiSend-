@@ -101,6 +101,9 @@ export interface Message {
   status: MessageStatus;
   created_at: string;
   reply_to_message_id?: string;
+  /** Meta error code/title when status is 'failed' (webhook statuses[].errors[0]). */
+  error_code?: number | null;
+  error_title?: string | null;
 }
 
 export type ReactionActor = 'customer' | 'agent';
@@ -137,7 +140,7 @@ export interface MessageTemplate {
   body_text: string;
   footer_text?: string;
   buttons?: Record<string, unknown>[];
-  status?: 'Draft' | 'Pending' | 'Approved' | 'Rejected';
+  status?: 'Draft' | 'Pending' | 'Approved' | 'Rejected' | 'Paused' | 'Flagged' | 'Disabled';
   created_at: string;
 }
 

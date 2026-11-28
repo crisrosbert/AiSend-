@@ -7,6 +7,14 @@ import {
   isRecipientNotAllowedError,
 } from '@/lib/whatsapp/phone-utils'
 import { supabaseAdmin } from './admin-client'
+import { canMessage, CannotMessageError } from '@/lib/optin/can-message'
+import { getTemplateCategory } from '@/lib/billing/credits'
+import { isConversationInWindow } from '@/lib/whatsapp/window'
+import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
+
+/** A-19: alternate number formats are sandbox-only; off in production. */
+const ALLOW_PHONE_VARIANTS =
+  process.env.NODE_ENV !== 'production' || process.env.ALLOW_PHONE_VARIANTS === 'true'
 
 // ------------------------------------------------------------
 // Automation-side Meta sender.
@@ -62,7 +70,7 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   // cheap defense-in-depth.
   const { data: contact, error: contactErr } = await db
     .from('contacts')
-    .select('id, phone')
+    .select('id, phone, opt_in_status, opted_out_at, opt_out_at')
     .eq('id', input.contactId)
     .eq('user_id', input.userId)
     .maybeSingle()
@@ -82,6 +90,23 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
     .single()
   if (configErr || !config) {
     throw new Error('WhatsApp not configured for this account')
+  }
+
+  if (config.status === 'disconnected' || !config.access_token) {
+    throw new Error('WhatsApp is disconnected for this account; reconnect in Settings')
+  }
+
+  // ── Shared policy guard (A-12 / A-13) ──────────────────────────
+  // Free text only inside the 24 h window; templates obey consent rules
+  // (marketing => opted in; utility => not opted out).
+  if (input.kind === 'text') {
+    const inWindow = await isConversationInWindow(db, input.conversationId)
+    const v = canMessage(contact, { category: 'service', inWindow })
+    if (!v.allowed) throw new CannotMessageError(v.code!, v.reason || 'Not allowed')
+  } else {
+    const category = await getTemplateCategory(db, input.userId, input.templateName, input.language)
+    const v = canMessage(contact, { category })
+    if (!v.allowed) throw new CannotMessageError(v.code!, v.reason || 'Not allowed')
   }
 
   const accessToken = decrypt(config.access_token)
@@ -110,7 +135,7 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   // Same phone-variant retry as /api/whatsapp/send — Meta sandbox and
   // numbers registered with/without a trunk 0 both require this to
   // reliably land a message.
-  const variants = phoneVariants(sanitized)
+  const variants = ALLOW_PHONE_VARIANTS ? phoneVariants(sanitized) : [sanitized]
   let workingPhone = sanitized
   let waMessageId = ''
   let lastError: unknown = null
@@ -122,13 +147,19 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
       break
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
-      if (!isRecipientNotAllowedError(msg)) throw err
+      if (!isRecipientNotAllowedError(msg)) {
+        // A-25 / A-12: flag dead tokens, surface readable Meta errors.
+        const mapped = mapMetaError(err)
+        if (mapped.needsReconnect) await markDisconnectedOnAuthError(db, { configId: config.id }, err)
+        if (mapped.appCode !== 'META_ERROR') throw new Error(mapped.userMessage)
+        throw err
+      }
       lastError = err
     }
   }
   if (lastError) throw lastError
 
-  if (workingPhone !== sanitized) {
+  if (ALLOW_PHONE_VARIANTS && workingPhone !== sanitized) {
     await db.from('contacts').update({ phone: workingPhone }).eq('id', contact.id)
   }
 

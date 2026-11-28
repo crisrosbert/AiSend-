@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { currentBusinessId } from '@/lib/business/server'
 import { usablePhone } from '@/lib/campaign-agent/audience'
+import { isOptedOut } from '@/lib/optin/consent'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   const businessId = await currentBusinessId(supabase, user.id, request)
   let query = supabase
     .from('contacts')
-    .select('id, name, phone, opted_out_at, opt_in_status')
+    .select('id, name, phone, opted_out_at, opt_out_at, opt_in_status')
     .eq('user_id', user.id)
     .or(`name.ilike.%${q}%,phone.ilike.%${q}%`)
     .order('created_at', { ascending: false })
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const contacts = (data ?? [])
-    .filter((c) => !c.opted_out_at && c.opt_in_status !== 'opted_out' && usablePhone(c.phone))
+    .filter((c) => !isOptedOut(c) && usablePhone(c.phone))
     .slice(0, 20)
     .map((c) => ({ id: c.id, name: c.name, phone: c.phone }))
   return NextResponse.json({ contacts })

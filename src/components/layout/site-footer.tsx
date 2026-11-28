@@ -57,7 +57,6 @@ export function SiteFooter() {
                 <a className={LINK} href="mailto:admin@performancemktg.net">admin@performancemktg.net</a>
               </p>
               <p>Udyam Reg. No. {LEGAL.udyam}</p>
-              <p>GSTIN {LEGAL.gstin}</p>
             </address>
           </div>
 
@@ -70,7 +69,7 @@ export function SiteFooter() {
               <li><Link className={LINK} href="/features/multi-agent-live-chat">Multi-Agent Live Chat</Link></li>
               <li><Link className={LINK} href="/features/crm-contact-management">CRM &amp; Contact Management</Link></li>
               <li><Link className={LINK} href="/features/template-message-manager">Template Message Manager</Link></li>
-              <li><Link className={LINK} href="/features/catalog-commerce">Catalog &amp; Commerce on WhatsApp</Link></li>
+              <li><Link className={LINK} href="/features/catalog-commerce">Product Catalogue for AI Agent</Link></li>
               <li><Link className={LINK} href="/features/analytics-reporting">Analytics &amp; Reporting</Link></li>
               <li><Link className={LINK} href="/features/api-integrations">API &amp; Integrations</Link></li>
             </ul>
@@ -118,6 +117,7 @@ export function SiteFooter() {
               <li><Link className={LINK} href="/contact">Contact us</Link></li>
               <li><Link className={LINK} href="/privacy">Privacy Policy</Link></li>
               <li><Link className={LINK} href="/terms">Terms of Service</Link></li>
+              <li><Link className={LINK} href="/disclaimer">Disclaimer</Link></li>
               <li><Link className={LINK} href="/data-deletion">Data deletion</Link></li>
               <li><a className={LINK} href={LEGAL.agencySite}>PerformanceMktg agency</a></li>
             </ul>
@@ -135,6 +135,8 @@ export function SiteFooter() {
               <Link className={LINK} href="/privacy">Privacy Policy</Link>
               <span className="text-neutral-600">|</span>
               <Link className={LINK} href="/terms">Terms of Service</Link>
+              <span className="text-neutral-600">|</span>
+              <Link className={LINK} href="/disclaimer">Disclaimer</Link>
               <span className="text-neutral-600">|</span>
               <Link className={LINK} href="/data-deletion">Data deletion</Link>
             </div>

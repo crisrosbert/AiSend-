@@ -11,6 +11,14 @@
     {
       "path": "/api/cron/health-check",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/campaign-agent",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/broadcast-sweep",
+      "schedule": "*/5 * * * *"
     }
   ]
 }

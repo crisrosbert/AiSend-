@@ -127,6 +127,40 @@ export const RATE_LIMITS = {
   react: { limit: 120, windowMs: 60_000 },
 } as const;
 
+/**
+ * Best-effort client IP for public (unauthenticated) endpoints.
+ * Uses the first x-forwarded-for hop, then x-real-ip. These headers are set by
+ * the platform proxy (Vercel/Hostinger) but are client-spoofable if the app is
+ * ever exposed without one, so treat IP limits as abuse dampening, not security.
+ */
+export function clientIp(request: Request): string {
+  const xff = request.headers.get('x-forwarded-for')
+  if (xff) {
+    const first = xff.split(',')[0]?.trim()
+    if (first) return first
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown'
+}
+
+/**
+ * IP-based limits for public POST routes (A-23): data-deletion callback,
+ * widget lead/message. leads/capture has its own per-IP+key limits.
+ *
+ * LIMITATION: like everything in this file this is IN-MEMORY and per server
+ * instance. On serverless (Vercel) every instance has its own buckets, so the
+ * real ceiling is limit x instances. For production back checkRateLimit with
+ * Upstash Redis (@upstash/ratelimit) or a Supabase counter table keeping this
+ * same return shape; no call site changes.
+ */
+export const PUBLIC_IP_LIMITS = {
+  /** Meta data-deletion callback: legitimate traffic is a handful per day. */
+  dataDeletion: { limit: 20, windowMs: 60_000 },
+  /** Website chat widget message (each one is an LLM call the merchant pays for). */
+  widgetMessage: { limit: 30, windowMs: 60_000 },
+  /** Website widget lead form. */
+  widgetLead: { limit: 10, windowMs: 60_000 },
+} as const
+
 /** Test-only helper. Clears the in-memory state so unit tests don't
  *  leak buckets across files. Not wired up in production code. */
 export function __resetRateLimitForTests() {

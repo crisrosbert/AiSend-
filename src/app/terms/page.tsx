@@ -14,7 +14,7 @@ export const metadata = {
  */
 export default function TermsPage() {
   return (
-    <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: October 2026">
+    <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: November 2026">
       <p>
         These Terms &amp; Conditions (&quot;Terms&quot;) govern your access to and use of the
         <strong> PerfChat</strong> platform (the &quot;Service&quot;), operated by <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg). By creating an account or
@@ -25,9 +25,8 @@ export default function TermsPage() {
       <p>
         PerfChat provides software to send and receive messages, run campaigns, automate
         replies, and manage customers on the WhatsApp Business Platform via the Official WhatsApp
-        Business API, and to collect leads from Facebook Lead Ads, websites and Click-to-WhatsApp
-        ads into one dashboard. We are an independent software provider; WhatsApp and Meta are trademarks of
-        Meta Platforms, Inc.
+        Business API, and to collect leads from websites into one dashboard. We are an independent
+        software provider; WhatsApp and Meta are trademarks of Meta Platforms, Inc.
       </p>
 
       <h2>2. Accounts</h2>
@@ -39,15 +38,19 @@ export default function TermsPage() {
 
       <h2>3. Plans, message credits &amp; billing</h2>
       <ul>
-        <li>We offer a Free plan and paid plans (Starter ₹999/month, Growth ₹1,999/month) billed in advance.</li>
         <li>
-          WhatsApp message charges apply per message in addition to your plan:
-          approximately <strong>₹1.09</strong> per marketing message and <strong>₹0.145</strong> per
-          utility/authentication message; service replies are free. Rates are set by Meta and may
-          change.
+          We offer a Free plan and paid plans: Starter ₹500 per month, Growth ₹1,000 per month and
+          Scale ₹1,500 per month, billed in advance. Yearly billing is 10 times the monthly price.
+          All prices are in Indian rupees and exclusive of tax.
+        </li>
+        <li>
+          WhatsApp message charges apply per message in addition to your plan. They consist of
+          Meta&apos;s per-message rates for the message category and the recipient&apos;s country,
+          plus PerfChat platform charges. Rates set by Meta may change. See the{' '}
+          <a href="/pricing">Pricing page</a> for the current details.
         </li>
         <li>Message credits are prepaid and deducted from your wallet as messages are sent.</li>
-        <li>Applicable taxes (e.g. GST) may be added.</li>
+        <li>Applicable taxes (e.g. GST) are added to the prices above where they apply.</li>
       </ul>
 
       <h2>4. Refunds &amp; cancellation</h2>
@@ -78,21 +81,35 @@ export default function TermsPage() {
         WhatsApp Business Account — for which we are not responsible.
       </p>
 
-      <h2>6. Your content and contacts</h2>
+      <h2>6. WhatsApp Business Solution</h2>
+      <p>
+        PerfChat is a technology provider that connects to the WhatsApp Business Platform. You are
+        the business customer: you are the one who agrees to Meta&apos;s and WhatsApp&apos;s terms,
+        and those terms apply to your use of the WhatsApp Business Platform through PerfChat. In
+        particular you must comply with the{' '}
+        <a href="https://www.whatsapp.com/legal/business-solution-terms" target="_blank" rel="noopener noreferrer">WhatsApp Business Solution Terms</a>, the{' '}
+        <a href="https://business.whatsapp.com/policy/commerce-policy" target="_blank" rel="noopener noreferrer">WhatsApp Commerce Policy</a> and the{' '}
+        <a href="https://business.whatsapp.com/policy/messaging-policy" target="_blank" rel="noopener noreferrer">WhatsApp Business Messaging Policy</a>,
+        including obtaining opt-in before you send business-initiated messages and honouring
+        opt-out requests. If Meta or WhatsApp restricts or suspends your WhatsApp Business Account
+        or phone number, that decision is theirs and not ours.
+      </p>
+
+      <h2>7. Your content and contacts</h2>
       <p>
         You retain ownership of your content and contact data. You grant us a limited license to
         process it solely to provide the Service. You are solely responsible for obtaining consent
         to message your contacts and for the content you send.
       </p>
 
-      <h2>7. Service availability</h2>
+      <h2>8. Service availability</h2>
       <p>
         We aim for high availability but do not guarantee uninterrupted service. The Service depends
         on third parties (including Meta/WhatsApp and payment and hosting providers) whose outages or
         policy changes may affect functionality.
       </p>
 
-      <h2>8. Disclaimers &amp; limitation of liability</h2>
+      <h2>9. Disclaimers &amp; limitation of liability</h2>
       <p>
         The Service is provided &quot;as is&quot; without warranties of any kind. To the maximum
         extent permitted by law, PerfChat shall not be liable for indirect, incidental, or
@@ -100,20 +117,20 @@ export default function TermsPage() {
         the three months preceding the claim.
       </p>
 
-      <h2>9. Termination</h2>
+      <h2>10. Termination</h2>
       <p>
         You may stop using the Service at any time. We may suspend or terminate access for breach of
         these Terms or for legal/safety reasons. On termination, your right to use the Service ends;
         certain provisions survive termination.
       </p>
 
-      <h2>10. Governing law</h2>
+      <h2>11. Governing law</h2>
       <p>
         These Terms are governed by the laws of India, and any disputes are subject to the exclusive
-        jurisdiction of the courts at [your city], India.
+        jurisdiction of the courts at Kanpur, Uttar Pradesh, India.
       </p>
 
-      <h2>11. Contact</h2>
+      <h2>12. Contact</h2>
       <p>
         Questions about these Terms? Email{' '}
         <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a>.

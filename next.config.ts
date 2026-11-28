@@ -35,7 +35,9 @@ const SECURITY_HEADERS = [
       // Next.js needs 'unsafe-inline' for its inline hydration script
       // and 'unsafe-eval' in dev + some production optimisations.
       // Nonce-based CSP is a later project.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // connect.facebook.net serves the Facebook JS SDK used by WhatsApp
+      // Embedded Signup (FB.login) in the browser.
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net",
       // Tailwind + inline style attributes on lots of components.
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       // Supabase public-bucket avatars, contact avatars (arbitrary
@@ -48,17 +50,27 @@ const SECURITY_HEADERS = [
       // loads as media.
       // Without these, flipping this header from Report-Only to enforcing
       // would silently blank every embedded video.
-      "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com",
+      "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://web.facebook.com",
       "media-src 'self' https:",
-      // Supabase REST + realtime (WSS). All Meta API calls happen
-      // server-side, so graph.facebook.com does not belong here.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      // Supabase REST + realtime (WSS). The Facebook SDK and the Embedded
+      // Signup popup run in the browser and talk to Meta, so the Facebook
+      // origins are needed here too. Graph API calls from our own code
+      // still happen server-side.
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://graph.facebook.com https://www.facebook.com https://web.facebook.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; "),
   },
 ] as const;
+
+// Paths that must never be cached publicly.
+const NO_STORE_SOURCE =
+  "/:path(data-deletion|dashboard|inbox|contacts|broadcasts|pipelines|automations|bookings|leads|widget|settings|agents|ai-agent|journeys|analytics|health|billing|media|candidates|ads|recent|integrations|carousel-setup|campaign-agent|flows-lab|login|signup|forgot-password|callback|admin)/:rest*";
+
+// Public marketing paths that are safe to cache briefly at the edge.
+const MARKETING_SOURCE =
+  "/:path(about|contact|faq|pricing|privacy|terms|whatsapp-business-api|features|industries|blog|tools)/:rest*";
 
 const nextConfig: NextConfig = {
   /**
@@ -79,7 +91,9 @@ const nextConfig: NextConfig = {
    *     old ones are safe to keep indefinitely in caches.
    *   - /api/*          — no-store. API responses are per-user and
    *     must never be shared across requests at the edge.
-   *   - Everything else — public, brief s-maxage + generous
+   *   - Dashboard, auth, admin and /data-deletion — no-store (per-user
+   *     or code-bearing pages must never sit in a shared cache).
+   *   - Marketing pages only — public, brief s-maxage + generous
    *     stale-while-revalidate. The edge serves instantly from cache
    *     for the first 5 min, then returns cached content while
    *     refreshing in the background for up to 24 h. A deploy's
@@ -114,7 +128,24 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
-        source: "/:path*",
+        // Per-user / code-bearing pages: never cache in a shared cache.
+        source: NO_STORE_SOURCE,
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        // Public marketing pages only.
+        source: MARKETING_SOURCE,
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        // Home page.
+        source: "/",
         headers: [
           {
             key: "Cache-Control",

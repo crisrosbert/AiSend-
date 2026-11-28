@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { GRAPH_VERSION } from '@/lib/meta/graph-version'
-import { COEXISTENCE_FEATURE_TYPE } from '@/lib/whatsapp/coexistence'
 import { Card, CardContent } from '@/components/ui/card'
 
 /**
@@ -44,29 +43,96 @@ declare global {
 const APP_ID = process.env.NEXT_PUBLIC_META_APP_ID
 const CONFIG_ID = process.env.NEXT_PUBLIC_META_CONFIG_ID
 
+/**
+ * Origins Meta uses for the Embedded Signup popup's postMessage events.
+ * EXACT match only: `endsWith('facebook.com')` would also accept evilfacebook.com.
+ */
+const FB_ORIGINS = new Set(['https://www.facebook.com', 'https://web.facebook.com'])
+
+/** How long to wait for the FINISH message after FB.login returns a code. */
+const FINISH_WAIT_MS = 5000
+
+type SessionInfo = { waba_id?: string; phone_number_id?: string }
+
+/**
+ * Parsed WA_EMBEDDED_SIGNUP message. VERIFY the exact event names against
+ * Meta's current Embedded Signup docs; as documented (sessionInfoVersion 3):
+ *   { type: 'WA_EMBEDDED_SIGNUP', event: 'FINISH', data: { phone_number_id, waba_id, business_id } }
+ *   { type: 'WA_EMBEDDED_SIGNUP', event: 'CANCEL', data: { current_step } }
+ *   { type: 'WA_EMBEDDED_SIGNUP', event: 'ERROR',  data: { error_message, error_id, session_id } }
+ * Older variants use event 'FINISH_ONLY_WABA' / 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
+ * (treated as finish when a waba_id is present).
+ */
+export type SignupEvent =
+  | { kind: 'finish'; info: SessionInfo }
+  | { kind: 'cancel'; step?: string }
+  | { kind: 'error'; message?: string }
+  | null
+
+export function parseSignupMessage(origin: string, raw: unknown): SignupEvent {
+  if (!FB_ORIGINS.has(origin)) return null
+  let data: unknown = raw
+  if (typeof raw === 'string') {
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      return null // not JSON: ignore
+    }
+  }
+  const msg = data as { type?: string; event?: string; data?: Record<string, unknown> } | null
+  if (!msg || msg.type !== 'WA_EMBEDDED_SIGNUP') return null
+  const d = msg.data ?? {}
+  const event = String(msg.event ?? '')
+  if (event === 'CANCEL') {
+    return { kind: 'cancel', step: typeof d.current_step === 'string' ? d.current_step : undefined }
+  }
+  if (event === 'ERROR') {
+    return { kind: 'error', message: typeof d.error_message === 'string' ? d.error_message : undefined }
+  }
+  if (event === 'FINISH' || event.startsWith('FINISH')) {
+    return {
+      kind: 'finish',
+      info: {
+        waba_id: d.waba_id != null ? String(d.waba_id) : undefined,
+        phone_number_id: d.phone_number_id != null ? String(d.phone_number_id) : undefined,
+      },
+    }
+  }
+  return null
+}
+
 export function ConnectWhatsApp({ onConnected }: { onConnected?: () => void }) {
   const [sdkReady, setSdkReady] = useState(false)
-  const [working, setWorking] = useState<false | 'new' | 'coexistence'>(false)
+  const [working, setWorking] = useState(false)
   // Meta delivers the waba_id / phone_number_id through a postMessage
-  // event that fires alongside the FB.login callback; we stash it here.
-  const sessionInfo = useRef<{ waba_id?: string; phone_number_id?: string }>({})
+  // event that fires alongside the FB.login callback; we stash it here and
+  // resolve any waiter so exchange() never runs before FINISH arrives.
+  const sessionInfo = useRef<SessionInfo>({})
+  const finishWaiters = useRef<Array<(info: SessionInfo | null) => void>>([])
+  const cancelled = useRef(false)
 
   useEffect(() => {
     if (!APP_ID) return
 
     // Capture the WABA/phone IDs Meta posts during signup.
     const onMessage = (event: MessageEvent) => {
-      if (!event.origin.endsWith('facebook.com')) return
-      try {
-        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data
-        if (data?.type === 'WA_EMBEDDED_SIGNUP' && data?.data) {
-          sessionInfo.current = {
-            waba_id: data.data.waba_id,
-            phone_number_id: data.data.phone_number_id,
-          }
-        }
-      } catch {
-        /* ignore non-JSON messages */
+      const parsed = parseSignupMessage(event.origin, event.data)
+      if (!parsed) return
+      if (parsed.kind === 'finish') {
+        sessionInfo.current = parsed.info
+        finishWaiters.current.splice(0).forEach((resolve) => resolve(parsed.info))
+      } else if (parsed.kind === 'cancel') {
+        cancelled.current = true
+        toast.info(
+          parsed.step ? `WhatsApp signup cancelled at step: ${parsed.step}` : 'WhatsApp signup cancelled.',
+        )
+        finishWaiters.current.splice(0).forEach((resolve) => resolve(null))
+        setWorking(false)
+      } else if (parsed.kind === 'error') {
+        cancelled.current = true
+        toast.error(parsed.message || 'WhatsApp signup failed. Please try again.')
+        finishWaiters.current.splice(0).forEach((resolve) => resolve(null))
+        setWorking(false)
       }
     }
     window.addEventListener('message', onMessage)
@@ -93,45 +159,69 @@ export function ConnectWhatsApp({ onConnected }: { onConnected?: () => void }) {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
-  function launch(mode: 'new' | 'coexistence' = 'new') {
+  /** Resolve with the FINISH data (immediately if already received), or null on timeout/cancel. */
+  function waitForFinish(): Promise<SessionInfo | null> {
+    const have = sessionInfo.current
+    if (have.waba_id && have.phone_number_id) return Promise.resolve(have)
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        finishWaiters.current = finishWaiters.current.filter((w) => w !== done)
+        resolve(null)
+      }, FINISH_WAIT_MS)
+      const done = (info: SessionInfo | null) => {
+        clearTimeout(timer)
+        resolve(info)
+      }
+      finishWaiters.current.push(done)
+    })
+  }
+
+  function launch() {
     if (!window.FB || !CONFIG_ID) {
       toast.error('WhatsApp signup is not configured yet. Please try again shortly.')
       return
     }
-    setWorking(mode)
+    setWorking(true)
     sessionInfo.current = {}
+    cancelled.current = false
 
     window.FB.login(
       (response: FBLoginResponse) => {
         const code = response?.authResponse?.code
         if (!code) {
           setWorking(false)
-          // User closed the popup or denied — not an error worth a toast.
+          // Popup closed or permissions denied. The CANCEL event (if Meta sent
+          // one) already toasted; otherwise say so, once.
+          if (!cancelled.current) toast.info('WhatsApp signup was cancelled or not authorised.')
           return
         }
-        exchange(code, response.authResponse?.signedRequest, mode === 'coexistence')
+        void (async () => {
+          // FB.login's callback can fire BEFORE the FINISH postMessage. Wait
+          // (bounded) for it rather than posting empty IDs to the server.
+          const info = await waitForFinish()
+          if (!info?.waba_id || !info?.phone_number_id) {
+            setWorking(false)
+            if (!cancelled.current) {
+              toast.error(
+                'Meta did not confirm which WhatsApp number was selected. Please try connecting again.',
+              )
+            }
+            return
+          }
+          await exchange(code, response.authResponse?.signedRequest, info)
+        })()
       },
       {
         config_id: CONFIG_ID,
         response_type: 'code',
         override_default_response_type: true,
-        extras: {
-          setup: {},
-          // Existing WhatsApp Business app number → coexistence; otherwise a new number.
-          featureType: mode === 'coexistence' ? COEXISTENCE_FEATURE_TYPE : '',
-          sessionInfoVersion: '3',
-        },
+        extras: { setup: {}, featureType: '', sessionInfoVersion: '3' },
       },
     )
   }
 
-  async function exchange(code: string, signedRequest?: string, coexistence = false) {
+  async function exchange(code: string, signedRequest: string | undefined, info: SessionInfo) {
     try {
-      // For a Business app number Meta's postMessage can land a moment after the
-      // login callback; wait briefly for the WABA id instead of failing.
-      for (let i = 0; coexistence && !sessionInfo.current.waba_id && i < 16; i++) {
-        await new Promise((r) => setTimeout(r, 250))
-      }
       const res = await fetch('/api/whatsapp/embedded-signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -140,19 +230,14 @@ export function ConnectWhatsApp({ onConnected }: { onConnected?: () => void }) {
           // Lets the server learn which Facebook user signed up (verified
           // server-side against our app secret; ignored if absent).
           signed_request: signedRequest,
-          waba_id: sessionInfo.current.waba_id,
-          phone_number_id: sessionInfo.current.phone_number_id,
-          coexistence,
+          waba_id: info.waba_id,
+          phone_number_id: info.phone_number_id,
         }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error || 'Connection failed')
       if (data.warning) toast.warning(data.warning)
-      toast.success(
-        coexistence
-          ? 'Connected! Your WhatsApp Business app keeps working, and your team can now chat from AiSend too.'
-          : 'WhatsApp connected! Your number is ready to send.',
-      )
+      toast.success('WhatsApp connected! Your number is ready to send.')
       onConnected?.()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to connect WhatsApp')
@@ -191,41 +276,20 @@ export function ConnectWhatsApp({ onConnected }: { onConnected?: () => void }) {
             </p>
           </div>
           <button
-            onClick={() => launch('new')}
-            disabled={!sdkReady || !!working}
+            onClick={launch}
+            disabled={!sdkReady || working}
+            aria-busy={!sdkReady || working}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60"
           >
-            {working === 'new' ? (
+            {working ? (
               <><Loader2 className="size-4 animate-spin" />Connecting…</>
+            ) : !sdkReady ? (
+              <><Loader2 className="size-4 animate-spin" />Loading...</>
             ) : (
               <>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2Z" /></svg>
                 Connect WhatsApp
               </>
-            )}
-          </button>
-        </div>
-
-        {/* Coexistence: number already used in the WhatsApp Business app */}
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#e7ece9] bg-[#f7faf8] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-[#0c1f17]">
-              Already use this number in the WhatsApp Business app?
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Keep it on your phone and let your team reply from AiSend too. No number change, old chats come along.
-              Needs the WhatsApp Business app (not normal WhatsApp); your linked devices such as WhatsApp Web will be logged out.
-            </p>
-          </div>
-          <button
-            onClick={() => launch('coexistence')}
-            disabled={!sdkReady || !!working}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-600 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
-          >
-            {working === 'coexistence' ? (
-              <><Loader2 className="size-4 animate-spin" />Connecting…</>
-            ) : (
-              'Connect my Business app number'
             )}
           </button>
         </div>

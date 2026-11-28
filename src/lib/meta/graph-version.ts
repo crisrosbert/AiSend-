@@ -12,8 +12,13 @@
 // Signup button (browser) must initialise the Facebook SDK with the same
 // version the server uses.
 
-/** Used when the env var is unset or malformed. Bump this when it nears retirement. */
-const FALLBACK_GRAPH_VERSION = 'v23.0'
+/**
+ * Used when the env var is unset or malformed. Bump this when it nears retirement.
+ * VERIFY: confirm the newest stable version on https://developers.facebook.com/docs/graph-api/changelog
+ * and set NEXT_PUBLIC_META_GRAPH_VERSION explicitly in the host env (that always wins over this
+ * fallback). v24.0 is a conservative, widely-available choice at the time of writing.
+ */
+const FALLBACK_GRAPH_VERSION = 'v24.0'
 
 const VERSION_PATTERN = /^v\d+\.\d+$/
 

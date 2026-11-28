@@ -123,3 +123,17 @@ describe("encryption", () => {
     });
   });
 });
+
+describe("validateEncryptionKey (A-24)", () => {
+  it("accepts exactly 64 hex characters", async () => {
+    const { validateEncryptionKey } = await import("./encryption");
+    expect(validateEncryptionKey("ab".repeat(32))).toBe("ab".repeat(32));
+  });
+
+  it("fails fast with a clear message for missing, short or non-hex keys", async () => {
+    const { validateEncryptionKey } = await import("./encryption");
+    expect(() => validateEncryptionKey(undefined)).toThrow(/64 hex characters/);
+    expect(() => validateEncryptionKey("abcd")).toThrow(/64 hex characters/);
+    expect(() => validateEncryptionKey("zz".repeat(32))).toThrow(/64 hex characters/);
+  });
+});

@@ -20,6 +20,11 @@ describe('operational rules', () => {
     expect(OPERATIONAL_RULES).toMatch(/developer/i)
   })
 
+  it('refuses out-of-scope general-purpose requests (A-31)', () => {
+    expect(OPERATIONAL_RULES).toMatch(/NOT a general-purpose assistant/)
+    expect(OPERATIONAL_RULES).toMatch(/Stay within this business/)
+  })
+
   it('answers a knowledge gap with "I don\'t have that information"', () => {
     expect(OPERATIONAL_RULES).toContain("I don't have that information")
   })

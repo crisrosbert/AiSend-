@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { canMessage } from '@/lib/optin/can-message'
+import { getTemplateCategory } from '@/lib/billing/credits'
 
 /**
  * POST /api/broadcasts/resend-unread
@@ -66,11 +68,21 @@ export async function POST(request: Request) {
     }
 
     // 3. Filter out any contacts who have since opted out
-    const { data: activeContacts, error: contactErr } = await supabase
+    //    (A-04/A-14: same consent rule as the send route - opted-out never,
+    //    marketing templates only to recorded opt-ins.)
+    const category = await getTemplateCategory(
+      supabase,
+      user.id,
+      original.template_name,
+      original.template_language || undefined,
+    )
+    const { data: consentRows, error: contactErr } = await supabase
       .from('contacts')
-      .select('id')
+      .select('id, opt_in_status, opted_out_at, opt_out_at')
       .in('id', contactIds)
-      .is('opted_out_at', null)
+    const activeContacts = (consentRows ?? []).filter(
+      (c) => canMessage(c, { category }).allowed,
+    )
 
     if (contactErr) {
       return NextResponse.json({ error: contactErr.message }, { status: 500 })
@@ -79,7 +91,7 @@ export async function POST(request: Request) {
     const finalContactIds = (activeContacts ?? []).map((c) => c.id)
     if (finalContactIds.length === 0) {
       return NextResponse.json(
-        { error: 'All unread recipients have opted out. Nothing to resend.' },
+        { error: 'None of the unread recipients can be messaged (opted out, or no recorded opt-in for a marketing template). Nothing to resend.' },
         { status: 400 },
       )
     }

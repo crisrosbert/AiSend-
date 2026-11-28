@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { useScopedBusinessId } from '@/hooks/use-business';
+import { CONSENT_ATTESTATION_LABEL, buildOptInFields } from '@/lib/optin/consent';
 
 interface ContactFormProps {
   open: boolean;
@@ -43,6 +44,8 @@ export function ContactForm({
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [saving, setSaving] = useState(false);
+  // Required for NEW contacts: attestation that the person opted in.
+  const [consentConfirmed, setConsentConfirmed] = useState(false);
 
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
@@ -54,6 +57,7 @@ export function ContactForm({
       setPhone(contact?.phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setConsentConfirmed(false);
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       fetchTags();
     }
@@ -82,6 +86,10 @@ export function ContactForm({
 
     if (!phone.trim()) {
       toast.error('Phone number is required');
+      return;
+    }
+    if (!isEdit && !consentConfirmed) {
+      toast.error('Please confirm this contact opted in to receive WhatsApp messages.');
       return;
     }
 
@@ -118,6 +126,7 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...buildOptInFields('manual_add'),
           })
           .select('id')
           .single();
@@ -226,6 +235,20 @@ export function ContactForm({
             />
           </div>
 
+          {!isEdit && (
+            <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={consentConfirmed}
+                onChange={(e) => setConsentConfirmed(e.target.checked)}
+                className="mt-0.5 size-4 shrink-0 accent-violet-500"
+              />
+              <span>
+                {CONSENT_ATTESTATION_LABEL} <span className="text-red-400">*</span>
+              </span>
+            </label>
+          )}
+
           <div className="space-y-2">
             <Label className="text-slate-300">Tags</Label>
             {loadingTags ? (
@@ -276,7 +299,7 @@ export function ContactForm({
             </Button>
             <Button
               type="submit"
-              disabled={saving}
+              disabled={saving || (!isEdit && !consentConfirmed)}
               className="bg-violet-600 hover:bg-violet-700 text-white"
             >
               {saving && <Loader2 className="size-4 animate-spin" />}

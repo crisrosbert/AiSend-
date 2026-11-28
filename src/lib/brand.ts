@@ -3,7 +3,8 @@
  *
  * Change the name, links or colours here and every page that imports
  * `BRAND` follows. Technical identifiers that existing customers depend on
- * (the `/aisend.js` tracking script, cookie and localStorage keys, the
+ * (the legacy `/aisend.js` tracking script, kept as an alias of
+ * `/perfchat.js` for sites that already embed it, cookie and localStorage keys, the
  * `aisend_` API key prefix) are deliberately NOT renamed — changing them
  * would break websites that already embed the script and sign users out.
  */
@@ -39,8 +40,8 @@ export const LEGAL = {
   addressLines: ["138 A Block 1st, 138 Teachers Housing Society", "Kanpur, Uttar Pradesh 208013", "India"],
   addressOneLine: "138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India",
   udyam: "UDYAM-UP-43-0099102",
-  gstin: "09FQWPS5590E1ZU",
-  gstTradeName: "ClickStream Marketing",
+  // GSTIN is intentionally not stored or shown publicly: the GST registration
+  // is under a different legal name than WE3 MEDIA (see review B-05).
   agencySite: "https://www.performancemktg.net",
 } as const;
 

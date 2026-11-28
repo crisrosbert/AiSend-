@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Contact, MessageTemplate } from '@/types';
 import { useScopedBusinessId } from '@/hooks/use-business';
+import { canMessage } from '@/lib/optin/can-message';
+import type { ConsentFields } from '@/lib/optin/consent';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';
 
@@ -153,7 +155,10 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
   const [progress, setProgress] = useState(0);
   const [skippedOptOut, setSkippedOptOut] = useState(0);
 
-  async function resolveAudience(audience: AudienceConfig): Promise<Contact[]> {
+  async function resolveAudience(
+    audience: AudienceConfig,
+    category: string | null | undefined = 'marketing',
+  ): Promise<Contact[]> {
     const supabase = createClient();
     let contacts: Contact[] = [];
 
@@ -237,23 +242,26 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       contacts = contacts.filter((c) => activeIds.has(c.id));
     }
 
-    // ── OPT-OUT FILTER ─────────────────────────────────────────────
-    // Remove any contact who has opted out. This is the compliance
-    // guard — opted-out contacts are NEVER sent to, regardless of how
-    // they ended up in the audience.
+    // ── CONSENT FILTER (A-04 / A-13 / A-14) ────────────────────────
+    // Same rule the server enforces (src/lib/optin/can-message.ts):
+    //   marketing templates  -> only explicitly opted-in contacts
+    //   utility/auth         -> everyone who has not opted out
+    // The server re-checks at send time; this keeps the preview honest.
     const before = contacts.length;
+    let skippedOptOut = 0;
+    let skippedNoConsent = 0;
     contacts = contacts.filter((c) => {
-      // The Contact type has opted_out_at after migration 010.
-      // Cast via unknown for backwards compat before migration runs.
-      const optedOut = (c as unknown as Record<string, unknown>).opted_out_at;
-      return !optedOut;
+      const verdict = canMessage(c as unknown as ConsentFields, { category });
+      if (verdict.allowed) return true;
+      if (verdict.code === 'OPTED_OUT') skippedOptOut++;
+      else skippedNoConsent++;
+      return false;
     });
     const skipped = before - contacts.length;
     if (skipped > 0) {
-      console.info(`[broadcast] skipped ${skipped} opted-out contact(s)`);
+      console.info(`[broadcast] excluded ${skippedOptOut} opted-out and ${skippedNoConsent} not-opted-in contact(s)`);
     }
-    // We return the skipped count via a closure so the hook can surface it
-    return Object.assign(contacts, { _skippedOptOut: skipped });
+    return Object.assign(contacts, { _skippedOptOut: skipped, _skippedOptOutOnly: skippedOptOut, _skippedNoConsent: skippedNoConsent });
   }
 
   async function resolveCustomFieldAudience(
@@ -352,7 +360,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
       // ── 1. Resolve audience (opt-outs filtered here) ──────────────
       setProgress(5);
-      const contacts = await resolveAudience(payload.audience);
+      const contacts = await resolveAudience(payload.audience, payload.template.category);
 
       // Surface the skipped count
       const skipped = (contacts as unknown as Record<string, unknown>)._skippedOptOut as number ?? 0;
@@ -361,7 +369,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       if (contacts.length === 0) {
         throw new Error(
           skipped > 0
-            ? `All ${skipped} contacts have opted out of messages. No broadcast sent.`
+            ? `All ${skipped} contacts were excluded (opted out, or no recorded opt-in for a marketing message). No broadcast sent.`
             : 'No contacts found for this audience.',
         );
       }

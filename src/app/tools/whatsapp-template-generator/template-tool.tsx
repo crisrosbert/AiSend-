@@ -648,7 +648,7 @@ export function TemplateTool() {
       </div>
 
       <p className="tl-upsell">
-        Once a template is approved, send it to thousands of opted-in contacts at once.{' '}
+        Once a template is approved, send it to your opted-in contacts.{' '}
         <Link href="/signup">Try PerfChat free</Link>
       </p>
     </div>

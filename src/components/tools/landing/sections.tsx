@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { CoverArt } from '@/components/art/cover-art'
 import { VideoSlot } from '@/app/(marketing)/video-slot'
+import { parseVideoUrl } from '@/lib/video-embed'
 import { formatPostDate, type PostMeta } from '@/lib/blog/posts'
 import { teamWhatsAppLink } from '@/lib/tools/landing-config'
 import { Icon, type IconName } from './icons'
@@ -30,9 +31,10 @@ export function WhyUse({
   /** Paste a YouTube Short or Instagram Reel link as `src` to fill a slot. */
   reels: readonly { src?: string; title: string }[]
 }) {
+  const playableReels = reels.filter((r) => parseVideoUrl(r.src).kind !== 'none')
   return (
     <section className="tl-section" aria-labelledby="tl-why">
-      <div className="tl-wrap tl-split">
+      <div className="tl-wrap tl-split" style={playableReels.length ? undefined : { gridTemplateColumns: '1fr' }}>
         <div>
           <h2 id="tl-why" className="tl-h2">{heading}</h2>
           <p className="tl-sub">{intro}</p>
@@ -48,13 +50,15 @@ export function WhyUse({
             ))}
           </ul>
         </div>
+        {playableReels.length ? (
         <div className="tl-reels">
-          {reels.map((r) => (
+          {playableReels.map((r) => (
             <div key={r.title} className="tl-reel">
               <VideoSlot portrait quiet src={r.src} title={r.title} label="Short or Reel" />
             </div>
           ))}
         </div>
+        ) : null}
       </div>
     </section>
   )
@@ -239,6 +243,9 @@ export function VideoRow({
   intro: string
   videos: readonly VideoItem[]
 }) {
+  // Only show videos that actually play; with none, skip the section entirely.
+  const playable = videos.filter((v) => parseVideoUrl(v.src).kind !== 'none')
+  if (!playable.length) return null
   return (
     <section className="tl-section tl-section--tint" aria-labelledby="tl-videos">
       <div className="tl-wrap">
@@ -247,7 +254,7 @@ export function VideoRow({
           <p className="tl-sub">{intro}</p>
         </div>
         <div className="tl-videos">
-          {videos.map((v) => (
+          {playable.map((v) => (
             <div key={v.title} className="tl-video">
               <VideoSlot quiet src={v.src} title={v.title} label="Video" />
               {v.caption && <h3>{v.caption}</h3>}

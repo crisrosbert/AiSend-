@@ -281,7 +281,7 @@ export default function SignupPage() {
               <div className="sg-offer-head">
                 <span className="sg-offer-ic"><Gift size={17} /></span>
                 <div>
-                  <strong>Free forever plan</strong>
+                  <strong>Free plan to get started</strong>
                   <span>Start today, upgrade only when you outgrow it</span>
                 </div>
               </div>

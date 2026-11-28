@@ -1267,7 +1267,8 @@ const css = `
 .bl-plans-head h2{font-size:18px}
 .bl-plans-head p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .bl-plans{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:760px){.bl-plans{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:760px){.bl-plans{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1180px){.bl-plans{grid-template-columns:repeat(4,1fr)}}
 .bl-plan{padding:20px;display:flex;flex-direction:column;position:relative;transition:.18s}
 .bl-plan:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(15,23,42,.09)}
 .bl-plan.featured{border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,163,74,.1),var(--shadow)}

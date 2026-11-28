@@ -21,17 +21,14 @@ export interface Plan {
   freeServiceConversations: number; // Meta gives 1000/mo free; you can cap lower per plan
 }
 
-// TODO(pricing): `starter` and `growth` below both currently price at
-// ₹1/month — that's test/placeholder data, not real pricing, and it's
-// what a real customer would see on the live Billing page right now
-// (flagged in the UI/UX audit as a High-severity trust issue). Left as
-// ₹1 intentionally rather than guessed at, since real pricing is a
-// business call, not a design fix — swap `priceMonthly`/`priceYearly`
-// for the real numbers before this plan list goes in front of customers.
+// Pricing (INR per month, platform subscription only; Meta's per-message
+// charges are billed separately through the credit wallet):
+//   Starter 500, Growth 1000, Scale 1500. Yearly = 10 x monthly.
+// `free` stays as the default state of a new account.
 export const PLANS: Plan[] = [
   {
     id: 'free',
-    name: 'Free Forever',
+    name: 'Free',
     priceMonthly: 0,
     priceYearly: 0,
     tagline: 'Try the platform with your test number',
@@ -48,8 +45,8 @@ export const PLANS: Plan[] = [
   {
     id: 'starter',
     name: 'Starter',
-    priceMonthly: 1,
-    priceYearly: 2,
+    priceMonthly: 500,
+    priceYearly: 5000,
     tagline: 'For small businesses getting started',
     popular: true,
     limits: { contacts: 5000, broadcastsPerMonth: 50, teamMembers: 3, automations: 20 },
@@ -67,8 +64,8 @@ export const PLANS: Plan[] = [
   {
     id: 'growth',
     name: 'Growth',
-    priceMonthly: 1,
-    priceYearly: 2,
+    priceMonthly: 1000,
+    priceYearly: 10000,
     tagline: 'For growing businesses that need scale',
     limits: { contacts: -1, broadcastsPerMonth: -1, teamMembers: 10, automations: -1 },
     features: [
@@ -76,6 +73,24 @@ export const PLANS: Plan[] = [
       'Unlimited contacts',
       'Unlimited broadcasts',
       '10 team members',
+      'Unlimited automations',
+      'Advanced analytics',
+      'Dedicated support',
+    ],
+    freeServiceConversations: 1000,
+  },
+  {
+    id: 'scale',
+    name: 'Scale',
+    priceMonthly: 1500,
+    priceYearly: 15000,
+    tagline: 'For larger teams with higher volume',
+    limits: { contacts: -1, broadcastsPerMonth: -1, teamMembers: 25, automations: -1 },
+    features: [
+      'Everything in Growth',
+      '25 team members',
+      'Unlimited contacts',
+      'Unlimited broadcasts',
       'Unlimited automations',
       'Advanced analytics',
       'Dedicated support',

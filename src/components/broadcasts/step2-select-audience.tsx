@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { CustomField, Tag } from '@/types';
+import { CustomField, Tag, MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
   Users,
@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBusiness } from '@/hooks/use-business';
-import { isOptedIn, type ConsentFields } from '@/lib/optin/consent';
+import { isOptedIn, isOptedOut, type ConsentFields } from '@/lib/optin/consent';
 
 type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
 type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -66,6 +66,8 @@ export function recencyBounds(f?: RecencyFilter): { from?: string; to?: string }
 }
 
 interface Step2Props {
+  /** Selected template. Utility templates may reach contacts who have not opted out. */
+  template?: MessageTemplate | null;
   audience: AudienceConfig;
   onUpdate: (audience: AudienceConfig) => void;
   onNext: () => void;
@@ -111,6 +113,7 @@ const OPERATOR_OPTIONS: { value: CustomFieldOperator; label: string }[] = [
 ];
 
 export function Step2SelectAudience({
+  template,
   audience,
   onUpdate,
   onNext,
@@ -330,7 +333,9 @@ export function Step2SelectAudience({
         for (const r of consentRows) consentById.set(r.id, r as ConsentFields);
         if (consentRows.length < 1000) break;
       }
-      const consentOk = (id: string) => isOptedIn(consentById.get(id));
+      const isUtility = template?.category === 'Utility';
+      const consentOk = (id: string) =>
+        isUtility ? !isOptedOut(consentById.get(id)) : isOptedIn(consentById.get(id));
 
       // "Created At" — contacts.created_at within the chosen window.
       let createdSet: Set<string> | null = null;
@@ -389,6 +394,7 @@ export function Step2SelectAudience({
     }
   }, [
     businessId,
+    template?.category,
     audience.type,
     audience.tagIds,
     audience.customField,

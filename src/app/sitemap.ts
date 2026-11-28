@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { LANDING_PAGES } from '@/content/landing'
 import { loadPosts } from '@/lib/blog/posts'
+import { FEATURES, INDUSTRIES } from '@/content/product-pages'
 import { SITE_URL as BASE_URL } from '@/lib/seo/site'
 
 // Only the pages robots.ts actually allows — listing a disallowed page
@@ -47,6 +48,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/tools/ai-chatbot-widget`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/tools/whatsapp-text-formatter`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/tools/whatsapp-catalog-builder`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/about`, lastModified: now, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${BASE_URL}/features`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/faq`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE_URL}/pricing`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    ...FEATURES.map((f) => ({ url: `${BASE_URL}/features/${f.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...INDUSTRIES.map((i) => ({ url: `${BASE_URL}/industries/${i.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${BASE_URL}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },

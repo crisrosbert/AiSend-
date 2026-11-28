@@ -20,7 +20,7 @@ export default function PrivacyPage() {
     <LegalShell title="Privacy Policy" subtitle="Last updated: October 2026">
       <p>
         This Privacy Policy explains how <strong>PerfChat</strong> (&quot;PerfChat&quot;,
-        &quot;we&quot;, &quot;us&quot;) collects, uses, shares, and protects information when you use our
+        &quot;we&quot;, &quot;us&quot;), a product of <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg), collects, uses, shares, and protects information when you use our
         WhatsApp marketing and engagement platform (the &quot;Service&quot;) available at
         app.performancemktg.net and related domains. By using the Service, you agree to this Policy.
       </p>

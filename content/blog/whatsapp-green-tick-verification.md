@@ -67,7 +67,7 @@ No. The verified badge belongs to the official API ecosystem. Unofficial tools d
 
 ## How PerfChat helps
 
-As a Meta Business Solution Partner, PerfChat helps businesses in India set up the official WhatsApp Business API, create approved templates and run campaigns that protect their number. See how campaigns work in [bulk WhatsApp sending for business](/blog/whatsapp-business-bulk-message-sender).
+PerfChat, built on the WhatsApp Business Platform, helps businesses in India set up the official WhatsApp Business API, create approved templates and run campaigns that protect their number. See how campaigns work in [bulk WhatsApp sending for business](/blog/whatsapp-business-bulk-message-sender).
 
 ## Frequently asked questions
 

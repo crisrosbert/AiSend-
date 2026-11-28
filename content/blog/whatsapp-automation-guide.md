@@ -1,6 +1,6 @@
 ---
 title: "WhatsApp Automation: A Complete Guide for Businesses"
-description: Learn what WhatsApp automation is, how to automate the Business App or API, build a chatbot, set up templates and run workflows with PerformanceMktg.
+description: Learn what WhatsApp automation is, how to automate the Business App or API, build a chatbot, set up templates and run workflows with PerfChat.
 date: 2026-10-13
 author: Team PerfChat
 category: Guides
@@ -16,7 +16,7 @@ Managing a busy WhatsApp inbox could be extremely time-consuming. The customers 
 
 With WhatsApp automation, you can perform a number of operations automatically. You can greet customers, follow-up on leads, send promotional messages, and provide assistance for customer support.
 
-Here, in this guide, you will understand what WhatsApp automation is and how it works, including its setup with PerformanceMktg.
+Here, in this guide, you will understand what WhatsApp automation is and how it works, including its setup with PerfChat.
 
 ## What is WhatsApp automation?
 
@@ -162,15 +162,15 @@ There are several automated WhatsApp applications available on the market. All o
 
 Before deciding on an application that would fit your needs, do not hesitate to have a free trial period or request a demo first.
 
-In case you require an easy method for automating your WhatsApp marketing and customer communications, PerformanceMktg is here to help.
+In case you require an easy method for automating your WhatsApp marketing and customer communications, PerfChat is here to help.
 
-## Automating your WhatsApp with PerformanceMktg
+## Automating your WhatsApp with PerfChat
 
-![Checklist for connecting a WhatsApp Business account to PerformanceMktg](https://app.performancemktg.net/covers/blog-wa-automation-setup.webp)
+![Checklist for connecting a WhatsApp Business account to PerfChat](https://app.performancemktg.net/covers/blog-wa-automation-setup.webp)
 
-Using PerformanceMktg, you will have the opportunity to automate your WhatsApp and consumer chat messages. To begin, link your PerformanceMktg account to your WhatsApp account.
+Using PerfChat, you will have the opportunity to automate your WhatsApp and consumer chat messages. To begin, link your PerfChat account to your WhatsApp account.
 
-**PerformanceMktg WhatsApp setup**
+**PerfChat WhatsApp setup**
 
 To begin this process, ensure you have the following in place:
 
@@ -182,7 +182,7 @@ To begin this process, ensure you have the following in place:
 
 4. Access to the required WhatsApp Business Platform
 
-Once you have completed this process, you will be able to create WhatsApp automation within PerformanceMktg.
+Once you have completed this process, you will be able to create WhatsApp automation within PerfChat.
 
 ## Creating a bot to automate your WhatsApp
 
@@ -190,7 +190,7 @@ Once you have completed this process, you will be able to create WhatsApp automa
 
 You can create a [WhatsApp chatbot](/tools/ai-chatbot-widget) to handle common customer questions and actions.
 
-With PerformanceMktg, you can build the bot around your sales and support workflows.
+With PerfChat, you can build the bot around your sales and support workflows.
 
 ### 1. Create a bot from your leads
 
@@ -258,11 +258,11 @@ Check the message and submit it for approval if required.
 
 Once approved, you can use it in your WhatsApp automation workflows.
 
-## WhatsApp automation features in PerformanceMktg
+## WhatsApp automation features in PerfChat
 
 ![WhatsApp automation features: messages, AI, invoicing and chatbot templates](https://app.performancemktg.net/covers/blog-wa-automation-features.webp)
 
-PerformanceMktg can help automate different parts of your WhatsApp communication.
+PerfChat can help automate different parts of your WhatsApp communication.
 
 ### 1. Messages
 
@@ -376,7 +376,7 @@ It depends on your business requirements. Make comparisons between the different
 
 **How to automate WhatsApp from scratch?**
 
-You should first decide whether to go with the WhatsApp Business app or the WhatsApp Business API. Then, in case of advanced automation, link your WhatsApp Business account with a platform like PerformanceMktg. Afterwards, you can create your own templates, flows, and automations.
+You should first decide whether to go with the WhatsApp Business app or the WhatsApp Business API. Then, in case of advanced automation, link your WhatsApp Business account with a platform like PerfChat. Afterwards, you can create your own templates, flows, and automations.
 
 **Is it possible to automate broadcast messaging through WhatsApp?**
 
@@ -386,6 +386,6 @@ Yes. There are various automation techniques used to broadcast messages via What
 
 WhatsApp automation refers to the automated sending, management, and replying to WhatsApp messages through software and APIs without requiring any human intervention. This encompasses tasks such as greetings, follow-ups, sales, customer support, and any other repetitive task.
 
-## Get Started with WhatsApp Automation at PerformanceMktg
+## Get Started with WhatsApp Automation at PerfChat
 
-WhatsApp automation could make things easier and help your team be more responsive. Get started by automating activities such as greetings, follow-ups, FAQs, and status updates. As your business develops, you can include chatbots, AI, CRM integration, invoicing, and other sophisticated workflows using PerformanceMktg.
+WhatsApp automation could make things easier and help your team be more responsive. Get started by automating activities such as greetings, follow-ups, FAQs, and status updates. As your business develops, you can include chatbots, AI, CRM integration, invoicing, and other sophisticated workflows using PerfChat.

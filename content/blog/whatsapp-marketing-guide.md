@@ -14,15 +14,15 @@ coverAlt: WhatsApp Marketing: Take Your Marketing Up a Notch, banner
 
 Transform regular WhatsApp chats into sales opportunities.
 
-Use it to get in touch with clients, collect leads, automate communication and make sales with PerformanceMktg.
+Use it to get in touch with clients, collect leads, automate communication and make sales with PerfChat.
 
 Official [WhatsApp Business API](/blog/official-whatsapp-business-api) | No-Code Chatbots | AI-Powered
 
-**[Get started on PerformanceMktg today for free](/signup). [Request a demo](/contact)**
+**[Start on the Free plan](/signup). [Request a demo](/contact)**
 
 **WhatsApp Marketing That Businesses Trust**
 
-Connect with 210,000+ companies operating in 68+ nations through WhatsApp to develop your business.
+Reach customers who have chosen to hear from you, on the app they already use.
 
 ## What is WhatsApp Marketing?
 
@@ -74,7 +74,7 @@ Personal messages and quick replies can make conversations feel more human.
 
 From the first message to the final sale, WhatsApp can handle more than just broadcasts.
 
-Use PerformanceMktg to:
+Use PerfChat to:
 
 **Generate leads**
 
@@ -218,10 +218,10 @@ Employ WhatsApp for demonstrations, onboarding, upgrades, and customer service.
 
 **Explore SaaS Use Cases →**
 
-# How to Do WhatsApp Marketing with PerformanceMktg
+# How to Do WhatsApp Marketing with PerfChat
 
 
-![How to Do WhatsApp Marketing with PerformanceMktg: illustration](https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide-4.webp)
+![How to Do WhatsApp Marketing with PerfChat: illustration](https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide-4.webp)
 WhatsApp marketing does not need to be about sending one message after the other.
 
 Leave the monotonous job to automation.
@@ -270,11 +270,9 @@ Automate messages for:
 
 Integrate your CRM, online store or other systems to send messages automatically.
 
-## Get Your WhatsApp Blue Tick
+## Verified badge
 
-A verified business profile can help customers recognise your brand.
-
-Build trust before the conversation even starts.
+Meta decides which business profiles get a verified badge. We can explain the steps, but cannot promise approval.
 
 ## Track What Works
 
@@ -288,11 +286,11 @@ Then do more of it.
 
 ## Connect Your Existing Tools
 
-You already have a technology stack for your business. Stick with it. Connect PerformanceMktg to your CRM, ecommerce solution, payment applications, and more. Make your job simpler without constantly jumping from one application to another.
+You already have a technology stack for your business. Stick with it. Connect PerfChat to your CRM, ecommerce solution, payment applications, and more. Make your job simpler without constantly jumping from one application to another.
 
 ## Give Customers Real-Time Support
 
-Not all customers prefer talking to bots. Some customers prefer talking to people. With the help of PerformanceMktg, you can respond to WhatsApp chats in one single inbox. This means multiple responses via the same business phone number. No need to switch phones. There are less chances of missed conversations.
+Not all customers prefer talking to bots. Some customers prefer talking to people. With the help of PerfChat, you can respond to WhatsApp chats in one single inbox. This means multiple responses via the same business phone number. No need to switch phones. There are less chances of missed conversations.
 
 # Best Practices for WhatsApp Marketing
 
@@ -340,7 +338,7 @@ Simple works.
 
 Turn chats into leads. Leads into sales. And sales into repeat customers.
 
-Start with PerformanceMktg for free. No credit card needed.
+Start on the Free plan. No card needed.
 
 **Book a Demo | Start Free**
 
@@ -382,9 +380,9 @@ Yes. You can integrate WhatsApp with services like your CRM, ecommerce system, a
 
 It depends on your usage and the WhatsApp pricing that applies to your messages. Your platform plan and message volume can also affect the overall cost.
 
-### Is PerformanceMktg an official WhatsApp solution?
+### Is PerfChat official WhatsApp software?
 
-PerformanceMktg works with the Official WhatsApp Business API. This gives businesses a reliable way to manage WhatsApp marketing and customer conversations.
+No. PerfChat is an independent product built on the WhatsApp Business Platform. It is not affiliated with Meta or WhatsApp.
 
 ### Is there a free plan?
 

@@ -24,7 +24,7 @@ export default function TermsPage() {
       <h2>1. The Service</h2>
       <p>
         PerfChat provides software to send and receive messages, run campaigns, automate
-        replies, and manage customers on the WhatsApp Business Platform via the Official WhatsApp
+        replies, and manage customers on the WhatsApp Business Platform via the WhatsApp
         Business API, and to collect leads from websites into one dashboard. We are an independent
         software provider; WhatsApp and Meta are trademarks of Meta Platforms, Inc.
       </p>

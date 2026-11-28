@@ -146,8 +146,31 @@ export default async function DataDeletionPage({
           {!code && (
             <>
               <h1 style={{ margin: '10px 0 12px', fontSize: 24, lineHeight: 1.2 }}>
-                Check a deletion request
+                How to delete your data
               </h1>
+              <ol style={{ margin: '0 0 16px', paddingLeft: 20, color: '#40544f', lineHeight: 1.7, fontSize: 15 }}>
+                <li>
+                  Email{' '}
+                  <a href="mailto:admin@performancemktg.net" style={{ color: accent }}>
+                    admin@performancemktg.net
+                  </a>{' '}
+                  from the address on your account with the subject &quot;Delete my PerfChat data&quot;.
+                </li>
+                <li>
+                  If you connected through Facebook, you can also remove PerfChat under Facebook
+                  Settings &gt; Apps and Websites. Facebook then sends us a deletion request and you
+                  receive a confirmation code.
+                </li>
+                <li>
+                  We complete deletion within 30 days (usually much sooner) and keep only records
+                  the law requires, such as billing records.
+                </li>
+              </ol>
+              <p style={{ margin: '0 0 20px', color: '#40544f', lineHeight: 1.6, fontSize: 14 }}>
+                Data controller: WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur,
+                Uttar Pradesh 208013, India.
+              </p>
+              <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Check a deletion request</h2>
               <p style={{ margin: 0, color: '#40544f', lineHeight: 1.6, fontSize: 15 }}>
                 Open the link you were given when you made the request — it carries your
                 confirmation code. If you no longer have it, email{' '}

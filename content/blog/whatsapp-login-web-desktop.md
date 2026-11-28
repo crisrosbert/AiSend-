@@ -296,7 +296,7 @@ The WhatsApp Business App works well when you have a small number of chats. But 
 
 This is where the WhatsApp Business API can help. It allows businesses to manage WhatsApp communication at a larger scale.
 
-There is one important point to know. WhatsApp does not offer a separate app or dashboard for the API. Businesses need to connect through an official WhatsApp Business Partner or a platform such as PerformanceMktg.
+There is one important point to know. WhatsApp does not offer a separate app or dashboard for the API. Businesses connect through a provider or a platform such as PerfChat.
 
 Once the API is set up, businesses can:
 
@@ -314,7 +314,7 @@ Once the API is set up, businesses can:
 
 These features make it easier to manage customer communication as your business grows.
 
-You can create an account with PerformanceMktg to set up the WhatsApp Business API for your business.
+You can create an account with PerfChat to set up the WhatsApp Business API for your business.
 
 ## FAQs
 
@@ -332,7 +332,7 @@ Yes, you don't have to create a new WhatsApp account for each device that you wa
 
 ### Can I add my WhatsApp number to multiple devices?
 
-Yes. WhatsApp allows you to connect additional devices to your primary device. For business purposes, PerformanceMktg provides features to allow multiple users to communicate with customers.
+Yes. WhatsApp allows you to connect additional devices to your primary device. For business purposes, PerfChat provides features to allow multiple users to communicate with customers.
 
 ### How do I link my WhatsApp to the browser?
 
@@ -344,7 +344,7 @@ The primary difference between them lies in the method of their access. WhatsApp
 
 ### Is the WhatsApp Business app good for a small business?
 
-Yes, but only if the number of chats from customers is small. As the number of chats increases, the ability to use automation and chatbots becomes important. A WhatsApp Business API platform such as PerformanceMktg can assist with that.
+Yes, but only if the number of chats from customers is small. As the number of chats increases, the ability to use automation and chatbots becomes important. A WhatsApp Business API platform such as PerfChat can assist with that.
 
 ### How Do I Log Out of WhatsApp Web?
 

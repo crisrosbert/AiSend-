@@ -290,11 +290,11 @@ At this point, the WhatsApp Business Platform may make more sense than using Wha
 
 The distinction is clear. WhatsApp Web enables you to access WhatsApp on your PC. The WhatsApp Business Platform is designed for enterprises who require automated systems and advanced communication systems.
 
-## How PerformanceMktg Can Help With WhatsApp Business
+## How PerfChat Can Help With WhatsApp Business
 
 
-![How PerformanceMktg Can Help With WhatsApp Business: illustration](https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide-5.webp)
-For a small company that utilizes WhatsApp in order to respond to clients, WhatsApp Business Web could be sufficient. However, if you are also using WhatsApp in order to sell, service, or market, you will most likely require additional tools for managing chats. Here is where PerformanceMktg can help your company configure WhatsApp workflows for:
+![How PerfChat Can Help With WhatsApp Business: illustration](https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide-5.webp)
+For a small company that utilizes WhatsApp in order to respond to clients, WhatsApp Business Web could be sufficient. However, if you are also using WhatsApp in order to sell, service, or market, you will most likely require additional tools for managing chats. Here is where PerfChat can help your company configure WhatsApp workflows for:
 
 ### Shared Team Inbox
 

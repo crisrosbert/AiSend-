@@ -1,5 +1,5 @@
 ---
-title: "Official WhatsApp Business API: Free to Start"
+title: "Official WhatsApp Business API: How It Works and What It Costs"
 description: Get the official WhatsApp Business API: how it differs from the Business App, what you can do with it and how each industry uses it.
 date: 2026-10-13
 author: Team PerfChat
@@ -9,22 +9,22 @@ accordion: true
 tools: [whatsapp-template-generator, whatsapp-bulk-sender, ai-chatbot-widget]
 cover: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api.webp
 coverMobile: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-mobile.webp
-coverAlt: Official WhatsApp Business API: Free to Start, banner
+coverAlt: Official WhatsApp Business API, banner
 ---
 
-### Get the Official WhatsApp Business API. Free to Start.
+### The WhatsApp Business API, explained.
 
-Run broadcasts, automate notifications, build AI-powered agents, and manage customer support on WhatsApp, all at scale with PerformanceMktg.
+Run broadcasts, automate notifications, build AI-powered agents, and manage customer support on WhatsApp, with PerfChat.
 
 ### WhatsApp API Without the Headache
 
-Get official WhatsApp API access with no hidden fees, no messy setup, and everything you need to turn WhatsApp into a powerful business channel.
+Connect your own WhatsApp Business Account to PerfChat. Meta charges per message for some message types; PerfChat plan fees are separate and listed on the Pricing page.
 
-**[Get FREE WhatsApp API](/signup) [Book a Demo](/contact)**
+**[Start on the Free plan](/signup) [Book a Demo](/contact)**
 
 ## Loved by Founders & Marketers
 
-PerformanceMktg helps businesses use the Official WhatsApp Business API to reach customers, automate conversations, and manage support at scale.
+PerfChat helps businesses use the Official WhatsApp Business API to reach customers, automate conversations, and manage support at scale.
 
 ### Why WhatsApp in 2026?
 
@@ -87,14 +87,12 @@ WhatsApp Business API is the official solution by Meta for companies that wish t
 
 ## Ready to Put WhatsApp to Work?
 
-Get started for FREE and see how easy the setup can be.
+Start on the Free plan and see how the setup works.
 
-**Watch the 10-Minute Setup →**
-
-## How Can You Use WhatsApp Business API with PerformanceMktg?
+## How Can You Use WhatsApp Business API with PerfChat?
 
 
-![How Can You Use WhatsApp Business API with PerformanceMktg?: illustration](https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-3.webp)
+![How Can You Use WhatsApp Business API with PerfChat?: illustration](https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-3.webp)
 Everything you need to market, sell, and support customers on WhatsApp, all in one place.
 
 ### Import Contacts & Start Broadcasting
@@ -117,9 +115,9 @@ No coding skills? No problem. Build [WhatsApp chatbot](/tools/ai-chatbot-widget)
 
 Update your customers without having to send out every single notification manually. Connect your CRM, payment processors, Shopify, Hubspot, and more for automated order confirmations and cart abandonment alerts.
 
-### Get Your Official WhatsApp Blue Tick
+### Verified badge guidance
 
-Give your business profile a more trusted look with WhatsApp's official verification. It helps customers know they are talking to the right business.
+Meta decides which businesses get a verified badge. PerfChat can explain the steps, but cannot promise approval.
 
 ### Track What Your Campaigns Are Doing
 
@@ -127,7 +125,7 @@ See how your WhatsApp campaigns are performing from one dashboard. Track deliver
 
 ### Connect With the Tools You Already Use
 
-WhatsApp doesn't have to work alone. Connect PerformanceMktg with tools like Shopify, Zoho, HubSpot, Google Sheets, and other business tools to keep your workflows connected.
+WhatsApp doesn't have to work alone. Connect PerfChat with tools like Shopify, Zoho, HubSpot, Google Sheets, and other business tools to keep your workflows connected.
 
 ### Chat With Customers in Real Time
 
@@ -187,11 +185,11 @@ Manage WhatsApp campaigns for multiple clients, generate leads, automate follow-
 
 **Explore Use Case**
 
-## Why Get WhatsApp Business API with PerformanceMktg?
+## Why Get WhatsApp Business API with PerfChat?
 
 
-![Why Get WhatsApp Business API with PerformanceMktg?: illustration](https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-5.webp)
-Getting started with WhatsApp API doesn't have to be complicated. PerformanceMktg keeps the setup simple and helps you get going without the usual hassle.
+![Why Get WhatsApp Business API with PerfChat?: illustration](https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-5.webp)
+Getting started with WhatsApp API doesn't have to be complicated. PerfChat keeps the setup simple and helps you get going without the usual hassle.
 
 ### Official WhatsApp API
 
@@ -205,33 +203,11 @@ Start with WhatsApp API without worrying about hidden setup fees. Simple pricing
 
 Got a question? Need help with setup? Our team is here to help you get things moving.
 
-## See How Brands Use WhatsApp to Grow
-
-Real businesses. Real use cases. See how companies are using WhatsApp Business API for sales, support, lead generation, and everyday customer communication.
-
-### Delhi Transport Corporation
-
-See how Delhi Transport Corporation used WhatsApp to make bus ticket booking easier for passengers.
-
-Explore Case Study →
-
-### PhysicsWallah
-
-See how the EdTech platform used WhatsApp to connect with more students and generate leads through WhatsApp campaigns.
-
-Explore Case Study →
-
-### IndiaMART
-
-See how IndiaMART used WhatsApp to simplify customer communication, reduce manual work, and improve conversions.
-
-Explore Case Study →
-
 ## Ready to Make WhatsApp Work Harder?
 
-**Get started with WhatsApp Business API for FREE. No credit card. No fuss.**
+**Start on the Free plan. No card needed.**
 
-**Get Started for FREE →**
+**[Get started →](/signup)**
 
 ## FAQs
 
@@ -241,7 +217,7 @@ It can be. The API itself does not come with a fixed monthly subscription fee. H
 
 **How can I get WhatsApp Business API for free?**
 
-You can get started through PerformanceMktg without paying a setup fee. Sign up, complete the required business details, and follow the onboarding steps.
+You can get started through PerfChat without paying a setup fee. Sign up, complete the required business details, and follow the onboarding steps.
 
 **Can I use WhatsApp Business and WhatsApp Business API on the same number?**
 

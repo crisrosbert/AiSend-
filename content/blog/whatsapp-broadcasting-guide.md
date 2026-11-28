@@ -242,25 +242,25 @@ You can:
 
 Keeping your lists clean makes your next broadcast much easier to manage.
 
-## How to Send WhatsApp Broadcast Messages with WhatsApp Business API Using PerformanceMktg?
+## How to Send WhatsApp Broadcast Messages with WhatsApp Business API Using PerfChat?
 
 
-![How to Send WhatsApp Broadcast Messages with WhatsApp Business API Using PerformanceMktg?: illustration](https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide-3.webp)
+![How to Send WhatsApp Broadcast Messages with WhatsApp Business API Using PerfChat?: illustration](https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide-3.webp)
 The WhatsApp Business App works is useful when working with shorter contact lists. If you need to increase your audience, manually doing broadcasting may take too much time. This is where the WhatsApp Business API comes in handy as it makes the process of conducting bigger campaigns simpler.
 
 That is where the WhatsApp Business API helps. Businesses can manage larger campaigns using API. They can automate messages, personalise communication, and connect WhatsApp with other business tools.
 
-Using PerformanceMktg, you can create and manage WhatsApp broadcast campaigns from one place.
+Using PerfChat, you can create and manage WhatsApp broadcast campaigns from one place.
 
 Here’s how it works.
 
-### Step 1: Log In to Your PerformanceMktg Dashboard
+### Step 1: Log In to Your PerfChat Dashboard
 
-First, create your PerformanceMktg account and log in. Ensure that the WhatsApp Business API account is already set up before sending out broadcast campaigns.
+First, create your PerfChat account and log in. Ensure that the WhatsApp Business API account is already set up before sending out broadcast campaigns.
 
 ### Step 2: Connect WhatsApp Business API
 
-Set up the connection of your WhatsApp Business API from the PerformanceMktg dashboard. After successful setup completion, you can start preparing your campaigns.
+Set up the connection of your WhatsApp Business API from the PerfChat dashboard. After successful setup completion, you can start preparing your campaigns.
 
 ### Step 3: Complete Business Verification
 
@@ -270,7 +270,7 @@ Your messaging limit depends on your Meta business account and its current eligi
 
 ### Step 4: Upload Your Contacts
 
-Add your customer contacts to PerformanceMktg.
+Add your customer contacts to PerfChat.
 
 You can also organise contacts with tags. For example:
 
@@ -362,7 +362,7 @@ You can use it for:
 
 - Campaign analytics
 
-Using API allows you to connect your business with WhatsApp. PerformanceMktg provides the opportunity to make, manage, and monitor your campaign.
+Using API allows you to connect your business with WhatsApp. PerfChat provides the opportunity to make, manage, and monitor your campaign.
 
 ## WhatsApp Broadcast Best Practices
 
@@ -418,7 +418,7 @@ Check your account status and messaging capacity before running a large campaign
 
 Sending a broadcast is only one part of the campaign. You also need to know how people responded to it.
 
-PerformanceMktg campaign reports can help you track metrics such as:
+PerfChat campaign reports can help you track metrics such as:
 
 - Messages sent
 
@@ -562,7 +562,7 @@ For larger campaigns, automation, personalisation, analytics, integrations, and 
 
 The important part is not just sending more messages. It is sending relevant messages to the right customers at the right time.
 
-With PerformanceMktg, businesses can manage WhatsApp campaigns, organise audiences, automate communication, and track campaign performance from one place.
+With PerfChat, businesses can manage WhatsApp campaigns, organise audiences, automate communication, and track campaign performance from one place.
 
 ## FAQs
 

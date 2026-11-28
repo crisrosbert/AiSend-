@@ -1,17 +1,17 @@
 {
-  "name": "aisend",
+  "name": "perfchat",
   "version": "0.1.0",
   "private": true,
-  "description": "AiSend — AI-powered WhatsApp engagement platform built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "PerfChat — AI-powered WhatsApp engagement platform built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "WE3 MEDIA",
+  "homepage": "https://github.com/crisrosbert/AiSend-",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
+    "url": "git+https://github.com/crisrosbert/AiSend-.git"
   },
   "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
+    "url": "https://github.com/crisrosbert/AiSend-/issues"
   },
   "keywords": [
     "crm",

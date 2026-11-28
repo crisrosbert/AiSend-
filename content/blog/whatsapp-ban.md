@@ -124,7 +124,7 @@ PerfChat gives businesses in India an official way to run WhatsApp marketing:
 - No-code chatbots and AI agents
 - Read, reply and click analytics
 
-You can start on a free plan and send your first official campaign without risking your main number. Check [pricing](/#pricing) or go to the bulk WhatsApp message sender page to see how campaigns work.
+You can start on a free plan and send your first official campaign while following WhatsApp's policies. Check [pricing](/#pricing) or go to the bulk WhatsApp message sender page to see how campaigns work.
 
 ## Frequently asked questions
 

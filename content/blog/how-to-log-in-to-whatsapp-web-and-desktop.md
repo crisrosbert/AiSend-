@@ -276,11 +276,11 @@ The WhatsApp Business API was introduced to help businesses communicate with cus
 
 Unlike the regular WhatsApp Business App, the API can be connected with business tools and platforms for automation, customer support, marketing, and other workflows.
 
-Businesses normally work with an official WhatsApp Business partner to access the API.
+Businesses normally connect to the API through a provider or platform.
 
-PerformanceMktg is one such platform. It provides a way for businesses to use WhatsApp Business API features from one platform.
+PerfChat is one such platform, built on the WhatsApp Business Platform. It provides a way for businesses to use WhatsApp Business API features from one platform.
 
-With PerformanceMktg, businesses can:
+With PerfChat, businesses can:
 
 1.  Send [WhatsApp broadcast](/blog/whatsapp-broadcasting-guide)s to opted-in users at scale.
 
@@ -298,7 +298,7 @@ With PerformanceMktg, businesses can:
 
 The platform also provides other tools for businesses using WhatsApp for customer communication and marketing.
 
-Businesses interested in using the WhatsApp Business API can create an PerformanceMktg account and explore the available options.
+Businesses interested in using the WhatsApp Business API can create a PerfChat account and explore the available options.
 
 ## Before You Finish
 

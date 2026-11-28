@@ -92,7 +92,7 @@ export default function ToolsIndexPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#1B6B4A]" />
               </span>
-              <span>Free forever — no signup required</span>
+              <span>Free to use, no signup required</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">Free WhatsApp tools</h1>
             <p className="mt-4 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">

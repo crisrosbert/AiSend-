@@ -6,8 +6,6 @@ import { breadcrumbJsonLd, faqJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
 import { SITE_URL } from '@/lib/seo/site'
 import '../../(marketing)/landing.css'
 import { ChatbotTool } from './chatbot-tool'
-import { ScannedBrands } from './scanned-brands'
-import { getTopScanned } from '@/lib/tools/chatbot/scanned-sites'
 import { EXTRA_FAQ, SECTIONS } from './content'
 
 export const revalidate = 600
@@ -44,7 +42,6 @@ const HOW = [
 ]
 
 export default async function AiChatbotWidgetPage() {
-  const brands = await getTopScanned(10)
   const ld = [
     breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Free tools', path: '/tools' }, { name: 'AI chatbot widget', path: PATH }]),
     faqJsonLd(ALL_FAQ),
@@ -81,7 +78,7 @@ export default async function AiChatbotWidgetPage() {
           </div>
         </section>
 
-        {brands.length >= 3 ? <ScannedBrands brands={brands} /> : null}
+        {/* Third-party brand wall disabled: it can read as a client list. */}
 
         <section style={{ maxWidth: 1280, margin: '0 auto', padding: '8px 16px 48px' }}>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-center">Get more customers chatting</h2>

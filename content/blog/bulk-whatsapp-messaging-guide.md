@@ -12,7 +12,7 @@ coverMobile: https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging
 coverAlt: Bulk WhatsApp Messaging Made Easy with the Business API, banner
 ---
 
-Got a long customer list? No need to message everyone one by one. With PerformanceMktg, send WhatsApp campaigns through the official [WhatsApp Business API](/blog/official-whatsapp-business-api). Spread your offers, launch information, newsletters, alerts, and other messages to the right customers.
+Got a long customer list? No need to message everyone one by one. With PerfChat, send WhatsApp campaigns through the official [WhatsApp Business API](/blog/official-whatsapp-business-api). Spread your offers, launch information, newsletters, alerts, and other messages to the right customers.
 
 One campaign. Multiple customers. Less manual work.
 
@@ -32,7 +32,7 @@ Use WhatsApp to share updates, promote products, answer queries, and drive custo
 
 
 ![WhatsApp Broadcast Features: illustration](https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging-guide-2.webp)
-Got a campaign to send? PerformanceMktg gives you the tools to handle it without the usual copy-paste work.
+Got a campaign to send? PerfChat gives you the tools to handle it without the usual copy-paste work.
 
 ### Import Contacts and Get Going
 
@@ -70,15 +70,15 @@ Some customers may read your message. Others may click or reply. Retarget these 
 
 Connect WhatsApp with your existing workflow by connecting it with your CRM, eCommerce site, and other business tools. Less switching between tools. More work done in one flow.
 
-## How to Send Bulk WhatsApp Broadcast Messages with PerformanceMktg
+## How to Send Bulk WhatsApp Broadcast Messages with PerfChat
 
 
-![How to Send Bulk WhatsApp Broadcast Messages with PerformanceMktg: illustration](https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging-guide-3.webp)
-Got your contacts ready? Here’s how you can set up and send a [WhatsApp broadcast](/blog/whatsapp-broadcasting-guide) campaign with PerformanceMktg.
+![How to Send Bulk WhatsApp Broadcast Messages with PerfChat: illustration](https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging-guide-3.webp)
+Got your contacts ready? Here’s how you can set up and send a [WhatsApp broadcast](/blog/whatsapp-broadcasting-guide) campaign with PerfChat.
 
-### Log In to Your PerformanceMktg Dashboard
+### Log In to Your PerfChat Dashboard
 
-Sign in to your PerformanceMktg account. Ensure that your WhatsApp Business API is approved and running before you launch the campaign.
+Sign in to your PerfChat account. Ensure that your WhatsApp Business API is approved and running before you launch the campaign.
 
 ### Import Your Contacts
 
@@ -120,7 +120,7 @@ Sign in to your PerformanceMktg account. Ensure that your WhatsApp Business API 
 
 
 ![Everything You Need for WhatsApp Engagement: illustration](https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging-guide-4.webp)
-Through PerformanceMktg, you get everything that you need to manage all your [WhatsApp marketing](/blog/whatsapp-marketing-guide) and engagement activities from one place.
+Through PerfChat, you get everything that you need to manage all your [WhatsApp marketing](/blog/whatsapp-marketing-guide) and engagement activities from one place.
 
 ### Let Your Team Handle the Chats
 
@@ -170,7 +170,7 @@ With the help of the WhatsApp Business app, you will have one broadcast list wit
 
 How do I broadcast messages on WhatsApp?
 
-Simply add your contacts into your Broadcast List, write your message, and hit send. If you are conducting mass campaigns, PerformanceMktg can assist you in broadcast management via the WhatsApp Business API.
+Simply add your contacts into your Broadcast List, write your message, and hit send. If you are conducting mass campaigns, PerfChat can assist you in broadcast management via the WhatsApp Business API.
 
 ### Do Customers Need to Save My Number to Receive a Broadcast?
 
@@ -188,9 +188,9 @@ Yes. You are able to send bulk WhatsApp messages using the WhatsApp business API
 
 Yes, because sending spam messages or violating WhatsApp’s rules can get your number blocked.
 
-### Can PerformanceMktg Connect With Other Business Tools?
+### Ca PerfChat Connect With Other Business Tools?
 
-Yes. PerformanceMktg platform enables integration between WhatsApp with tools like CRM and eCommerce. It assists manage customer communication and automate workflows.
+Yes. PerfChat platform enables integration between WhatsApp with tools like CRM and eCommerce. It assists manage customer communication and automate workflows.
 
 ### How Much Does It Cost to Send Bulk WhatsApp Messages?
 

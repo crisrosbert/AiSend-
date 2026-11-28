@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <p>
         PerfChat provides software that lets businesses send and receive messages, run
         campaigns, automate replies, and manage customers on the WhatsApp Business Platform, using
-        the Official WhatsApp Business API provided by Meta Platforms, Inc.
+        the WhatsApp Business Platform provided by Meta Platforms, Inc.
       </p>
 
       <h2>2. Information we collect</h2>
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
       <h2>4. How we share information</h2>
       <p>We do not sell your personal data. We share information only with the following recipients:</p>
       <ul>
-        <li><strong>Meta / WhatsApp:</strong> to deliver messages through the Official WhatsApp Business API.</li>
+        <li><strong>Meta / WhatsApp:</strong> to deliver messages through the WhatsApp Business Platform.</li>
         <li><strong>OpenAI and Google (Gemini):</strong> AI providers that process customer message text and conversation context when a business enables AI agents, to generate replies.</li>
         <li><strong>Supabase:</strong> our database and authentication provider, which stores account data, contacts, conversations and messages.</li>
         <li><strong>Our hosting provider:</strong> which runs the application and processes requests and logs on our behalf.</li>

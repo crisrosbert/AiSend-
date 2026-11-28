@@ -111,7 +111,7 @@ PerfChat offers a free plan and trial, and Meta may charge per message for some 
 
 ## Send your first official bulk campaign
 
-[Start free with PerfChat](/signup) and send approved WhatsApp campaigns without risking your number.
+[Start free with PerfChat](/signup) and send approved WhatsApp campaigns while following WhatsApp's policies.
 
 ---
 

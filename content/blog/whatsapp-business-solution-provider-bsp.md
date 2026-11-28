@@ -7,7 +7,7 @@ category: WhatsApp Business API
 tags: [whatsapp business solution provider, what is a bsp whatsapp, whatsapp bsp india, official whatsapp api provider]
 ---
 
-**Quick answer:** A WhatsApp Business Solution Provider (BSP) is a company approved by Meta to give businesses access to the WhatsApp Business API. A BSP provides the platform for campaigns, templates, chat inbox and automation, so you can message customers at scale through the official channel and avoid the [ban risk of unofficial tools](/blog/whatsapp-ban).
+**Quick answer:** A WhatsApp Business Solution Provider (BSP) is a company that gives businesses access to the WhatsApp Business API. A BSP provides the platform for campaigns, templates, chat inbox and automation, so you can message customers at scale through the official channel and avoid the [ban risk of unofficial tools](/blog/whatsapp-ban).
 
 ## What is a WhatsApp Business Solution Provider?
 
@@ -90,9 +90,9 @@ Often yes, if the number is eligible and not already registered on the regular a
 **Is the WhatsApp Business API free?**
 There can be a free plan on the BSP side, but Meta charges for many message types. Check the current rate card.
 
-## Get started with an official BSP
+## Try PerfChat
 
-[Start free with PerfChat](/signup) and run your first official WhatsApp campaign.
+PerfChat is an independent platform built on the WhatsApp Business Platform. [Start on the Free plan](/signup).
 
 ---
 

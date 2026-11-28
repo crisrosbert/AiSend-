@@ -90,7 +90,7 @@ function LoginForm() {
         </div>
 
         <div className="au-pitch-body">
-          <span className="au-badge"><Zap size={12} /> Official WhatsApp Business API</span>
+          <span className="au-badge"><Zap size={12} /> Built on the WhatsApp Business Platform</span>
           <h1>
             Welcome back to<br />your<span className="au-accent"> growth engine.</span>
           </h1>

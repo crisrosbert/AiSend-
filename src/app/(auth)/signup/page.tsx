@@ -245,7 +245,7 @@ export default function SignupPage() {
         {/* ── Value: second on mobile, left on desktop ── */}
         <section className="sg-value">
           <div className="sg-value-inner">
-            <span className="sg-eyebrow"><Zap size={12} /> Official WhatsApp Business API</span>
+            <span className="sg-eyebrow"><Zap size={12} /> Built on the WhatsApp Business Platform</span>
 
             <h1>Your customers are on WhatsApp.<br /><em>Be there when they message.</em></h1>
 
@@ -288,8 +288,8 @@ export default function SignupPage() {
               <ul className="sg-offer-list">
                 <li>
                   <BadgeCheck size={15} />
-                  <div><b>Official WhatsApp Business API</b>
-                    <em>Official WhatsApp Business Platform, not an unofficial workaround</em></div>
+                  <div><b>WhatsApp Business Platform</b>
+                    <em>You connect your own account through Meta's Embedded Signup</em></div>
                 </li>
                 <li>
                   <Bot size={15} />
@@ -303,8 +303,8 @@ export default function SignupPage() {
                 </li>
                 <li>
                   <Sparkles size={15} />
-                  <div><b>Green tick application</b>
-                    <em>We help you apply for a verified business account</em></div>
+                  <div><b>Green tick guidance</b>
+                    <em>We explain the steps; Meta decides eligibility</em></div>
                 </li>
               </ul>
             </div>

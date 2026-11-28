@@ -33,12 +33,13 @@ export default function ContactContent() {
           </div>
           <div style={{ background: '#fff', border: '1px solid #e6ece9', borderRadius: 14, padding: 18 }}>
             <div style={{ fontSize: 13, color: '#6b7c73', marginBottom: 4 }}>WhatsApp</div>
-            <a href="https://wa.me/918796437535" style={{ fontSize: 15, fontWeight: 600, color: BRAND_DEEP, textDecoration: 'none' }}>+91 87964 37535</a>
+            <a href="https://wa.me/918707879485" style={{ fontSize: 15, fontWeight: 600, color: BRAND_DEEP, textDecoration: 'none' }}>+91 87078 79485</a>
           </div>
           <div style={{ background: '#fff', border: '1px solid #e6ece9', borderRadius: 14, padding: 18 }}>
             <div style={{ fontSize: 13, color: '#6b7c73', marginBottom: 4 }}>Business</div>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>PerfChat</div>
-            <div style={{ fontSize: 13, color: '#6b7c73', marginTop: 2 }}>India</div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>WE3 MEDIA (PerfChat by PerformanceMktg)</div>
+            <div style={{ fontSize: 13, color: '#6b7c73', marginTop: 2 }}>138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India</div>
+            <div style={{ fontSize: 13, color: '#6b7c73', marginTop: 2 }}>Udyam Reg. No. UDYAM-UP-43-0099102</div>
           </div>
         </div>
 

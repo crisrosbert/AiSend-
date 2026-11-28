@@ -28,4 +28,20 @@ export const BRAND = {
   },
 } as const;
 
+/**
+ * Legal / business identity shown in the footer, About, Contact, Privacy and
+ * Terms. Keep these EXACTLY as they appear on the documents submitted for
+ * Meta Business Verification (legal name, address, registration number).
+ */
+export const LEGAL = {
+  entityName: "WE3 MEDIA",
+  brandNames: "PerformanceMktg, PerfChat",
+  addressLines: ["138 A Block 1st, 138 Teachers Housing Society", "Kanpur, Uttar Pradesh 208013", "India"],
+  addressOneLine: "138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India",
+  udyam: "UDYAM-UP-43-0099102",
+  gstin: "09FQWPS5590E1ZU",
+  gstTradeName: "ClickStream Marketing",
+  agencySite: "https://www.performancemktg.net",
+} as const;
+
 export type Brand = typeof BRAND;

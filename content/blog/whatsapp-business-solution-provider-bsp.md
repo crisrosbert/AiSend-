@@ -22,7 +22,7 @@ A BSP gives you the tools you need on top of the API:
 - Analytics
 - Billing for WhatsApp conversations and messages
 
-PerfChat is a Meta Business Solution Partner built for businesses in India.
+PerfChat is a WhatsApp CRM built for businesses in India on the WhatsApp Business Platform. It is not affiliated with or endorsed by Meta or WhatsApp.
 
 ## BSP vs the WhatsApp Business app
 

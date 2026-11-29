@@ -52,6 +52,13 @@ export default function PrivacyPage() {
         This data is handled in accordance with Meta&apos;s WhatsApp Business Platform terms and
         policies.
       </p>
+      <h3>Sign in with Facebook</h3>
+      <p>
+        If you choose &quot;Continue with Facebook&quot;, Meta shares your name and email address
+        (the <em>public_profile</em> and <em>email</em> permissions) with us. We use them only to
+        create and identify your PerfChat account and to send account and billing notices. We do not
+        post to your Facebook account or read your friends or other Facebook content.
+      </p>
       <p>
         You connect your WhatsApp Business Account through Meta&apos;s Embedded Signup, using Facebook
         Login for Business. During signup you grant us the <em>whatsapp_business_management</em> and{' '}

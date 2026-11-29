@@ -17,6 +17,11 @@ import { Loader2 } from "lucide-react";
 
 type Provider = "google" | "facebook";
 
+// Facebook sign-in is hidden unless NEXT_PUBLIC_ENABLE_FACEBOOK_LOGIN=true
+// (rebuild after changing). It needs the Facebook provider enabled in Supabase
+// and email/public_profile available on the Meta app.
+const FACEBOOK_ENABLED = process.env.NEXT_PUBLIC_ENABLE_FACEBOOK_LOGIN === "true";
+
 interface Props {
   /** Where to land after a successful sign-in. */
   next?: string;
@@ -77,6 +82,7 @@ export function SocialAuthButtons({ next = "/dashboard", onError, intent = "sign
         <span>{verb} with Google</span>
       </button>
 
+      {FACEBOOK_ENABLED && (
       <button
         type="button"
         className="au-social-btn"
@@ -95,6 +101,7 @@ export function SocialAuthButtons({ next = "/dashboard", onError, intent = "sign
         )}
         <span>{verb} with Facebook</span>
       </button>
+      )}
     </div>
   );
 }

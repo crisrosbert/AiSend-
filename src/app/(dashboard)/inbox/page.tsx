@@ -131,12 +131,28 @@ export default function InboxPage() {
   const handleConversationEvent = useCallback(
     (event: { eventType: string; new: Conversation; old: Partial<Conversation> }) => {
       const conv = event.new;
-      if (event.eventType === "INSERT") {
+           if (event.eventType === "INSERT") {
         setConversations((prev) => {
           // Strict Guard: If the conversation is already sitting inside our sidebar array, completely block duplication rows!
           if (prev.some((c) => c.id === conv.id)) return prev;
           return [conv, ...prev];
         });
+        // The realtime payload is the raw conversations row, with no joined
+        // contact, so the list would show "Unknown" until a reload. Fetch the
+        // contact and attach it.
+        if (conv.contact_id) {
+          void createClient()
+            .from("contacts")
+            .select("*")
+            .eq("id", conv.contact_id)
+            .maybeSingle()
+            .then(({ data }: { data: Contact | null }) => {
+              if (!data) return;
+              setConversations((prev) =>
+                prev.map((c) => (c.id === conv.id ? { ...c, contact: data } : c))
+              );
+            });
+        }
       } else if (event.eventType === "UPDATE") {
         setConversations((prev) => {
           const updated = prev.map((c) => (c.id === conv.id ? { ...c, ...conv } : c));

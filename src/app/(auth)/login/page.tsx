@@ -75,7 +75,14 @@ function LoginForm() {
 
     // Middleware routes them onward to their own workspace if they have
     // a slug, so a single destination is enough here.
-    router.push(searchParams.get("next") || "/dashboard");
+    // Only same-site paths: "?next=https://evil.example" or "//evil.example"
+    // must never send a freshly signed-in user to another site.
+    const rawNext = searchParams.get("next");
+    const safeNext =
+      rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\")
+        ? rawNext
+        : "/dashboard";
+    router.push(safeNext);
   }
 
   return (

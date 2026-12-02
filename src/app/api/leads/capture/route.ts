@@ -123,7 +123,7 @@ export async function POST(req: Request) {
       const clickLimit = checkRateLimit(`capture:click:${ip}:${key}`, { limit: 60, windowMs: 60_000 })
       if (!clickLimit.success) return fail('Too many requests', 429)
 
-      await db().from('lead_events').insert({
+      const eventRow = {
         tenant_id: source.user_id,
         source_id: source.id,
         visitor_id: str(body.visitor_id, 60),
@@ -140,7 +140,14 @@ export async function POST(req: Request) {
           referrer: str(body.referrer, 500),
           landing_page: str(body.landing_page, 500),
         },
-      })
+      }
+      // Never report success when the row was not saved: a silent failure here
+      // made click analytics stop with no error anywhere.
+      const ins = await db().from('lead_events').insert(eventRow)
+      if (ins.error) {
+        console.error('[leads/capture] click insert failed:', ins.error.code, ins.error.message)
+        return fail('Could not record this click', 500)
+      }
       return NextResponse.json({ ok: true }, { headers: cors })
     }
 

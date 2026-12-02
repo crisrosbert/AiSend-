@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { decrypt, EncryptionKeyError } from '@/lib/whatsapp/encryption'
 import { GRAPH_BASE_URL } from '@/lib/meta/graph-version'
 import { mapTemplateStatus, type LocalTemplateStatus } from '@/lib/whatsapp/template-status'
 
@@ -113,7 +113,30 @@ export async function POST() {
       )
     }
 
-    const accessToken = decrypt(config.access_token)
+    if (!config.access_token || config.status === 'disconnected') {
+      return NextResponse.json(
+        { error: 'WhatsApp is not connected. Open Settings > WhatsApp and click Connect WhatsApp.', code: 'not_connected' },
+        { status: 400 },
+      )
+    }
+
+    let accessToken: string
+    try {
+      accessToken = decrypt(config.access_token)
+    } catch (e) {
+      if (e instanceof EncryptionKeyError) {
+        console.error('[templates/sync] ENCRYPTION_KEY problem:', e.message)
+        return NextResponse.json(
+          { error: 'Server setup problem: ENCRYPTION_KEY is missing or invalid. Contact support.', code: 'encryption_key_invalid' },
+          { status: 500 },
+        )
+      }
+      console.error('[templates/sync] token could not be decrypted:', e instanceof Error ? e.message : e)
+      return NextResponse.json(
+        { error: 'Your saved WhatsApp connection can no longer be read. Go to Settings > WhatsApp, reset the configuration and connect again.', code: 'token_corrupted' },
+        { status: 409 },
+      )
+    }
 
     // Paginate through every template Meta has for this WABA. Meta
     // returns at most 100 per page; `paging.next` is a full URL. Cap

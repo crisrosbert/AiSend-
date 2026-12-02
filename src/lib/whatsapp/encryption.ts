@@ -45,10 +45,31 @@ export function validateEncryptionKey(key: string | undefined): string {
   return key
 }
 
-const ENCRYPTION_KEY: string =
-  process.env.NEXT_PHASE === 'phase-production-build'
-    ? (process.env.ENCRYPTION_KEY ?? '')
-    : validateEncryptionKey(process.env.ENCRYPTION_KEY)
+/**
+ * The key is checked on first use, not when the module loads. Checking at
+ * import time made a bad ENCRYPTION_KEY crash every route that imports this
+ * file (webhook and crons included) with a bare non-JSON HTTP 500 before any
+ * handler could explain it. Now only the call that needs the key fails, and
+ * it fails with a message routes can turn into a clear JSON error.
+ */
+export class EncryptionKeyError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'EncryptionKeyError'
+  }
+}
+
+let cachedKey: string | undefined
+function getKey(): string {
+  if (cachedKey) return cachedKey
+  try {
+    cachedKey = validateEncryptionKey(process.env.ENCRYPTION_KEY)
+  } catch (e) {
+    throw new EncryptionKeyError(e instanceof Error ? e.message : 'ENCRYPTION_KEY is invalid')
+  }
+  return cachedKey
+}
+
 // 12 bytes is the NIST-recommended IV length for GCM — keeps the
 // counter block well below 2^32 and matches the default web-crypto
 // behaviour, so any future port is straightforward.
@@ -60,7 +81,7 @@ export function encrypt(text: string): string {
   const iv = crypto.randomBytes(GCM_IV_LENGTH)
   const cipher = crypto.createCipheriv(
     'aes-256-gcm',
-    Buffer.from(ENCRYPTION_KEY, 'hex'),
+    Buffer.from(getKey(), 'hex'),
     iv,
   )
   let encrypted = cipher.update(text, 'utf8', 'hex')
@@ -89,7 +110,7 @@ export function decrypt(encryptedText: string): string {
     }
     const decipher = crypto.createDecipheriv(
       'aes-256-gcm',
-      Buffer.from(ENCRYPTION_KEY, 'hex'),
+      Buffer.from(getKey(), 'hex'),
       iv,
     )
     decipher.setAuthTag(authTag)
@@ -109,7 +130,7 @@ export function decrypt(encryptedText: string): string {
     }
     const decipher = crypto.createDecipheriv(
       'aes-256-cbc',
-      Buffer.from(ENCRYPTION_KEY, 'hex'),
+      Buffer.from(getKey(), 'hex'),
       iv,
     )
     let decrypted = decipher.update(ctHex, 'hex', 'utf8')

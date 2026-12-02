@@ -14,6 +14,8 @@
 // they share one, and a route that needs scheduling gets the same
 // answer as every other.
 
+import { timingSafeEqual } from 'node:crypto'
+
 /** Both names are accepted, so one shared secret is enough to set up. */
 export function cronSecret(): string | null {
   return process.env.AUTOMATION_CRON_SECRET || process.env.CRON_SECRET || null
@@ -65,8 +67,16 @@ export function verifyCron(request: Request): CronAuth {
     return { ok: false, status: 503, error: 'Cron is not configured (set CRON_SECRET)' }
   }
   const supplied = suppliedSecret(request)
-  if (!supplied || supplied !== expected) {
+  if (!supplied || !safeEqual(supplied, expected)) {
     return { ok: false, status: 401, error: 'Unauthorized' }
   }
   return { ok: true }
+}
+
+/** Constant-time comparison, so response timing cannot reveal the secret. */
+function safeEqual(a: string, b: string): boolean {
+  const ab = Buffer.from(a)
+  const bb = Buffer.from(b)
+  if (ab.length !== bb.length) return false
+  return timingSafeEqual(ab, bb)
 }

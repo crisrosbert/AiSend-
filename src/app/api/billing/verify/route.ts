@@ -61,6 +61,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'No organization found' }, { status: 400 })
   }
 
+  // ── Only wallet top-ups may be credited here ──
+  //
+  // A subscription payment is a real, signed payment too. Without this
+  // check, its payment id could be posted here to credit the wallet as
+  // well as the plan.
+  if (payment.notes.kind !== 'recharge') {
+    return NextResponse.json({ error: 'This payment was not a wallet top-up.' }, { status: 400 })
+  }
+
   // ── The order must belong to this org ──
   //
   // Without this, any signed-in user could take another org's payment

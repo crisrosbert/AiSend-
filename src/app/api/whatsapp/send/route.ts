@@ -271,6 +271,10 @@ export async function POST(request: Request) {
           accessToken,
           to: phone,
           templateName: template_name,
+          // Meta matches a template by name AND language. Without this the
+          // send always used the default, so a template approved only in
+          // another language (hi, en_GB, ...) failed with "does not exist".
+          language: body.template_language || 'en_US',
           params: template_params || [],
           contextMessageId,
         })

@@ -117,10 +117,13 @@ export const RATE_LIMITS = {
   /** Individual message send. 60/min per user = one per second
    *  sustained, comfortable for a live human typing. */
   send: { limit: 60, windowMs: 60_000 },
-  /** Broadcast dispatch. 5/min per user — even a 1 000-recipient
-   *  broadcast is one call; this caps the rate at which a single user
-   *  can launch campaigns, not the messages inside one. */
-  broadcast: { limit: 5, windowMs: 60_000 },
+  /** Broadcast dispatch. The dashboard sends a campaign as batches of
+   *  ~20 recipients per call, one call every second or so, so a single
+   *  campaign is at most ~60 calls a minute. 120 leaves headroom for a
+   *  retry after a slow batch while still capping runaway scripts. The old
+   *  value (5) was written for "one call per campaign" and made any
+   *  campaign of more than a handful of contacts fail with 429. */
+  broadcast: { limit: 120, windowMs: 60_000 },
   /** Reaction add/swap/remove. More permissive than send — users
    *  fidget with reactions and a single "swap" is actually two calls
    *  (remove + add) under the hood. */

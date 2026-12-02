@@ -7,6 +7,7 @@ import { BusinessProvider } from "@/hooks/use-business";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { BusinessAutoSetup } from "@/components/layout/business-auto-setup";
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -53,6 +54,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       className="flex h-screen overflow-hidden"
       style={{ background: "var(--canvas)" }}
     >
+      <BusinessAutoSetup />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />

@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { useScopedBusinessId } from '@/hooks/use-business';
 import { CONSENT_ATTESTATION_LABEL, buildOptInFields } from '@/lib/optin/consent';
+import { normalizePhone, PRECISION_LOST } from '@/lib/contacts/import-parse';
 
 interface ContactFormProps {
   open: boolean;
@@ -93,6 +94,24 @@ export function ContactForm({
       return;
     }
 
+    // One canonical format: "+<country code><number>". A 10-digit Indian number
+    // gets +91, so "8707879485" and "+91 87078 79485" become the same contact.
+    const normalized = normalizePhone(phone);
+    if (!normalized || normalized === PRECISION_LOST) {
+      toast.error('Enter a valid mobile number, for example +91 98765 43210');
+      return;
+    }
+    const canonicalPhone = `+${normalized}`;
+
+    // A contact saved with no business would not show up in the Contacts
+    // list. This only happens for a moment on a brand-new account while its
+    // business is being created, so ask the user to retry rather than save
+    // an orphan row.
+    if (!isEdit && !businessId) {
+      toast.error('Your workspace is still being set up. Please try again in a few seconds.');
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -109,7 +128,7 @@ export function ContactForm({
           .from('contacts')
           .update({
             name: name.trim() || null,
-            phone: phone.trim(),
+            phone: canonicalPhone,
             email: email.trim() || null,
             company: company.trim() || null,
             updated_at: new Date().toISOString(),
@@ -117,13 +136,26 @@ export function ContactForm({
           .eq('id', contactId);
         if (error) throw error;
       } else {
+        if (businessId) {
+          const { data: existing } = await supabase
+            .from('contacts')
+            .select('id')
+            .eq('business_id', businessId)
+            .like('phone', `%${normalized.slice(-10)}`)
+            .limit(1);
+          if (existing && existing.length > 0) {
+            toast.error('A contact with this number already exists.');
+            setSaving(false);
+            return;
+          }
+        }
         const { data, error } = await supabase
           .from('contacts')
           .insert({
             user_id: user.id,
             business_id: businessId,
             name: name.trim() || null,
-            phone: phone.trim(),
+            phone: canonicalPhone,
             email: email.trim() || null,
             company: company.trim() || null,
             ...buildOptInFields('manual_add'),

@@ -76,13 +76,20 @@ interface UseBroadcastSendingReturn {
 }
 
 /**
- * Meta rate-limit pacing.
- * 10 messages per batch, 1 second between batches = ~600/min.
- * Safe for Tier 2+. For Tier 1 (new numbers) reduce to 1 + 1000ms.
+ * Pacing. Each batch is ONE request carrying up to SEND_BATCH_SIZE
+ * recipients (the server sends them one after another and returns one
+ * result per phone). One request per contact used to hit our own
+ * per-minute API limit after the first few messages.
+ *
+ * 20 recipients per call, ~1 second between calls: a few hundred messages a
+ * minute, far under Meta's 80 messages/second per number, and each call
+ * finishes well inside the route's 60 s budget.
  */
-const SEND_BATCH_SIZE = 10;
+const SEND_BATCH_SIZE = 20;
 const SEND_BATCH_DELAY_MS = 1000;
 const INSERT_BATCH_SIZE = 200;
+/** Times a batch is retried after a 429 before it is left for the sweep. */
+const MAX_RATE_LIMIT_RETRIES = 3;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -90,7 +97,7 @@ function sleep(ms: number) {
 
 interface BroadcastApiResult {
   phone: string;
-  status: 'sent' | 'failed';
+  status: 'sent' | 'failed' | 'skipped';
   whatsapp_message_id?: string;
   error?: string;
 }
@@ -451,51 +458,98 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
         setProgress(20 + Math.round((done / contacts.length) * 75));
       };
 
-      for (let i = 0; i < contacts.length; i += SEND_BATCH_SIZE) {
-        const batch = contacts.slice(i, i + SEND_BATCH_SIZE);
+      // Recipients the server never tried because our API said "slow down"
+      // even after retries. Their rows are still 'pending', which is exactly
+      // what lets the sweep / Resume finish them; they are not failures.
+      let deferred = 0;
 
-        const batchResults = await Promise.all(
-          batch.map(async (contact): Promise<BroadcastApiResult> => {
-            const params = resolveVariables(
+      /** Send one batch as ONE request; returns one result per contact. */
+      async function sendBatch(
+        batch: Contact[],
+      ): Promise<{ results: BroadcastApiResult[]; deferred: number }> {
+        const body = JSON.stringify({
+          broadcast_id: broadcast.id,
+          // contact_id is what lets the server write each send back
+          // against this campaign's recipient row. Without it the row
+          // stays 'pending' forever and Meta's delivery and read receipts
+          // have nothing to match.
+          recipients: batch.map((contact) => ({
+            phone: contact.phone,
+            contact_id: contact.id,
+            params: resolveVariables(
               payload.variables,
               contact,
               customValueIndex.get(contact.id),
-            );
-            try {
-              const res = await fetch('/api/whatsapp/broadcast', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  broadcast_id: broadcast.id,
-                  // contact_id is what lets the server write the send
-                  // back against this campaign's recipient row. Without
-                  // it the row stays 'pending' forever and Meta's
-                  // delivery and read receipts have nothing to match.
-                  recipients: [{ phone: contact.phone, params, contact_id: contact.id }],
-                  template_name: payload.template.name,
-                  template_language: payload.template.language ?? 'en_US',
-                }),
-              });
-              const data = await res.json();
-              if (!res.ok) {
-                return { phone: contact.phone, status: 'failed', error: data.error };
-              }
-              return {
-                phone: contact.phone,
-                status: 'sent',
-                whatsapp_message_id: data.results?.[0]?.whatsapp_message_id,
-              };
-            } catch (err) {
-              return {
-                phone: contact.phone,
-                status: 'failed',
-                error: err instanceof Error ? err.message : 'unknown',
-              };
-            }
-          }),
-        );
+            ),
+          })),
+          template_name: payload.template.name,
+          template_language: payload.template.language ?? 'en_US',
+        });
+        const failAll = (error: string) => ({
+          results: batch.map(
+            (c): BroadcastApiResult => ({ phone: c.phone, status: 'failed', error }),
+          ),
+          deferred: 0,
+        });
 
-        results.push(...batchResults);
+        for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
+          try {
+            const res = await fetch('/api/whatsapp/broadcast', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body,
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (res.status === 429) {
+              // Not a failure: nothing was sent. Wait as long as the server
+              // asked, then try the same batch again.
+              if (attempt < MAX_RATE_LIMIT_RETRIES) {
+                const waitSec = Math.min(Math.max(Number(data?.retry_after_seconds) || 5, 1), 60);
+                await sleep(waitSec * 1000 + 250);
+                continue;
+              }
+              return { results: [], deferred: batch.length };
+            }
+
+            if (!res.ok) {
+              // The whole batch was refused: signed out, WhatsApp
+              // disconnected, wallet empty, and so on.
+              return failAll(
+                data?.message ?? data?.error ?? `Request failed (${res.status})`,
+              );
+            }
+
+            const byPhone = new Map<string, BroadcastApiResult>();
+            for (const r of (data.results ?? []) as BroadcastApiResult[]) {
+              byPhone.set(r.phone, r);
+            }
+            return {
+              results: batch.map((c): BroadcastApiResult => {
+                const r = byPhone.get(c.phone);
+                if (!r) {
+                  return { phone: c.phone, status: 'failed', error: 'No result returned for this contact' };
+                }
+                // The server records a skipped recipient as failed in the
+                // campaign rows, so count it the same way here.
+                if (r.status === 'skipped') return { ...r, status: 'failed' };
+                return r;
+              }),
+              deferred: 0,
+            };
+          } catch (err) {
+            return failAll(err instanceof Error ? err.message : 'unknown');
+          }
+        }
+        return { results: [], deferred: batch.length };
+      }
+
+      for (let i = 0; i < contacts.length; i += SEND_BATCH_SIZE) {
+        const batch = contacts.slice(i, i + SEND_BATCH_SIZE);
+
+        const out = await sendBatch(batch);
+        results.push(...out.results);
+        deferred += out.deferred;
         sendProgress(i + batch.length);
 
         // Pace: wait between batches (except the last one)
@@ -512,7 +566,15 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       await supabase
         .from('broadcasts')
         .update({
-          status: failedCount === contacts.length ? 'failed' : 'sent',
+          // Anything left unsent because of rate limiting keeps the campaign
+          // open ('sending') so it can be resumed, instead of being reported
+          // as finished or failed.
+          status:
+            deferred > 0
+              ? 'sending'
+              : failedCount === contacts.length
+                ? 'failed'
+                : 'sent',
           sent_count: sentCount,
           failed_count: failedCount,
           updated_at: new Date().toISOString(),

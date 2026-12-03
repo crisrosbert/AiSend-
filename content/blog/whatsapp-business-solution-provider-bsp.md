@@ -1,10 +1,13 @@
 ---
-title: WhatsApp Business Solution Provider (BSP): Guide
-description: What is a WhatsApp Business Solution Provider (BSP)? Learn what it does, how to choose one in India, and why it keeps your messaging official.
+title: "WhatsApp Business Solution Provider (BSP): Guide"
+description: "What is a WhatsApp Business Solution Provider (BSP)? Learn what it does, how to choose one in India, and why it keeps your messaging official."
 date: 2026-10-20
 author: Team PerfChat
-category: WhatsApp Business API
-tags: [whatsapp business solution provider, what is a bsp whatsapp, whatsapp bsp india, official whatsapp api provider]
+category: Guides
+tags: [whatsapp-business-solution-provider, what-is-a-bsp-whatsapp, whatsapp-bsp-india, official-whatsapp-api-provider]
+cover: https://app.performancemktg.net/covers/blog-whatsapp-business-solution-provider-bsp-desktop.webp
+coverAlt: "WhatsApp Business Solution Provider BSP guide showing official API connectivity, broadcast campaigns, shared inbox and chatbot automation"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-business-solution-provider-bsp-desktop.webp
 ---
 
 **Quick answer:** A WhatsApp Business Solution Provider (BSP) is a company that gives businesses access to the WhatsApp Business API. A BSP provides the platform for campaigns, templates, chat inbox and automation, so you can message customers at scale through the official channel and avoid the [ban risk of unofficial tools](/blog/whatsapp-ban).

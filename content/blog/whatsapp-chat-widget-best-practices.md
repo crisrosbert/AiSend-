@@ -1,13 +1,13 @@
 ---
-title: "WhatsApp Chat Button Best Practices: Popup and Placement"
-description: "Where to put a WhatsApp chat button, how to word the welcome popup and first message, and how to tell whether it brings you customers."
+title: "How to Add a WhatsApp Chat Button to Your Website"
+description: "A step-by-step guide to adding a floating WhatsApp chat button to WordPress, Shopify, Wix and any HTML website, with no plugin needed."
 date: 2026-10-11
 author: Team PerfChat
 category: Guides
-tags: [chat-widget, marketing, click-to-chat]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-chat-widget-best-practices-desktop.webp
-coverAlt: "WhatsApp website chat button with welcome popup, bottom-right placement and click tracking best practices"
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-chat-widget-best-practices-desktop.webp
+tags: [chat-widget, click-to-chat, whatsapp-link]
+cover: https://app.performancemktg.net/covers/blog-add-whatsapp-chat-button-to-website-desktop.webp
+coverAlt: "How to add a floating WhatsApp chat button to a website with welcome popup, code installation and website platform integration"
+coverMobile: https://app.performancemktg.net/covers/blog-add-whatsapp-chat-button-to-website-desktop.webp
 ---
 
 # A button is easy. A good one takes a few decisions.

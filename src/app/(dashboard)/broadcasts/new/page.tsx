@@ -257,7 +257,7 @@ function NewBroadcastWizard() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1320px] space-y-8 px-4 sm:px-8 lg:px-12">
+    <div className="mx-auto max-w-3xl space-y-8">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -346,8 +346,8 @@ function NewBroadcastWizard() {
         )}
         {currentStep === 1 && (
           <Step2SelectAudience
-            template={template}
             audience={audience}
+            template={template}
             onUpdate={setAudience}
             onNext={() => goToStep(2)}
             onBack={() => goToStep(0)}
@@ -364,7 +364,6 @@ function NewBroadcastWizard() {
         )}
         {currentStep === 3 && template && (
           <Step4ScheduleSend
-            variables={variables}
             name={name}
             onNameChange={setName}
             template={template}

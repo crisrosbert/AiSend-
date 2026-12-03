@@ -4,6 +4,9 @@ import { createClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { createTemplate, uploadProfilePhoto, type TemplateButton } from '@/lib/whatsapp/meta-api'
 import { isValidE164 } from '@/lib/whatsapp/phone-utils'
+import { safeFetch, readCapped, UnsafeUrlError } from '@/lib/security/safe-fetch'
+
+const MAX_HEADER_MEDIA_BYTES = 16 * 1024 * 1024
 
 function siteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL
@@ -209,10 +212,19 @@ export async function POST(request: Request) {
           { status: 500 },
         )
       }
+      // The URL comes from the browser, so it is untrusted: safeFetch only
+      // allows public https addresses (no localhost, private ranges or the
+      // cloud metadata service) and checks every redirect hop.
       let mediaRes: Response
       try {
-        mediaRes = await fetch(header_media_url)
-      } catch {
+        mediaRes = await safeFetch(header_media_url, { httpsOnly: true, timeoutMs: 10_000 })
+      } catch (err) {
+        if (err instanceof UnsafeUrlError) {
+          return NextResponse.json(
+            { error: 'Header media URL must be a public https address.' },
+            { status: 400 },
+          )
+        }
         return NextResponse.json(
           { error: 'Could not reach the header media URL.' },
           { status: 400 },
@@ -227,7 +239,21 @@ export async function POST(request: Request) {
       const contentType =
         mediaRes.headers.get('content-type') ||
         (mediaHeaderType === 'image' ? 'image/jpeg' : 'video/mp4')
-      const fileBytes = await mediaRes.arrayBuffer()
+      if (!/^(image|video)\//i.test(contentType)) {
+        return NextResponse.json(
+          { error: 'Header media URL must point to an image or video file.' },
+          { status: 400 },
+        )
+      }
+      // Meta caps template header samples at 16 MB; stop reading there so a
+      // huge file cannot fill the server's memory.
+      const fileBytes = await readCapped(mediaRes, MAX_HEADER_MEDIA_BYTES)
+      if (!fileBytes) {
+        return NextResponse.json(
+          { error: 'Header media is too large (max 16 MB).' },
+          { status: 400 },
+        )
+      }
       try {
         headerMediaHandle = await uploadProfilePhoto({
           appId,

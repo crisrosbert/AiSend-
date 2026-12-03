@@ -1,15 +1,13 @@
 ---
 title: "WhatsApp Automation: A Complete Guide for Businesses"
-description: Learn what WhatsApp automation is, how to automate the Business App or API, build a chatbot, set up templates and run workflows with PerfChat.
+description: "Learn what WhatsApp automation is, how to automate the Business App or API, build a chatbot, set up templates and run workflows with PerfChat."
 date: 2026-10-13
 author: Team PerfChat
 category: Guides
 tags: [whatsapp-automation, chatbot, business-api, templates]
-accordion: true
-tools: [ai-chatbot-widget, whatsapp-template-generator, whatsapp-bulk-sender]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-automation-guide.webp
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-automation-guide-mobile.webp
-coverAlt: WhatsApp automation guide for businesses, desktop banner
+cover: https://app.performancemktg.net/covers/blog-whatsapp-automation-guide-desktop.webp
+coverAlt: "WhatsApp automation guide showing chatbot workflows, automated replies, lead follow-ups and message templates"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-automation-guide-desktop.webp
 ---
 
 Managing a busy WhatsApp inbox could be extremely time-consuming. The customers want fast replies, but your team can't possibly reply to all of those messages manually.

@@ -1,15 +1,15 @@
 ---
+---
 title: "WhatsApp Broadcasting: Complete Guide for Businesses"
-description: A complete guide to WhatsApp broadcasting: how it works, App vs API, sending steps, best practices, limits and use cases by industry.
+description: "A complete guide to WhatsApp broadcasting: how it works, App vs API, sending steps, best practices, limits and use cases by industry."
 date: 2026-10-13
 author: Team PerfChat
 category: Marketing
 tags: [whatsapp-broadcast, broadcast-list, business-api, messaging-limits]
-accordion: true
-tools: [whatsapp-bulk-sender, whatsapp-template-generator, whatsapp-text-formatter]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide.webp
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide-mobile.webp
-coverAlt: WhatsApp Broadcasting: Complete Guide for Businesses, banner
+cover: https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide-desktop.webp
+coverAlt: "WhatsApp broadcasting guide showing broadcast campaigns, private customer messages, audience segmentation and campaign analytics"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-broadcasting-guide-desktop.webp
+---
 ---
 
 ## The Basics at a Glance

@@ -5,6 +5,9 @@ date: 2026-10-11
 author: Team PerfChat
 category: Guides
 tags: [chat-widget, marketing, click-to-chat]
+cover: https://app.performancemktg.net/covers/blog-whatsapp-chat-widget-best-practices-desktop.webp
+coverAlt: WhatsApp website chat button with welcome popup, bottom-right placement and click tracking best practices
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-chat-widget-best-practices-mobile.webp
 ---
 
 # A button is easy. A good one takes a few decisions.

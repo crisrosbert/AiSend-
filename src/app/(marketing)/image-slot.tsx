@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 /**
  * A picture on a marketing page.
@@ -39,6 +39,14 @@ export function ImageSlot({
   // blocked or missing file can never leave a broken icon on the page.
   const [loaded, setLoaded] = useState(false)
 
+  // The browser can finish loading the image before React attaches onLoad
+  // (the HTML is server-rendered), and onLoad then never fires. A ref callback
+  // runs when the element is attached, so it can catch an image that is
+  // already complete.
+  const imgRef = useCallback((img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth > 0) setLoaded(true)
+  }, [])
+
   // No image configured: render nothing at all. Public pages must never show
   // developer placeholders or empty gaps.
   if (!src) return null
@@ -61,6 +69,7 @@ export function ImageSlot({
         // already allows https: images, so this works with no config.
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           className="imgslot__img"
           src={src}
           alt={alt}

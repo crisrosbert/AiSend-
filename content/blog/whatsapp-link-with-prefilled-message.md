@@ -1,15 +1,13 @@
 ---
-title: How to Create a WhatsApp Link with a Pre-filled Message
-description: Learn the wa.me link format, how to add a ready-typed message, and the common mistakes that stop a WhatsApp link from working.
+title: "How to Create a WhatsApp Link with a Pre-filled Message"
+description: "Learn the wa.me link format, how to add a ready-typed message, and the common mistakes that stop a WhatsApp link from working."
 date: 2026-10-11
 author: Team PerfChat
 category: Guides
 tags: [whatsapp-link, click-to-chat, wa-me]
 cover: https://app.performancemktg.net/covers/blog-whatsapp-link-with-prefilled-message-desktop.webp
-coverAlt: WhatsApp Business API pricing in India, rate card illustration
-
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-link-with-prefilled-message-mobile.webp
-
+coverAlt: "WhatsApp link creation with a pre-filled message, wa.me URL format, country code and click-to-chat preview"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-link-with-prefilled-message-desktop.webp
 ---
 
 # What a WhatsApp link does

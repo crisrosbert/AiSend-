@@ -1,15 +1,13 @@
 ---
 title: "WhatsApp Marketing: Take Your Marketing Up a Notch"
-description: What WhatsApp marketing is, why it works, how every industry uses it and the best practices to follow when you run campaigns.
+description: "What WhatsApp marketing is, why it works, how every industry uses it and the best practices to follow when you run campaigns."
 date: 2026-10-13
 author: Team PerfChat
 category: Marketing
 tags: [whatsapp-marketing, campaigns, business-api, best-practices]
-accordion: true
-tools: [whatsapp-roi-calculator, whatsapp-bulk-sender, whatsapp-template-generator]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide.webp
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide-mobile.webp
-coverAlt: WhatsApp Marketing: Take Your Marketing Up a Notch, banner
+cover: https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide-desktop.webp
+coverAlt: "WhatsApp marketing guide featuring broadcast campaigns, lead generation, chatbot automation and campaign analytics"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-marketing-guide-desktop.webp
 ---
 
 Transform regular WhatsApp chats into sales opportunities.

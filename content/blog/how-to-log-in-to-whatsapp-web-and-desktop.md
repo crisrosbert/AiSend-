@@ -1,15 +1,13 @@
 ---
 title: "How to Log In to WhatsApp Web and Desktop: Complete Guide"
-description: Log in to WhatsApp Web and Desktop with your phone number or a QR code, fix login problems and learn when to move to the Business API.
+description: "Log in to WhatsApp Web and Desktop with your phone number or a QR code, fix login problems and learn when to move to the Business API."
 date: 2026-10-13
 author: Team PerfChat
 category: Guides
 tags: [whatsapp-web, whatsapp-login, desktop, business-api]
-accordion: true
-tools: [whatsapp-bulk-sender, whatsapp-template-generator, ai-chatbot-widget]
-cover: https://app.performancemktg.net/covers/blog-how-to-log-in-to-whatsapp-web-and-desktop.webp
-coverMobile: https://app.performancemktg.net/covers/blog-how-to-log-in-to-whatsapp-web-and-desktop-mobile.webp
-coverAlt: How to Log In to WhatsApp Web and Desktop: Complete Guide, banner
+cover: https://app.performancemktg.net/covers/blog-how-to-log-in-to-whatsapp-web-and-desktop-desktop.webp
+coverAlt: "Step-by-step WhatsApp Web and Desktop login guide showing QR code scanning, phone number login and linked devices"
+coverMobile: https://app.performancemktg.net/covers/blog-how-to-log-in-to-whatsapp-web-and-desktop-desktop.webp
 ---
 
 **Quick summary**

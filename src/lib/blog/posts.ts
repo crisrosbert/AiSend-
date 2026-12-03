@@ -64,6 +64,8 @@ export interface PostMeta {
   draft: boolean
   /** true = no dates are shown on the page (evergreen posts). */
   hideDate: boolean
+  /** Note on what the facts were checked against, e.g. a policy and the month. */
+  factCheck?: string
   readingMinutes: number
 }
 
@@ -91,6 +93,7 @@ const ALLOWED_KEYS = new Set([
   'tools',
   'draft',
   'hideDate',
+  'factCheck',
 ])
 
 export class PostError extends Error {
@@ -180,6 +183,7 @@ export function parsePost(file: string, source: string): Post {
   const coverMobile = str(file, data, 'coverMobile', false)
   const draftRaw = str(file, data, 'draft', false)
   const hideDateRaw = str(file, data, 'hideDate', false)
+  const factCheck = str(file, data, 'factCheck', false)
   const accordionRaw = str(file, data, 'accordion', false)
 
   if (!isRealDate(date)) throw new PostError(file, `"date" must be a real date like 2026-10-05, got "${date}"`)
@@ -249,6 +253,7 @@ export function parsePost(file: string, source: string): Post {
     hideDate: hideDateRaw === 'true',
     accordion: accordionRaw === 'true',
     tools: rawTools ?? [],
+    ...(factCheck ? { factCheck } : {}),
     readingMinutes: readingMinutes(blocks),
     blocks,
     toc,

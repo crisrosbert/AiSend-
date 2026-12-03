@@ -13,66 +13,78 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://app.performancemktg.net/tools' },
 }
 
-const TOOLS = [
+// Card pictures. By default each card shows a generated illustration (`motif`).
+// To use your own picture, upload it to public/tools/ and add a line like
+//   image: '/tools/whatsapp-link-generator.webp',
+// to that tool below (about 1600 x 700 px, WebP). Leave `image` out to keep
+// the generated illustration.
+const TOOLS: {
+  href: string
+  motif: Motif
+  name: string
+  desc: string
+  tag: string
+  image?: string
+}[] = [
   {
     href: '/tools/ai-chatbot-widget',
-    motif: 'chat' as Motif,
+    motif: 'chat',
     name: 'Free AI Chatbot Widget',
     desc: 'Paste your website address and get an AI chatbot trained on your pages. Test it live, then add it for free.',
     tag: 'AI · Lead capture',
   },
   {
     href: '/tools/whatsapp-link-generator',
-    motif: 'link' as Motif,
+    motif: 'link',
     name: 'WhatsApp Link Generator',
     desc: 'Create a free click-to-chat wa.me link with a QR code, in your browser.',
     tag: 'Click-to-chat',
   },
   {
     href: '/tools/whatsapp-bulk-sender',
-    motif: 'bulk' as Motif,
+    motif: 'bulk',
     name: 'WhatsApp Broadcast Tool',
     desc: 'Send approved template messages to contacts who opted in.',
     tag: 'Official API',
   },
   {
     href: '/tools/whatsapp-qr-code',
-    motif: 'qr' as Motif,
+    motif: 'qr',
     name: 'WhatsApp QR Code Generator',
     desc: 'Make a scannable QR code in your colours, with a logo, and download it as PNG or SVG.',
     tag: 'Print-ready',
   },
   {
     href: '/tools/whatsapp-template-generator',
-    motif: 'template' as Motif,
+    motif: 'template',
     name: 'WhatsApp Template Generator',
     desc: 'Write a message template, preview it as a chat bubble and check it against the common reasons for rejection.',
     tag: 'Approval checker',
   },
   {
     href: '/tools/whatsapp-chat-widget',
-    motif: 'widget' as Motif,
+    motif: 'widget',
     name: 'WhatsApp Chat Button for Websites',
     desc: 'Design a floating chat button with a welcome popup, preview it live and copy one block of code.',
     tag: 'Website widget',
   },
   {
     href: '/tools/whatsapp-roi-calculator',
-    motif: 'chart' as Motif,
+    motif: 'chart',
     name: 'WhatsApp vs SMS vs Email ROI Calculator',
     desc: 'Compare profit, return and break-even for the same campaign on three channels, using your own numbers.',
     tag: 'Calculator',
   },
   {
     href: '/tools/whatsapp-text-formatter',
-    motif: 'text' as Motif,
+    motif: 'text',
     name: 'WhatsApp Text Formatter',
     desc: 'Bold, italic, strikethrough, and bullets — with a live chat preview.',
     tag: 'Editor',
   },
   {
     href: '/tools/whatsapp-catalog-builder',
-    motif: 'catalog' as Motif,
+    motif: 'catalog',
     name: 'WhatsApp Catalogue Builder',
     desc: 'Paste your store URL and get a ready-to-send WhatsApp product list.',
     tag: 'Auto-discovery',
@@ -109,7 +121,12 @@ export default function ToolsIndexPage() {
                 href={t.href}
                 className="block bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-200 overflow-hidden"
               >
-                <CoverArt seed={t.href} motif={t.motif} className="block w-full aspect-[16/7]" />
+                {t.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="block w-full aspect-[16/7] object-cover" />
+                ) : (
+                  <CoverArt seed={t.href} motif={t.motif} className="block w-full aspect-[16/7]" />
+                )}
                 <div className="p-7">
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-[#14523A] mb-4">
                   {t.tag}

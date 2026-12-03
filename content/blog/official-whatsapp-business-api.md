@@ -1,15 +1,13 @@
 ---
 title: "Official WhatsApp Business API: How It Works and What It Costs"
-description: Get the official WhatsApp Business API: how it differs from the Business App, what you can do with it and how each industry uses it.
+description: "Get the official WhatsApp Business API: how it differs from the Business App, what you can do with it and how each industry uses it."
 date: 2026-10-13
 author: Team PerfChat
-category: WhatsApp API
+category: Guides
 tags: [whatsapp-business-api, business-api, official-api, automation]
-accordion: true
-tools: [whatsapp-template-generator, whatsapp-bulk-sender, ai-chatbot-widget]
-cover: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api.webp
-coverMobile: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-mobile.webp
-coverAlt: Official WhatsApp Business API, banner
+cover: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-desktop.webp
+coverAlt: "Official WhatsApp Business API guide showing broadcast campaigns, AI chatbots, shared team inbox, CRM integrations and messaging costs"
+coverMobile: https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-desktop.webp
 ---
 
 ### The WhatsApp Business API, explained.

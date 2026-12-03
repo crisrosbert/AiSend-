@@ -6,8 +6,8 @@ author: Team PerfChat
 category: Ban & Safety
 tags: [whatsapp number banned, why does whatsapp ban numbers, how to avoid whatsapp ban, whatsapp ban for bulk messages]
 tools: [whatsapp-bulk-sender, whatsapp-template-generator, whatsapp-roi-calculator]
-cover: https://app.performancemktg.net/public/covers/WhatsApp-ban.webp
-coverMobile: https://app.performancemktg.net/covers/blog-bulk-whatsapp-messaging-guide-mobile.webp
+cover: https://app.performancemktg.net/covers/blog-how-to-calculate-whatsapp-campaign-roi-mobile.webp
+coverMobile: https://app.performancemktg.net/covers/blog-how-to-calculate-whatsapp-campaign-roi-mobile.webp
 coverAlt: Bulk WhatsApp Messaging Made Easy with the Business API, banner
 ---
 

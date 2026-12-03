@@ -1,15 +1,13 @@
 ---
-title: "WhatsApp Link Generator: Create and Share Your Link"
-description: What a WhatsApp link is, how to create one in three steps and where to share it on social media, your website and video descriptions.
+title: "WhatsApp Login: How to Log In to WhatsApp Web and Desktop"
+description: "Step-by-step WhatsApp login for Web and Desktop on Android, iPhone, Windows and Mac, with fixes for when the login does not work."
 date: 2026-10-13
 author: Team PerfChat
 category: Guides
-tags: [whatsapp-link, click-to-chat, link-generator, social-media]
-accordion: true
-tools: [whatsapp-link-generator, whatsapp-qr-code, whatsapp-chat-widget]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-link-generator-guide.webp
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-link-generator-guide-mobile.webp
-coverAlt: WhatsApp Link Generator: Create and Share Your Link, banner
+tags: [whatsapp-login, whatsapp-web, desktop, qr-code]
+cover: https://app.performancemktg.net/covers/blog-whatsapp-login-web-desktop-desktop.webp
+coverAlt: "WhatsApp Web and Desktop login guide showing QR code scanning, phone number login and linked devices"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-login-web-desktop-desktop.webp
 ---
 
 Need an easy way for customers to reach you on WhatsApp? Just create a WhatsApp link. All you have to do is enter your number, add a message, and generate a link.

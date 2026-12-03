@@ -1,10 +1,13 @@
 ---
-title: WhatsApp Number Banned? What to Do Next
-description: Got "this account can no longer use WhatsApp Business"? Follow these steps to request a review, protect your business and avoid a repeat ban.
+title: "WhatsApp Number Banned? What to Do Next"
+description: "Got 'this account can no longer use WhatsApp Business'? Follow these steps to request a review, protect your business and avoid a repeat ban."
 date: 2026-10-20
 author: Team PerfChat
-category: Ban & Safety
-tags: [whatsapp number banned, whatsapp business account banned, whatsapp ban appeal, how to unban whatsapp number]
+category: Guides
+tags: [whatsapp-number-banned, whatsapp-business-account-banned, whatsapp-ban-appeal, how-to-unban-whatsapp-number]
+cover: https://app.performancemktg.net/covers/blog-whatsapp-number-banned-what-to-do-desktop.webp
+coverAlt: "WhatsApp banned account notice with request review option, account recovery steps and safer business messaging practices"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-number-banned-what-to-do-desktop.webp
 ---
 
 **Quick answer:** If your WhatsApp or WhatsApp Business number is banned (see [why WhatsApp bans numbers](/blog/whatsapp-ban)), stop sending messages, request a review inside the app, explain your legitimate business use, and wait for a response. If the ban stays, move to a new number on the official WhatsApp Business API with opt-in contacts so it does not happen again.

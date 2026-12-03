@@ -172,28 +172,57 @@ export async function filterBroadcastPhones(
 }> {
   if (phones.length === 0) return { allowed: [], blocked: [] }
 
-  // Pull this user's contacts with their opt-in status.
-  const { data: rows, error } = await db()
-    .from('contacts')
-    .select('phone, opt_in_status, opted_out_at, opt_out_at')
-    .eq('user_id', userId)
-
-  if (error) {
-    // Fail closed only for the strict mode; for block_opted_out we can't
-    // safely block, so allow (STOP handling still happened at inbound).
-    if (mode === 'require_opted_in') {
-      return { allowed: [], blocked: phones.map((p) => ({ phone: p, reason: 'consent check failed' })) }
-    }
-    return { allowed: phones, blocked: [] }
+  const digits = (s: string) => (s || '').replace(/\D/g, '')
+  // The same person is written many ways: "+91 87078 79485", "918707879485",
+  // "8707879485". They share their last 10 digits, so that is the identity.
+  // (Matching on the whole string made a STOP recorded under one spelling
+  // invisible to a send addressed to another.)
+  const personKey = (s: string) => {
+    const d = digits(s)
+    return d.length > 10 ? d.slice(-10) : d
   }
 
-  const digits = (s: string) => (s || '').replace(/\D/g, '')
-  // Build a status map keyed by digit-only phone.
-  // Collapse to one verdict per phone. If ANY row for the number is opted out
+  // Load only the contacts for the numbers being sent to, not the whole
+  // tenant. The old query had no range, so it stopped at 1,000 rows: a
+  // contact past row 1,000 looked "unknown", and for a utility template
+  // unknown means allowed, so an opted-out (STOP) contact could be messaged.
+  //
+  // Candidates are picked by the last 4 digits (a suffix match, cheap and
+  // tolerant of spaces earlier in the stored number); the exact identity
+  // check is the personKey comparison below.
+  const wantedKeys = new Set(phones.map(personKey))
+  const suffixes = [...new Set([...wantedKeys].filter((k) => k.length >= 4).map((k) => k.slice(-4)))]
+
+  type ContactRow = { phone: string; opt_in_status: string; opted_out_at?: string | null; opt_out_at?: string | null }
+  const rows: ContactRow[] = []
+  const CHUNK = 20 // keeps each request URL short and the result well under 1,000 rows
+  for (let i = 0; i < suffixes.length; i += CHUNK) {
+    const chunk = suffixes.slice(i, i + CHUNK)
+    const { data, error } = await db()
+      .from('contacts')
+      .select('phone, opt_in_status, opted_out_at, opt_out_at')
+      .eq('user_id', userId)
+      .or(chunk.map((s) => `phone.like.%${s}`).join(','))
+      .limit(1000)
+
+    if (error) {
+      // Fail closed only for the strict mode; for block_opted_out we can't
+      // safely block, so allow (STOP handling still happened at inbound).
+      if (mode === 'require_opted_in') {
+        return { allowed: [], blocked: phones.map((p) => ({ phone: p, reason: 'consent check failed' })) }
+      }
+      return { allowed: phones, blocked: [] }
+    }
+    rows.push(...((data || []) as ContactRow[]))
+  }
+
+  // Build a status map keyed by person.
+  // Collapse to one verdict per person. If ANY row for the number is opted out
   // the person is treated as opted out; opted_in only if no row says otherwise.
   const statusByDigits = new Map<string, string>()
-  for (const r of (rows || []) as { phone: string; opt_in_status: string; opted_out_at?: string | null; opt_out_at?: string | null }[]) {
-    const key = digits(r.phone)
+  for (const r of rows) {
+    const key = personKey(r.phone)
+    if (!wantedKeys.has(key)) continue // matched only on the last 4 digits
     const effective = isOptedOut(r) ? 'opted_out' : r.opt_in_status
     if (statusByDigits.get(key) === 'opted_out') continue
     statusByDigits.set(key, effective)
@@ -202,7 +231,7 @@ export async function filterBroadcastPhones(
   const allowed: string[] = []
   const blocked: { phone: string; reason: string }[] = []
   for (const p of phones) {
-    const status = statusByDigits.get(digits(p)) // may be undefined (not a known contact)
+    const status = statusByDigits.get(personKey(p)) // may be undefined (not a known contact)
     if (mode === 'require_opted_in') {
       if (status === 'opted_in') allowed.push(p)
       else blocked.push({ phone: p, reason: `not opted in (${status ?? 'unknown'})` })

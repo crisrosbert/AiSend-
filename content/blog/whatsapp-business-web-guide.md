@@ -1,15 +1,13 @@
 ---
 title: "WhatsApp Business Web: How to Use It on Your Computer"
-description: Learn how to log in to WhatsApp Business Web, use it on Windows and Mac, and see when your business needs more than a browser.
+description: "Learn how to log in to WhatsApp Business Web, use it on Windows and Mac, and see when your business needs more than a browser."
 date: 2026-10-13
 author: Team PerfChat
 category: Guides
 tags: [whatsapp-business-web, whatsapp-business, login, desktop]
-accordion: true
-tools: [ai-chatbot-widget, whatsapp-bulk-sender, whatsapp-chat-widget]
-cover: https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide.webp
-coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide-mobile.webp
-coverAlt: WhatsApp Business Web: How to Use It on Your Computer, banner
+cover: https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide-desktop.webp
+coverAlt: "WhatsApp Business Web guide showing desktop customer chats, linked devices, quick replies and product catalogue management"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-business-web-guide-desktop.webp
 ---
 
 ## Before You Start

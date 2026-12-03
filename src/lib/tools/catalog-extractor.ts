@@ -25,10 +25,10 @@
 
 import {
   validatePublicUrl,
-  isPublicHost,
   extractLinks,
   normaliseUrl,
 } from '@/lib/agent/rag/site-crawler'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 export interface ExtractedProduct {
   name: string
@@ -59,18 +59,16 @@ async function fetchText(url: string, timeoutMs: number): Promise<string | null>
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, {
+    // safeFetch resolves the address and checks every redirect hop before it
+    // is requested (this route has no login wall: anyone can paste anything).
+    const res = await safeFetch(url, {
       signal: controller.signal,
-      redirect: 'follow',
       headers: {
         'User-Agent': 'PerfChatBot/1.0 (+catalog builder tool)',
         Accept: 'text/html,application/json,application/xhtml+xml',
       },
     })
     if (!res.ok) return null
-    // A redirect can leave the origin entirely — check where we landed,
-    // same guard crawlSite applies for the same reason.
-    if (!isPublicHost(new URL(res.url).hostname)) return null
     return await res.text()
   } catch {
     return null

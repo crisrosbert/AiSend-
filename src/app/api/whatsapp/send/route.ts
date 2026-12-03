@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { sendTextMessage, sendTemplateMessage } from '@/lib/whatsapp/meta-api'
+import { sendTextMessage, sendTemplateMessage, sendMediaMessage } from '@/lib/whatsapp/meta-api'
 import { canMessage } from '@/lib/optin/can-message'
 import { isConversationInWindow } from '@/lib/whatsapp/window'
 import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
@@ -73,11 +73,32 @@ export async function POST(request: Request) {
       )
     }
 
+    // An unknown type used to fall through to the plain-text branch and send
+    // whatever was in content_text. Refuse anything outside this list.
+    const MEDIA_TYPES = ['image', 'video', 'audio', 'document']
+    if (!['text', 'template', ...MEDIA_TYPES].includes(message_type)) {
+      return NextResponse.json(
+        { error: `Unsupported message_type "${message_type}"` },
+        { status: 400 }
+      )
+    }
+
     if (message_type === 'text' && !content_text) {
       return NextResponse.json(
         { error: 'content_text is required for text messages' },
         { status: 400 }
       )
+    }
+
+    if (MEDIA_TYPES.includes(message_type)) {
+      // Meta downloads the file from this link, so it must be a public https
+      // address. (Our upload route returns a public storage URL.)
+      if (typeof media_url !== 'string' || !/^https:\/\//i.test(media_url)) {
+        return NextResponse.json(
+          { error: 'media_url (a public https link) is required for media messages' },
+          { status: 400 }
+        )
+      }
     }
 
     if (message_type === 'template' && !template_name) {
@@ -276,6 +297,21 @@ export async function POST(request: Request) {
           // another language (hi, en_GB, ...) failed with "does not exist".
           language: body.template_language || 'en_US',
           params: template_params || [],
+          contextMessageId,
+        })
+        return result.messageId
+      }
+      if (MEDIA_TYPES.includes(message_type)) {
+        const result = await sendMediaMessage({
+          phoneNumberId: config.phone_number_id,
+          accessToken,
+          to: phone,
+          mediaType: message_type,
+          link: media_url,
+          // The inbox sends the file name in content_text. WhatsApp shows it
+          // as the document's name; for images and video it would show up as
+          // an odd caption, so only documents use it.
+          filename: message_type === 'document' ? content_text : undefined,
           contextMessageId,
         })
         return result.messageId

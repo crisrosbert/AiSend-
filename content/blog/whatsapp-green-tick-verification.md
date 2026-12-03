@@ -1,10 +1,13 @@
 ---
-title: WhatsApp Green Tick: How to Get Verified
-description: What is the WhatsApp green tick, who can get it and how to apply. Build trust with a verified WhatsApp Business profile. Step-by-step guide.
+title: "WhatsApp Green Tick: How to Get Verified"
+description: "What is the WhatsApp green tick, who can get it and how to apply. Build trust with a verified WhatsApp Business profile. Step-by-step guide."
 date: 2026-10-20
 author: Team PerfChat
-category: WhatsApp Business API
-tags: [whatsapp green tick, whatsapp business verification, whatsapp official business account, how to get verified on whatsapp business]
+category: Guides
+tags: [whatsapp-green-tick, whatsapp-business-verification, whatsapp-official-business-account, how-to-get-verified-on-whatsapp-business]
+cover: https://app.performancemktg.net/covers/blog-whatsapp-green-tick-verification-desktop.webp
+coverAlt: "WhatsApp green tick verification guide showing a verified business profile, official API setup and verification application steps"
+coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-green-tick-verification-desktop.webp
 ---
 
 **Quick answer:** The WhatsApp green tick (verified badge) shows customers that Meta has confirmed your business. You usually apply through the WhatsApp Business API with a Business Solution Provider, after your business is verified in Meta Business Manager. Approval depends on Meta's review and is not guaranteed. Verification works best on a clean account, so first read [how to avoid a WhatsApp ban](/blog/whatsapp-ban).

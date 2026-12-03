@@ -5,6 +5,9 @@ date: 2026-10-11
 author: Team PerfChat
 category: Guides
 tags: [whatsapp-link, qr-code, click-to-chat]
+cover: https://app.performancemktg.net/covers/WhatsApp-QR-Code-for-Business-optimized.webp
+coverMobile: https://app.performancemktg.net/covers/WhatsApp-QR-Code-for-Business-optimized.webp
+coverAlt: Bulk WhatsApp Messaging Made Easy with the Business API, banner
 ---
 
 # What a WhatsApp QR code is

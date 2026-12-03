@@ -147,6 +147,64 @@ export async function sendTextMessage(
   return { messageId: data.messages[0].id }
 }
 
+export type OutboundMediaType = 'image' | 'video' | 'audio' | 'document'
+
+export interface SendMediaMessageArgs {
+  phoneNumberId: string
+  accessToken: string
+  to: string
+  mediaType: OutboundMediaType
+  /** Public https URL of the file. Meta downloads it from here. */
+  link: string
+  /** Shown under an image, video or document. WhatsApp does not allow one on audio. */
+  caption?: string
+  /** File name shown on a document. */
+  filename?: string
+  contextMessageId?: string
+}
+
+/**
+ * Send an image, video, audio or document by public link.
+ * Like text, this only works inside the 24-hour customer service window.
+ */
+export async function sendMediaMessage(
+  args: SendMediaMessageArgs
+): Promise<MetaSendResult> {
+  const { phoneNumberId, accessToken, to, mediaType, link, caption, filename, contextMessageId } = args
+  const url = `${META_API_BASE}/${phoneNumberId}/messages`
+  const media: Record<string, unknown> = { link }
+  if (caption && mediaType !== 'audio') media.caption = caption
+  if (filename && mediaType === 'document') media.filename = filename
+
+  const body: Record<string, unknown> = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: mediaType,
+    [mediaType]: media,
+  }
+  if (contextMessageId) {
+    body.context = { message_id: contextMessageId }
+  }
+  const response = await metaFetchWithRetry(
+    url,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(body),
+    },
+    `${mediaType} message`,
+  )
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = await response.json()
+  return { messageId: data.messages[0].id }
+}
+
 export interface SendTemplateMessageArgs {
   phoneNumberId: string
   accessToken: string

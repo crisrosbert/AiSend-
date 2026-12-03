@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import './landing.css'
+import { ImageSlot } from './image-slot'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { WhatsAppVsEmail } from '@/components/marketing/whatsapp-vs-email'
@@ -7,21 +8,20 @@ import { WhatsAppVsEmail } from '@/components/marketing/whatsapp-vs-email'
 /**
  * PerfChat — public marketing home page.
  *
- * Reproduces the user-supplied reference design. Static by default (a
- * Server Component); the header's mobile menu is the only client-side piece.
+ * Static by default (a Server Component); the header's mobile menu and every
+ * picture's load/error handling are the only client-side pieces.
  *
  * `text-white` is written as `text-[#fff]` throughout — globals.css has a
  * legacy `.text-white{color:var(--ink)!important}` rule left over from
  * the dashboard's re-theme, and the bracket form is a distinct Tailwind
  * class name that isn't caught by it. Same fix as the footer.
  *
- * There are no screenshots on this page on purpose: no real product images
- * exist yet, and placeholder panels must never reach production. When real
- * screenshots exist, add them back as plain <Image> elements.
+ * Pictures are <ImageSlot>s pointing at /public/home. An <ImageSlot> renders
+ * nothing when its file is missing, so no placeholder ever reaches production.
  *
- * Social-proof claims that could not be verified (customer logos, named
- * testimonials, review counts, awards, partner status) were removed so the
- * site only states things that are true. Add real ones back when you have them.
+ * Only claims that are true are made here: no customer logos, named
+ * testimonials, review counts, awards, partner status or performance
+ * figures. Add real ones back when you can prove them.
  */
 
 const BROADCAST_BULLETS = [
@@ -66,6 +66,21 @@ const PREFOOTER_ITEMS = [
   { title: 'Built on the official platform', body: 'PerfChat uses the WhatsApp Business Platform (Cloud API) and connects your own WhatsApp Business Account through Meta\'s Embedded Signup.', d: 'M13 10V3L4 14h7v7l9-11h-7z' },
 ]
 
+const CHANNEL_NODES = [
+  { title: 'Email', pos: 'top-2 left-1/2 -translate-x-1/2', color: 'text-indigo-600', d: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
+  { title: 'Web Chat', pos: 'right-1 top-1/2 -translate-y-1/2', color: 'text-blue-600', d: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+  { title: 'SMS', pos: 'bottom-8 right-6', color: 'text-emerald-600', d: 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z' },
+  { title: 'Website', pos: 'bottom-2 left-1/2 -translate-x-1/2', color: 'text-teal-600', d: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9' },
+  { title: 'Phone', pos: 'bottom-8 left-6', color: 'text-amber-600', d: 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z' },
+  { title: 'Contacts CRM', pos: 'left-1 top-1/2 -translate-y-1/2', color: 'text-purple-600', d: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+]
+
+const HUB_CHECKS = [
+  { strong: 'One thread per customer', rest: ', no matter which channel they used last.' },
+  { strong: 'The same saved replies', rest: ' and the same assistant across all of them.' },
+  { strong: 'Reporting that adds up', rest: ', instead of five dashboards that disagree.' },
+]
+
 const CAMPAIGN_STATS = ['Delivered', 'Read', 'Replied']
 
 const AGENT_TAB_CHECKS = [
@@ -103,7 +118,7 @@ export default function LandingPage() {
           <section className="relative pt-12 pb-20 md:pt-16 md:pb-28 overflow-hidden gradient-hero-bg">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16 relative z-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-                <div className="lg:col-span-12 max-w-4xl flex flex-col items-start text-left">
+                <div className="lg:col-span-7 flex flex-col items-start text-left">
                   <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 shadow-sm text-xs sm:text-sm font-semibold text-emerald-950 mb-6">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -123,13 +138,22 @@ export default function LandingPage() {
                       Start free <span className="ml-2">→</span>
                     </Link>
                     <a className="inline-flex items-center justify-center bg-white/90 hover:bg-white text-gray-800 font-semibold text-base px-7 py-4 rounded-xl border border-gray-200 shadow-sm hover:border-emerald-300 transition-all duration-200" href="/contact">
-                      <svg className="w-5 h-5 mr-2.5 text-emerald-600 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                       Talk to us
                     </a>
                   </div>
                   <div className="mt-6 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm font-medium text-gray-500">
                     <span>✓ Free plan, no card needed</span>
                     <span>✓ Official WhatsApp Business Platform (Cloud API)</span>
+                  </div>
+                </div>
+                <div className="lg:col-span-5 relative">
+                  <div className="absolute -top-12 -left-12 w-72 h-72 bg-[#1B6B4A]/20 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute -bottom-10 -right-10 w-72 h-72 bg-[#6FD9A0]/25 rounded-full blur-3xl pointer-events-none" />
+                  <div className="relative mx-auto max-w-lg lg:max-w-none">
+                    <div className="relative rounded-3xl p-2 bg-gradient-to-b from-white/90 to-white/40 backdrop-blur-xl border border-white/60 shadow-2xl">
+                      <ImageSlot src="/home/home-hero.webp" alt="WhatsApp AI Marketing & Sales in Action" label="Hero product shot" dimensions="1200 × 900 · PNG, JPG or WebP" variant="flush" />
+                      
+                    </div>
                   </div>
                 </div>
               </div>
@@ -139,7 +163,7 @@ export default function LandingPage() {
           {/* Broadcast feature */}
           <section className="py-20 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-3xl mx-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                 <div>
                   <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Broadcast Marketing Messages on WhatsApp (Officially)</h2>
                   <p className="mt-4 text-base sm:text-lg text-gray-600">Send approved template messages to contacts who opted in</p>
@@ -160,6 +184,11 @@ export default function LandingPage() {
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-semibold text-base px-7 py-3 rounded-lg shadow-sm hover:shadow transition-colors" href="/signup">
                       Get started <span className="ml-2">→</span>
                     </Link>
+                  </div>
+                </div>
+                <div className="flex justify-center">
+                  <div className="relative w-full max-w-lg">
+                    <ImageSlot src="/home/home-broadcast.webp" alt="WhatsApp Broadcasting Preview" label="Broadcast preview" dimensions="1000 × 900 · PNG, JPG or WebP" variant="plain" />
                   </div>
                 </div>
               </div>
@@ -188,11 +217,11 @@ export default function LandingPage() {
           <section className="py-16 bg-white border-y border-gray-100">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Why WhatsApp?</h2>
-              <p className="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">WhatsApp is the One Platform that brings together Actionable Notifications &amp; Customer Support!</p>
+              <p className="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">One platform for notifications, campaigns and customer support.</p>
               <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
                 {METRICS.map((m) => (
                   <div key={m.label} className="p-6 rounded-2xl bg-gray-50 border border-gray-100 hover:border-emerald-200 transition-colors">
-                    <div className="text-4xl sm:text-5xl font-extrabold text-gray-900">{m.n}</div>
+                    <div className="text-3xl sm:text-4xl font-extrabold text-gray-900">{m.n}</div>
                     <div className="mt-2 text-sm sm:text-base font-medium text-gray-600">{m.label}</div>
                   </div>
                 ))}
@@ -209,12 +238,15 @@ export default function LandingPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {ADVANCED_CARDS.map((c) => (
-                  <div key={c.title} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                  <div key={c.title} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
                     <div className="p-6 sm:p-8">
                       <h3 className="text-xl font-bold">{c.title}</h3>
                       {c.body.map((p) => (
                         <p key={p} className="mt-2 text-sm sm:text-base text-gray-600">{p}</p>
                       ))}
+                    </div>
+                    <div className="px-6 pb-6 pt-2 bg-gradient-to-b from-transparent to-gray-50 flex items-center justify-center">
+                      <ImageSlot src={`/home/${c.img}.webp`} alt={c.alt} label={c.alt} dimensions="900 × 600" variant="flush" />
                     </div>
                   </div>
                 ))}
@@ -237,8 +269,8 @@ export default function LandingPage() {
           {/* Pre-footer CTA */}
           <section className="py-16 bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 lg:p-16 shadow-lg overflow-hidden">
-                <div className="max-w-3xl">
+              <div className="bg-white rounded-3xl border border-gray-200 p-8 sm:p-12 lg:p-16 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-12">
                   <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Start with PerfChat</h2>
                   <p className="mt-4 text-base sm:text-lg text-gray-600">PerfChat is built on the WhatsApp Business Platform. You stay responsible for following WhatsApp's policies, and we build the product to help you do that.</p>
                   <div className="mt-8 space-y-4">
@@ -256,6 +288,53 @@ export default function LandingPage() {
                     <Link className="inline-flex items-center justify-center bg-[#1B6B4A] hover:bg-[#14523A] text-[#fff] font-semibold text-base px-8 py-3.5 rounded-lg shadow transition-colors" href="/signup">
                       Get started now <span className="ml-2">→</span>
                     </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Multi-channel hub */}
+          <section className="py-24 bg-white border-t border-gray-100 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <div className="lg:col-span-6 flex flex-col items-start">
+                  <div className="inline-flex items-center gap-2 mb-4">
+                    <span className="h-1 w-5 rounded-full bg-[#1B6B4A]" />
+                    <span className="text-xs font-bold uppercase tracking-widest text-[#1B6B4A]">ONE INBOX</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.18]">WhatsApp first — and everywhere else your customers turn up</h2>
+                  <p className="mt-5 text-base sm:text-lg text-gray-600 leading-relaxed">Start where the conversations already happen, then add the other channels when you&apos;re ready. They all land in the same inbox, with the same history and the same team.</p>
+                  <div className="mt-8 space-y-4 w-full">
+                    {HUB_CHECKS.map((c) => (
+                      <div key={c.strong} className="flex items-start gap-3.5">
+                        <div className="w-6 h-6 rounded-full bg-emerald-50 text-[#1B6B4A] flex items-center justify-center font-bold text-sm flex-shrink-0 mt-0.5 border border-emerald-200">✓</div>
+                        <p className="text-gray-700 text-sm sm:text-base leading-relaxed"><strong className="text-gray-900 font-semibold">{c.strong}</strong>{c.rest}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-10">
+                    <a className="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-800 font-semibold text-sm sm:text-base px-6 py-3 rounded-xl border border-gray-200 shadow-sm hover:border-emerald-300 transition-all duration-200" href="/features">
+                      See every feature <span className="ml-2 text-gray-400">→</span>
+                    </a>
+                  </div>
+                </div>
+                <div className="lg:col-span-6 flex justify-center items-center relative">
+                  <div className="relative w-80 h-80 sm:w-96 sm:h-96 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full border border-emerald-100 bg-emerald-50/30" />
+                    <div className="absolute inset-10 rounded-full border border-emerald-200/60 bg-emerald-50/50" />
+                    <div className="absolute inset-20 rounded-full border border-emerald-200 bg-white/60 shadow-inner" />
+                    <div className="relative z-10 w-24 h-24 rounded-full bg-gradient-to-tr from-[#1B6B4A] to-[#25D366] text-[#fff] flex items-center justify-center shadow-xl shadow-[#1B6B4A]/25 border-4 border-white transform hover:scale-105 transition-transform">
+                      <svg className="w-12 h-12 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" /></svg>
+                    </div>
+                    {CHANNEL_NODES.map((n) => (
+                      <div key={n.title} title={n.title} className={`absolute ${n.pos} w-12 h-12 bg-white rounded-2xl shadow-lg border border-gray-100 flex items-center justify-center hover:scale-110 transition-transform`}>
+                        <svg className={`w-6 h-6 ${n.color}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d={n.d} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                      </div>
+                    ))}
+                    <div title="Instagram" className="absolute top-10 right-6 w-12 h-12 bg-white rounded-2xl shadow-lg border border-gray-100 flex items-center justify-center text-pink-600 hover:scale-110 transition-transform">
+                      <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -285,7 +364,7 @@ export default function LandingPage() {
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
                       <span className="w-2 h-2 rounded-full bg-[#1B6B4A]" /> Template Approved by Meta
                     </div>
-                    <h3 className="text-xl font-bold">Example: personalised flash sale broadcast</h3>
+                    <h3 className="text-xl font-bold">Personalised Flash Sale Broadcast</h3>
                     <div className="bg-white rounded-xl p-4 border border-gray-200 text-sm font-mono text-gray-700 space-y-2 shadow-sm">
                       <p className="text-xs text-gray-400">{'// Template with dynamic variable mapping'}</p>
                       <p>Hey <span className="bg-amber-100 text-amber-900 px-1 rounded">{'{{1: First Name}}'}</span>! 👋 We noticed you left <span className="bg-amber-100 text-amber-900 px-1 rounded">{'{{2: Product Name}}'}</span> in your cart.</p>
@@ -343,9 +422,9 @@ export default function LandingPage() {
                       </div>
                     </div>
                     <div className="space-y-3 text-xs sm:text-sm">
-                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Hi there! Welcome to PerfChat How many contacts do you plan to message monthly?</div>
+                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Hi there! Welcome to PerfChat. How many contacts do you plan to message monthly?</div>
                       <div className="bg-[#1B6B4A] text-[#fff] p-3 rounded-2xl rounded-tr-none ml-auto max-w-[80%]">Around 50,000 customers for our upcoming festive promotion.</div>
-                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Thanks! Based on your volume, we can suggest the right setup. Would you like to schedule a quick 10-minute demo today? (Sample conversation)</div>
+                      <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none max-w-[85%]">Thanks! Based on your volume, we can suggest the right setup. Would you like to schedule a quick 10-minute demo? (Sample conversation)</div>
                       <div className="flex gap-2 pt-2">
                         <button className="flex-1 bg-emerald-50 text-[#1B6B4A] border border-emerald-200 py-2 rounded-lg font-semibold text-xs" type="button">📅 Book 2:30 PM Demo</button>
                         <button className="flex-1 bg-white text-gray-700 border border-gray-200 py-2 rounded-lg font-semibold text-xs" type="button">💬 Talk to Human</button>

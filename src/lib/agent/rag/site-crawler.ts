@@ -36,6 +36,7 @@
    ───────────────────────────────────────────────────────────────────── */
 
 import { EMPTY_FACTS, extractFacts, mergeFacts, type SiteFacts } from './site-facts'
+import { safeFetch, UnsafeUrlError } from '@/lib/security/safe-fetch'
 
 export interface CrawledPage {
   url: string
@@ -548,9 +549,12 @@ async function fetchPage(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), perRequestMs)
   try {
-    const res = await fetch(url, {
+    // safeFetch resolves the address and checks EVERY redirect hop before it
+    // is requested. The old `redirect: 'follow'` plus a check on res.url
+    // looked at the final address only after the request had already been
+    // made to it, which is too late for a private target.
+    const res = await safeFetch(url, {
       signal: controller.signal,
-      redirect: 'follow',
       headers: {
         // Identify honestly. Pretending to be Chrome is how a crawler
         // gets an IP range banned.
@@ -560,11 +564,6 @@ async function fetchPage(
     })
 
     if (!res.ok) return { error: `HTTP ${res.status}` }
-
-    // A redirect can leave the origin entirely — check where we landed.
-    if (!isPublicHost(new URL(res.url).hostname)) {
-      return { error: 'redirected to a private address' }
-    }
 
     const type = res.headers.get('content-type') ?? ''
     if (type && !/text\/html|application\/xhtml/i.test(type)) {
@@ -576,6 +575,7 @@ async function fetchPage(
 
     return { html: new TextDecoder('utf-8').decode(buffer) }
   } catch (err) {
+    if (err instanceof UnsafeUrlError) return { error: 'redirected to a private address' }
     return {
       error: err instanceof Error && err.name === 'AbortError' ? 'timed out' : 'could not be reached',
     }

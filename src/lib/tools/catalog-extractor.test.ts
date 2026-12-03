@@ -1,6 +1,13 @@
 // src/lib/tools/catalog-extractor.test.ts
 
 import { describe, it, expect, vi, afterEach } from 'vitest'
+
+// The extractor now resolves each hostname before fetching it (SSRF guard).
+// Tests must not depend on real DNS, so every name resolves to a public IP.
+vi.mock('node:dns/promises', () => ({
+  lookup: async () => [{ address: '93.184.216.34', family: 4 }],
+}))
+
 import {
   parseShopifyFeed,
   extractJsonLdProducts,

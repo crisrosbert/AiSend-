@@ -27,7 +27,6 @@ const TOOLS: {
   image?: string
 }[] = [
   {
-  {
     href: '/tools/ai-chatbot-widget',
     motif: 'chatbot',
     name: 'AI Chatbot Widget',

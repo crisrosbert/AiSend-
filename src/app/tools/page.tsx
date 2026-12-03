@@ -27,11 +27,14 @@ const TOOLS: {
   image?: string
 }[] = [
   {
+  {
     href: '/tools/ai-chatbot-widget',
-    motif: 'chat',
-    name: 'Free AI Chatbot Widget',
-    desc: 'Paste your website address and get an AI chatbot trained on your pages. Test it live, then add it for free.',
-    tag: 'AI · Lead capture',
+    motif: 'chatbot',
+    name: 'AI Chatbot Widget',
+    desc: 'Turn your website into an AI chatbot that answers questions and captures leads 24/7.',
+    tag: 'AI-powered',
+    image: '/tools/ai-chatbot-widget.webp',
+},
   },
   {
     href: '/tools/whatsapp-link-generator',
@@ -39,6 +42,7 @@ const TOOLS: {
     name: 'WhatsApp Link Generator',
     desc: 'Create a free click-to-chat wa.me link with a QR code, in your browser.',
     tag: 'Click-to-chat',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-bulk-sender',
@@ -46,6 +50,7 @@ const TOOLS: {
     name: 'WhatsApp Broadcast Tool',
     desc: 'Send approved template messages to contacts who opted in.',
     tag: 'Official API',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-qr-code',
@@ -60,6 +65,7 @@ const TOOLS: {
     name: 'WhatsApp Template Generator',
     desc: 'Write a message template, preview it as a chat bubble and check it against the common reasons for rejection.',
     tag: 'Approval checker',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-chat-widget',
@@ -67,6 +73,7 @@ const TOOLS: {
     name: 'WhatsApp Chat Button for Websites',
     desc: 'Design a floating chat button with a welcome popup, preview it live and copy one block of code.',
     tag: 'Website widget',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-roi-calculator',
@@ -74,6 +81,7 @@ const TOOLS: {
     name: 'WhatsApp vs SMS vs Email ROI Calculator',
     desc: 'Compare profit, return and break-even for the same campaign on three channels, using your own numbers.',
     tag: 'Calculator',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-text-formatter',
@@ -81,6 +89,7 @@ const TOOLS: {
     name: 'WhatsApp Text Formatter',
     desc: 'Bold, italic, strikethrough, and bullets — with a live chat preview.',
     tag: 'Editor',
+    image: '/tools/whatsapp-link-generator.webp',
   },
   {
     href: '/tools/whatsapp-catalog-builder',
@@ -88,6 +97,7 @@ const TOOLS: {
     name: 'WhatsApp Catalogue Builder',
     desc: 'Paste your store URL and get a ready-to-send WhatsApp product list.',
     tag: 'Auto-discovery',
+    image: '/tools/whatsapp-link-generator.webp',
   },
 ]
 

@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getOrgIdForUser } from '@/lib/billing/credits';
+import { supabaseAdmin } from '@/lib/automations/admin-client';
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -36,7 +37,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'No organization found' }, { status: 400 });
   }
 
-  const { data, error } = await supabase.rpc('redeem_promo_code', {
+  // Service role: the org and user ids come from the verified session above,
+  // and the function must not be callable from the browser with any ids.
+  const { data, error } = await supabaseAdmin().rpc('redeem_promo_code', {
     p_org_id: orgId,
     p_user_id: user.id,
     p_code: code,

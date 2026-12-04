@@ -16,6 +16,7 @@
 // Keep this table as the single source of truth for send-side pricing.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { supabaseAdmin } from '@/lib/automations/admin-client'
 
 export type MessageCategory =
   | 'marketing'
@@ -141,7 +142,11 @@ export async function deductCredits(
     return { ok: true, newBalance: balance }
   }
 
-  const { data, error } = await supabase.rpc('deduct_credits', {
+  // The wallet RPC runs with the service role, never the caller's own login.
+  // Otherwise the function has to stay callable from the browser, and a user
+  // could debit or credit any wallet from the console. `supabase` above is
+  // still used for plain reads.
+  const { data, error } = await supabaseAdmin().rpc('deduct_credits', {
     p_org_id: opts.orgId,
     p_user_id: opts.userId,
     p_amount: opts.amount,

@@ -20,6 +20,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getOrgIdForUser } from '@/lib/billing/credits'
 import { confirmPayment, isRazorpayEnabled } from '@/lib/billing/razorpay'
 import { bonusForAmount } from '@/lib/billing/plans'
+import { supabaseAdmin } from '@/lib/automations/admin-client'
 
 export const dynamic = 'force-dynamic'
 
@@ -131,7 +132,10 @@ export async function POST(req: Request) {
   // the browser, for the same reason as the amount itself.
   const bonus = bonusForAmount(amount)
 
-  const { data, error } = await supabase.rpc('add_credits', {
+  // Service role: add_credits must not be callable with a user's own login,
+  // or anyone could credit their wallet from the browser console. This route
+  // has already proven the payment with Razorpay and the org with the session.
+  const { data, error } = await supabaseAdmin().rpc('add_credits', {
     p_org_id: orgId,
     p_user_id: user.id,
     p_amount: amount,

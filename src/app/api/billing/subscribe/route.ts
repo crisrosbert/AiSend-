@@ -28,6 +28,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getPlan } from '@/lib/billing/plans'
 import { createOrder, isRazorpayEnabled, isTestMode } from '@/lib/billing/razorpay'
+import { supabaseAdmin } from '@/lib/automations/admin-client'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +73,9 @@ export async function POST(request: Request) {
 
     /* ── Free plan: nothing to charge ──────────────────────────────── */
     if (isFree(price)) {
-      const { error } = await supabase
+      // Service role: a plan is only ever written by the server, never by
+      // the browser's own login (the table must not allow that).
+      const { error } = await supabaseAdmin()
         .from('organizations')
         .update({
           plan_id: plan.id,

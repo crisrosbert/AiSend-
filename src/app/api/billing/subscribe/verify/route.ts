@@ -19,6 +19,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getPlan } from '@/lib/billing/plans'
 import { confirmPayment, isRazorpayEnabled } from '@/lib/billing/razorpay'
+import { supabaseAdmin } from '@/lib/automations/admin-client'
 
 export const dynamic = 'force-dynamic'
 
@@ -138,7 +139,9 @@ export async function POST(req: Request) {
     const start = new Date()
     const end = periodEnd(start, cycle)
 
-    const { error: orgErr } = await supabase
+    // Service role: a plan is only ever written by the server after the
+    // payment is verified, never by the browser's own login.
+    const { error: orgErr } = await supabaseAdmin()
       .from('organizations')
       .update({
         plan_id: plan.id,

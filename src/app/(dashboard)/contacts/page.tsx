@@ -26,6 +26,7 @@ import { ImportModal } from '@/components/contacts/import-modal';
 import { useBusiness } from '@/hooks/use-business';
 import { PageHead } from '@/components/ui/page-head';
 import { StatCard } from '@/components/ui/stat';
+import { ContactsV3 } from '@/v3/contacts/contacts';
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
 
@@ -51,7 +52,7 @@ const OUTLINE_TRIGGER =
   'flex h-8 items-center gap-1 rounded-md border border-emerald-500 bg-white px-3 ' +
   'text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50';
 
-export default function ContactsPage() {
+function ClassicContacts() {
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
 
@@ -825,4 +826,8 @@ function ConfirmDialog({
       </div>
     </div>
   );
+}
+
+export default function ContactsPage() {
+  return process.env.NEXT_PUBLIC_CONTACTS_V3 === 'off' ? <ClassicContacts /> : <ContactsV3 />;
 }

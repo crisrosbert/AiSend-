@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { isWalletModeClient } from '@/lib/billing/mode'
 import { Loader2 } from 'lucide-react'
 import { GRAPH_VERSION } from '@/lib/meta/graph-version'
 import { Card, CardContent } from '@/components/ui/card'
@@ -238,6 +239,14 @@ export function ConnectWhatsApp({ onConnected }: { onConnected?: () => void }) {
       if (!res.ok) throw new Error(data?.error || 'Connection failed')
       if (data.warning) toast.warning(data.warning)
       toast.success('WhatsApp connected! Your number is ready to send.')
+      if (!isWalletModeClient()) {
+        // meta_direct: Meta bills the customer, so a payment method is required
+        // on the WhatsApp Business account before paid messages can go out.
+        toast.info(
+          'Last step: add a payment method in WhatsApp Manager (Overview > Add payment method) so Meta can bill your message costs.',
+          { duration: 15000 },
+        )
+      }
       onConnected?.()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to connect WhatsApp')

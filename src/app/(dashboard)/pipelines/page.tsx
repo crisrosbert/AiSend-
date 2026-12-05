@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { GitBranch, Plus, ChevronDown, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useBusiness } from "@/hooks/use-business";
+import { PipelinesV3 } from "@/v3/pipelines/pipelines";
 
 // Spec-defined seed — name and color per the product spec.
 const SPEC_DEFAULT_STAGES = [
@@ -37,7 +38,7 @@ const SPEC_DEFAULT_STAGES = [
   { name: "Won", color: "#22c55e", position: 4 }, // green
 ];
 
-export default function PipelinesPage() {
+function ClassicPipelines() {
   const supabase = createClient();
 
   const { businessId } = useBusiness();
@@ -469,4 +470,8 @@ export default function PipelinesPage() {
       />
     </div>
   );
+}
+
+export default function PipelinesPage() {
+  return process.env.NEXT_PUBLIC_PIPELINES_V3 === "off" ? <ClassicPipelines /> : <PipelinesV3 />;
 }

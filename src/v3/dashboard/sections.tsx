@@ -12,6 +12,7 @@ import {
 import type { CampaignRow, DashboardV3Data } from "./dashboard-types";
 import { inr, rupee } from "./dashboard-types";
 import { SecTitle } from "./bits";
+import { isWalletModeClient } from "@/lib/billing/mode";
 
 type Rx = CSSProperties & { "--rx"?: string; "--ry"?: string };
 
@@ -120,6 +121,7 @@ export function AttentionSection({ data }: { data: DashboardV3Data }) {
           <Link href="/settings?tab=templates">Fix and resubmit →</Link>
         </div>
 
+        {isWalletModeClient() && (
         <div className="sm blue" {...tilt(1)}>
           <div className="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3" /><path d="M3 10h18M16 15h2" /></svg></div>
           <div className="k">Wallet runway</div>
@@ -131,6 +133,7 @@ export function AttentionSection({ data }: { data: DashboardV3Data }) {
           </div>
           <Link href="/billing">Top up →</Link>
         </div>
+        )}
       </div>
     </>
   );
@@ -222,6 +225,7 @@ export function MoneySection({ data, onTopUp }: { data: DashboardV3Data; onTopUp
     <>
       <SecTitle id="money" title="Wallet, spend and billing" flag={data.sample.money} right={<Link href="/billing">All invoices</Link>} />
       <div className="grid g11">
+        {isWalletModeClient() && (
         <section className="wal" aria-label="Wallet balance">
           <div className="wt"><span>Wallet balance</span><span className="wp">INR</span></div>
           <div className="wb num">₹{inr(rupeeMain)}<small>{paise}</small></div>
@@ -247,6 +251,7 @@ export function MoneySection({ data, onTopUp }: { data: DashboardV3Data; onTopUp
             <Link className="wbtn" href="/billing">Invoices</Link>
           </div>
         </section>
+        )}
 
         <section className="card" aria-label="Spend and billing details">
           <div className="hd">

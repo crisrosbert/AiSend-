@@ -295,14 +295,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               align="end"
               side="right"
               sideOffset={8}
-              className="min-w-52 border-white/10 text-slate-200"
+              className="min-w-52 border-white/10 text-white"
               style={{ background: "var(--brand-teal-dark)" }}
             >
               <div className="px-3 py-2 border-b border-white/5">
                 <p className="text-sm font-semibold text-white truncate">
                   {profile?.full_name ?? "User"}
                 </p>
-                <p className="text-[11px] text-white/40 truncate">{profile?.email ?? ""}</p>
+                <p className="text-[11px] text-white/70 truncate">{profile?.email ?? ""}</p>
               </div>
 
               <DropdownMenuItem
@@ -310,11 +310,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   <Link
                     href="/billing"
                     onClick={onClose}
-                    className="focus:bg-white/5"
+                    className="text-white focus:bg-white/10 focus:text-white"
                   />
                 }
+                className="text-white focus:text-white"
               >
-                <Wallet className="size-4 text-white/40" />
+                <Wallet className="size-4 text-white" />
                 Billing
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -322,11 +323,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   <Link
                     href={`${slugPrefix}/settings?tab=profile`}
                     onClick={onClose}
-                    className="focus:bg-white/5"
+                    className="text-white focus:bg-white/10 focus:text-white"
                   />
                 }
+                className="text-white focus:text-white"
               >
-                <Settings className="size-4 text-white/40" />
+                <Settings className="size-4 text-white" />
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/5" />

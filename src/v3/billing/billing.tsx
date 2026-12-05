@@ -486,6 +486,10 @@ export function BillingV3() {
         }
       />
 
+      {/* ── glass stage: plan, plans, usage, invoices, free tools, add-ons ── */}
+      <div className="bl3-glass">
+        <i className="bl3-blob b1" /><i className="bl3-blob b2" /><i className="bl3-blob b3" />
+        <div className="bl3-gin">
       {/* ── hero + billing explainer / wallet ── */}
       <div className="bl3-top v3-rise">
         <section className="bl3-hero" aria-label="Current plan">
@@ -569,10 +573,6 @@ export function BillingV3() {
       </div>
       <p className="bl3-note"><ShieldCheck size={14} /> Secure checkout by Razorpay. Plan changes apply right away. Change or cancel any time.{walletMode ? " Unused wallet credit stays yours." : ""}</p>
 
-      {/* ── glass stage: usage + invoices, free tools, add-ons ── */}
-      <div className="bl3-glass">
-        <i className="bl3-blob b1" /><i className="bl3-blob b2" /><i className="bl3-blob b3" />
-        <div className="bl3-gin">
           <div className="bl3-g2">
             <section className="bl3-gl" aria-label="Plan usage">
               <div className="bl3-gl-hd"><h2>Usage on {plan.name}</h2><span>Campaigns reset on the 1st</span></div>

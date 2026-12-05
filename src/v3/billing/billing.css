@@ -268,3 +268,19 @@
 .bl3-gl-pay:disabled{opacity:.6;cursor:default}
 .bl3-gl-sw input:disabled{cursor:default}
 .bl3-gl-sw input:disabled+i{opacity:.7}
+
+/* ===== glass for the top of the page (plan card explainer + plan cards) ===== */
+.bl3-glass .bl3-top,.bl3-glass .bl3-plans{margin-bottom:0}
+.bl3-glass .bl3-note{margin:0;padding:0 6px;color:var(--ink)}
+.bl3-glass .bl3-bill,.bl3-glass .bl3-pc{background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.7);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 24px rgba(40,30,70,.07)}
+.bl3-glass .bl3-pc{background:rgba(255,255,255,.38)}
+.bl3-glass .bl3-pc:hover{background:rgba(255,255,255,.6);box-shadow:0 12px 26px rgba(40,30,70,.14)}
+.bl3-glass .bl3-pc.cur{background:rgba(214,240,230,.7);border:2px solid var(--brand)}
+.bl3-glass .bl3-pc .tl,.bl3-glass .bl3-pc .bl3-sub,.bl3-glass .bl3-pc .bl3-price small{color:var(--ink-2)}
+.bl3-glass .bl3-steps li{color:var(--ink)}
+.bl3-glass .bl3-cta{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9)}
+.bl3-glass .bl3-cta:hover:not(:disabled){background:#fff}
+.bl3-glass .bl3-cta.solid{background:var(--brand);border-color:var(--brand);color:#fff}
+.bl3-glass .bl3-cta.solid:hover:not(:disabled){background:var(--brand-deep)}
+.bl3-glass .bl3-bill .bl3-btn{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.9)}
+.bl3-glass .bl3-bill .bl3-btn:hover{background:#fff}

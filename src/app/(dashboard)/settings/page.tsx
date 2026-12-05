@@ -14,6 +14,7 @@ import { PasswordForm } from '@/components/settings/password-form';
 import { SessionsCard } from '@/components/settings/sessions-card';
 import { DataExport } from '@/components/settings/data-export';
 import CannedRepliesPage from './canned-replies/page';
+import { SettingsV3 } from '@/v3/settings/settings';
 
 const TAB_VALUES = ['profile', 'businesses', 'whatsapp', 'templates', 'tags', 'canned-replies', 'export'] as const;
 type TabValue = (typeof TAB_VALUES)[number];
@@ -32,7 +33,7 @@ function isTabValue(v: string | null): v is TabValue {
   return !!v && (TAB_VALUES as readonly string[]).includes(v);
 }
 
-function SettingsInner() {
+function ClassicSettingsInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryTab = searchParams.get('tab');
@@ -122,10 +123,15 @@ function SettingsInner() {
   );
 }
 
-export default function SettingsPage() {
+function ClassicSettings() {
   return (
     <Suspense fallback={<div className="h-64 flex items-center justify-center text-sm text-slate-400">Loading…</div>}>
-      <SettingsInner />
+      <ClassicSettingsInner />
     </Suspense>
   );
+}
+
+/** Glass look by default. Set NEXT_PUBLIC_SETTINGS_V3=off to bring back the old page. */
+export default function SettingsPage() {
+  return process.env.NEXT_PUBLIC_SETTINGS_V3 === 'off' ? <ClassicSettings /> : <SettingsV3 />;
 }

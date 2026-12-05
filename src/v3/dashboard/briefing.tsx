@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Bell, Check, FileText, MessageSquare, Send, Wallet } from "lucide-react";
+import { isWalletModeClient } from "@/lib/billing/mode";
 import type { DashboardV3Data } from "./dashboard-types";
 import { inr, rupee } from "./dashboard-types";
 import { SampleChip } from "./bits";
@@ -88,7 +89,7 @@ export function buildBriefingTasks(d: DashboardV3Data): BriefTask[] {
     });
   }
 
-  if (a.runwayDays > 0 && a.runwayDays < 30) {
+  if (isWalletModeClient() && a.runwayDays > 0 && a.runwayDays < 30) {
     tasks.push({
       id: "wallet", icon: "wallet", tone: "blue", impact: "md", pill: "Medium",
       title: `Wallet lasts about ${a.runwayDays} days`, sum: `${rupee(a.balance)} at ${rupee(a.perDay)} per day`, time: "Now", sub: "Medium · wallet",

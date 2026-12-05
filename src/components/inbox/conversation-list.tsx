@@ -309,17 +309,17 @@ export function ConversationList({
   );
 
   return (
-    <div className="flex h-full w-full flex-col bg-white lg:w-[340px]">
+    <div className="flex h-full w-full flex-col bg-[var(--surface)] lg:w-[340px]">
       {/* Search + controls */}
-      <div className="border-b border-[#e7ece9] p-3">
+      <div className="border-b border-[var(--line)] p-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-3)]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, number, or message…"
             aria-label="Search conversations"
-            className="w-full rounded-lg border border-[#e7ece9] bg-[#f8faf9] py-2 pl-9 pr-9 text-sm text-[#0c1f17] placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="w-full rounded-full border border-[var(--line)] bg-[var(--surface-2)] py-2.5 pl-10 pr-9 text-[13.5px] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-200)]"
           />
           {search && (
             <button
@@ -334,7 +334,7 @@ export function ConversationList({
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 rounded-xl border border-[#e7ece9] bg-[#f8faf9] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--soft)] p-1">
             <TabButton
               active={activeTab === "open"}
               onClick={() => setActiveTab("open")}
@@ -372,8 +372,8 @@ export function ConversationList({
 
       {/* Bulk selection bar */}
       {selected.size > 0 && (
-        <div className="flex items-center justify-between gap-2 border-b border-emerald-100 bg-emerald-50 px-3 py-2">
-          <span className="text-xs font-bold text-emerald-700">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--brand-200)] bg-[var(--brand-50)] px-3 py-2">
+          <span className="text-xs font-bold text-[var(--brand-deep)]">
             {selected.size} selected
           </span>
           <div className="flex items-center gap-1">
@@ -411,17 +411,17 @@ export function ConversationList({
       >
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-5 w-5 animate-spin text-emerald-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-[var(--brand)]" />
           </div>
         ) : total === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-50)] text-[var(--brand)]">
               <Search className="h-5 w-5" />
             </div>
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-[var(--ink-2)]">
               {debouncedSearch ? "No matches" : `No ${activeTab} chats`}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--ink-3)]">
               {debouncedSearch
                 ? "Try a different name, number, or keyword."
                 : activeTab === "open"
@@ -457,14 +457,14 @@ export function ConversationList({
 
         {loadingMore && (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" />
           </div>
         )}
       </div>
 
       {/* Live count footer — replaces a pager */}
       {!loading && totalCount !== null && (
-        <div className="border-t border-[#e7ece9] px-4 py-2 text-center text-[10px] font-medium text-slate-400">
+        <div className="border-t border-[var(--line)] px-4 py-2 text-center text-[10px] font-medium text-[var(--ink-3)]">
           Showing {total.toLocaleString()} of {totalCount.toLocaleString()}
           {hasMore ? " · scroll for more" : ""}
         </div>
@@ -489,10 +489,10 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all",
+        "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
         active
-          ? "bg-white text-emerald-700 shadow-sm"
-          : "text-slate-500 hover:text-slate-700"
+          ? "bg-[var(--surface)] text-[var(--ink)] shadow-sm"
+          : "text-[var(--ink-3)] hover:text-[var(--ink-2)]"
       )}
     >
       {label}
@@ -500,10 +500,10 @@ function TabButton({
         className={cn(
           "flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold",
           active
-            ? "bg-emerald-500 text-white"
+            ? "bg-[var(--brand)] text-white"
             : count === 0
-            ? "bg-slate-200 text-slate-400"
-            : "bg-emerald-100 text-emerald-700"
+            ? "bg-[var(--line)] text-[var(--ink-3)]"
+            : "bg-[var(--brand-50)] text-[var(--brand-deep)]"
         )}
       >
         {count}
@@ -525,7 +525,7 @@ function BulkBtn({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-emerald-700 shadow-sm ring-1 ring-emerald-100 hover:bg-emerald-100"
+      className="flex items-center gap-1 rounded-md bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--brand-deep)] shadow-sm ring-1 ring-[var(--brand-200)] hover:bg-[var(--brand-50)]"
     >
       {icon}
       {label}
@@ -574,14 +574,14 @@ function ConversationItem({
       role="option"
       aria-selected={isActive}
       className={cn(
-        "group relative flex w-full items-start gap-3 border-b border-[#e7ece9] px-4 py-3 text-left transition-colors",
-        isActive ? "bg-emerald-50/70" : "hover:bg-[#f8faf9]",
-        isSelected && "bg-emerald-50"
+        "group relative flex w-full items-start gap-3 border-b border-[var(--line)] px-4 py-3 text-left transition-colors",
+        isActive ? "bg-[var(--brand-50)]" : "hover:bg-[var(--surface-2)]",
+        isSelected && "bg-[var(--brand-50)]"
       )}
       style={{ height: ROW_HEIGHT }}
     >
       {isActive && (
-        <span className="absolute inset-y-0 left-0 w-[3px] bg-emerald-500" />
+        <span className="absolute inset-y-0 left-0 w-[3px] bg-[var(--brand)]" />
       )}
 
       <button
@@ -595,10 +595,10 @@ function ConversationItem({
       >
         <div
           className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm transition-all",
+            "flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold transition-all",
             isSelected
-              ? "bg-emerald-600"
-              : "bg-gradient-to-br from-emerald-200 to-emerald-500"
+              ? "bg-[var(--brand)] text-white"
+              : "bg-[var(--brand-50)] text-[var(--brand-deep)] ring-1 ring-[var(--brand-200)]"
           )}
         >
           {isSelected ? (
@@ -637,13 +637,13 @@ function ConversationItem({
             className={cn(
               "truncate text-sm",
               conversation.unread_count > 0
-                ? "font-bold text-[#0c1f17]"
-                : "font-semibold text-slate-700"
+                ? "font-bold text-[var(--ink)]"
+                : "font-semibold text-[var(--ink-2)]"
             )}
           >
             {displayName}
           </span>
-          <span className="shrink-0 text-[10px] font-medium text-slate-400">
+          <span className="shrink-0 text-[11px] font-medium text-[var(--ink-3)]">
             {timeAgo}
           </span>
         </div>
@@ -653,21 +653,21 @@ function ConversationItem({
             className={cn(
               "truncate text-xs",
               conversation.unread_count > 0
-                ? "font-semibold text-slate-700"
-                : "text-slate-500"
+                ? "font-semibold text-[var(--ink-2)]"
+                : "text-[var(--ink-3)]"
             )}
           >
             {conversation.last_message_text || "No messages yet"}
           </p>
           {conversation.unread_count > 0 && (
-            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">
+            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--mint)] px-1.5 text-[10px] font-bold text-[#06301F]">
               {conversation.unread_count > 99 ? "99+" : conversation.unread_count}
             </span>
           )}
         </div>
 
         {needsReply && (
-          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-600">
+          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--amber-50)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--amber)]">
             <CircleDot className="h-2.5 w-2.5" />
             Needs reply
           </span>

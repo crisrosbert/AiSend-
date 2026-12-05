@@ -307,7 +307,7 @@ export function InboxV3() {
         </div>
 
         <div className="inb3-pane inb3-side hidden lg:block">
-          <ContactSidebar contact={activeContact} />
+          <ContactSidebar contact={activeContact} conversation={activeConversation} />
         </div>
       </div>
     </div>

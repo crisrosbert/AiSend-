@@ -6,6 +6,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { AiAgentOverviewV3 } from "@/v3/ai-agent/overview"
 import { Bot, Package, ShoppingCart, Users, Zap, AlertCircle, CheckCircle2, ChevronRight, BarChart3 } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -107,7 +108,7 @@ function StatusBadge({ enabled, scrapeStatus, embedStatus }: { enabled: boolean;
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default async function AiAgentPage() {
+async function ClassicAiAgentPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -245,4 +246,8 @@ export default async function AiAgentPage() {
       </div>
     </div>
   )
+}
+
+export default async function AiAgentPage() {
+  return process.env.NEXT_PUBLIC_AI_AGENT_V3 === 'off' ? <ClassicAiAgentPage /> : <AiAgentOverviewV3 />
 }

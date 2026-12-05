@@ -11,7 +11,7 @@
 // the database allows one broadcast per step (campaign_step_id is unique).
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { getOrgBalance, getOrgIdForUser, getTemplateCategory, priceForCategory } from '@/lib/billing/credits'
+import { getSpendableBalance, getOrgIdForUser, getTemplateCategory, priceForCategory } from '@/lib/billing/credits'
 import { firstName, followupContacts, prepareRecipients, resolveAudience, retryContacts, type AudienceContact, type CampaignAudience, type FollowupRule } from './audience'
 import { rewriteMessage } from './rewrite'
 import { rejectionReason, submitTemplate } from './templates'
@@ -250,7 +250,7 @@ async function walletCovers(db: Db, c: Campaign, s: Step, count: number, now: Da
   if (!orgId) return true
   const category = await getTemplateCategory(db, c.user_id, s.template_name, s.template_language)
   const cost = count * priceForCategory(category)
-  const balance = await getOrgBalance(db, orgId)
+  const balance = await getSpendableBalance(db, orgId)
   if (balance >= cost) return true
   await db.from('campaign_agents').update({
     status: 'paused',

@@ -12,3 +12,29 @@
 .ca3-live{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ca3Pulse 1.6s infinite;flex:none}
 @keyframes ca3Pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
 @media(prefers-reduced-motion:reduce){.ca3-live{animation:none}}
+
+/* ── Detail ── */
+.ca3-back{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.ca3-back:hover{background:var(--soft)}
+.ca3-warn{margin-bottom:16px;border:1px solid var(--amber-200);background:var(--amber-50);color:#6B4E00;border-radius:12px;padding:12px 14px;font-size:13px}
+.ca3-note{margin:-6px 0 16px;font-size:12.5px;color:var(--ink-3)}
+.ca3-list{list-style:none;margin:0;padding:0 8px 8px}
+.ca3-list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 8px;border-top:1px solid var(--line);font-size:13px}
+.ca3-list .mut{color:var(--ink-3)}
+.ca3-open{margin-left:auto;font-weight:600;color:var(--brand-deep);text-decoration:underline}
+.ca3-steps{list-style:none;margin:0;padding:4px 12px 12px}
+.ca3-step{position:relative;display:flex;gap:14px;padding:4px 0 18px}
+.ca3-step:not(:last-child)::before{content:"";position:absolute;left:6px;top:20px;bottom:0;width:2px;background:var(--line)}
+.ca3-dotn{width:14px;height:14px;border-radius:50%;margin-top:4px;flex:none;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line-strong);background:var(--line-strong)}
+.ca3-dotn.ok{background:var(--brand);box-shadow:0 0 0 2px var(--brand-200)}
+.ca3-dotn.info{background:var(--blue,#2563eb);box-shadow:0 0 0 2px var(--blue-200)}
+.ca3-dotn.wait{background:var(--amber);box-shadow:0 0 0 2px var(--amber-200)}
+.ca3-dotn.bad{background:var(--rose);box-shadow:0 0 0 2px var(--rose-200)}
+.ca3-step .sb{flex:1;min-width:0}
+.ca3-step .sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ca3-step .sh b{font-size:14px}
+.ca3-step .sh small{font-size:12px;color:var(--ink-3)}
+.ca3-step .msg{margin:6px 0 0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ca3-step .stats{margin:6px 0 0;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ca3-step .warn{margin:6px 0 0;font-size:12.5px;color:var(--amber)}
+.ca3-step .err{margin:6px 0 0;font-size:12.5px;color:var(--rose)}

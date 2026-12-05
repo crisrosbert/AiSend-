@@ -19,6 +19,7 @@ import {
 import type { Journey, JourneyStatus, Trigger } from "@/types/journey";
 import { triggerSummary } from "@/types/journey";
 import { useBusiness } from "@/hooks/use-business";
+import { JourneysV3 } from "@/v3/journeys/journeys";
 
 type TabValue = "yours" | "blueprints" | "routing" | "catalogue" | "test_number";
 
@@ -32,7 +33,7 @@ const TABS: { value: TabValue; label: string; icon: typeof Workflow }[] = [
 
 const DEFAULT_TRIGGER: Trigger = { type: "keyword", keywords: [] };
 
-export default function JourneysPage() {
+function ClassicJourneys() {
   const router = useRouter();
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
@@ -809,4 +810,8 @@ function StubPanel({ title, subtitle, icon }: { title: string; subtitle: string;
       <p className="mt-1 text-xs text-slate-400 max-w-sm">{subtitle}</p>
     </div>
   );
+}
+
+export default function JourneysPage() {
+  return process.env.NEXT_PUBLIC_JOURNEYS_V3 === "off" ? <ClassicJourneys /> : <JourneysV3 />;
 }

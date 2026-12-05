@@ -13,6 +13,7 @@ import {
   ArrowLeft, TrendingUp, IndianRupee, ShoppingCart, Users,
   Package, BarChart3, CreditCard,
 } from 'lucide-react'
+import { AiAgentAnalyticsV3 } from '@/v3/ai-agent/analytics'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -109,7 +110,7 @@ const STATUS_COLORS: Record<string, { bar: string; text: string; label: string }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default async function AiAgentAnalyticsPage({
+async function ClassicAnalytics({
   searchParams,
 }: {
   searchParams: Promise<{ period?: string }>
@@ -645,4 +646,12 @@ function KpiCard({
       </div>
     </div>
   )
+}
+
+export default async function AiAgentAnalyticsPage(props: {
+  searchParams: Promise<{ period?: string }>
+}) {
+  return process.env.NEXT_PUBLIC_AI_AGENT_V3 === 'off'
+    ? <ClassicAnalytics searchParams={props.searchParams} />
+    : <AiAgentAnalyticsV3 searchParams={props.searchParams} />
 }

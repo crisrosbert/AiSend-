@@ -36,7 +36,7 @@ export const PLANS: Plan[] = [
     features: [
       'WhatsApp inbox',
       '100 contacts',
-      '2 broadcasts / month',
+      '2 campaigns / month',
       'Basic templates',
       'Pay-as-you-go credits',
     ],
@@ -53,7 +53,7 @@ export const PLANS: Plan[] = [
     features: [
       'Everything in Free',
       '5,000 contacts',
-      '50 broadcasts / month',
+      '50 campaigns / month',
       '3 team members',
       'All template library',
       'Automations & bot flows',
@@ -71,7 +71,7 @@ export const PLANS: Plan[] = [
     features: [
       'Everything in Starter',
       'Unlimited contacts',
-      'Unlimited broadcasts',
+      'Unlimited campaigns',
       '10 team members',
       'Unlimited automations',
       'Advanced analytics',
@@ -90,7 +90,7 @@ export const PLANS: Plan[] = [
       'Everything in Growth',
       '25 team members',
       'Unlimited contacts',
-      'Unlimited broadcasts',
+      'Unlimited campaigns',
       'Unlimited automations',
       'Advanced analytics',
       'Email and WhatsApp support',

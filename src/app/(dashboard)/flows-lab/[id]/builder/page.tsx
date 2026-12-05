@@ -89,14 +89,14 @@ const COLOR_STYLES: Record<CategoryColor, {
     dot: "bg-indigo-500",
   },
   emerald: {
-    chipBg: "bg-emerald-50", chipText: "text-emerald-700",
-    iconBg: "bg-emerald-100", iconText: "text-emerald-600",
-    hoverBorder: "hover:border-emerald-300", hoverBg: "hover:bg-emerald-50/60",
-    dot: "bg-emerald-500",
+    chipBg: "bg-[var(--brand-50)]", chipText: "text-[var(--brand-deep)]",
+    iconBg: "bg-[var(--brand-100)]", iconText: "text-[var(--brand-deep)]",
+    hoverBorder: "hover:border-[var(--brand)]", hoverBg: "hover:bg-[var(--brand-50)]",
+    dot: "bg-[var(--brand)]",
   },
   amber: {
-    chipBg: "bg-amber-50", chipText: "text-amber-700",
-    iconBg: "bg-amber-100", iconText: "text-amber-600",
+    chipBg: "bg-[var(--amber-50)]", chipText: "text-[#6B4E00]",
+    iconBg: "bg-[var(--amber-50)]", iconText: "text-[var(--amber)]",
     hoverBorder: "hover:border-amber-300", hoverBg: "hover:bg-amber-50/60",
     dot: "bg-amber-500",
   },
@@ -296,9 +296,9 @@ export default function FlowBuilderPage() {
   // ── Loading state ────────────────────────────────────────────────
   if (!flow || !selectedScreen) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-96 items-center justify-center text-sm text-[var(--ink-3)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--brand-200)] border-t-emerald-600" />
           Loading flow…
         </div>
       </div>
@@ -308,11 +308,11 @@ export default function FlowBuilderPage() {
   return (
     <div className="mx-auto max-w-[1600px]">
       {/* ── Header ────────────────────────────────────────────── */}
-      <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
+      <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-white px-5 py-3.5 shadow-sm">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/flows-lab`}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[var(--ink-3)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -323,26 +323,26 @@ export default function FlowBuilderPage() {
             <Input
               value={flow.name}
               onChange={(e) => updateFlowMeta({ name: e.target.value })}
-              className="h-7 border-0 bg-transparent px-0 text-lg font-bold text-slate-900 shadow-none focus-visible:ring-0"
+              className="h-7 border-0 bg-transparent px-0 text-lg font-bold text-[var(--ink)] shadow-none focus-visible:ring-0"
               placeholder="Untitled flow"
             />
-            <div className="flex items-center gap-2 text-[11px] text-slate-500">
+            <div className="flex items-center gap-2 text-[11px] text-[var(--ink-3)]">
               <span className="font-medium">v{flow.version}</span>
-              <span className="text-slate-300">•</span>
-              <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-700">BETA</span>
-              <span className="text-slate-300">•</span>
+              <span className="text-[var(--ink-3)]">•</span>
+              <span className="rounded bg-[var(--amber-50)] px-1.5 py-0.5 font-bold text-[#6B4E00]">BETA</span>
+              <span className="text-[var(--ink-3)]">•</span>
               <span>Saved automatically</span>
             </div>
           </div>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
           {problems.length > 0 ? (
-            <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">
+            <div className="flex items-center gap-1.5 rounded-full bg-[var(--amber-50)] px-3 py-1.5 text-[11px] font-semibold text-[#6B4E00] ring-1 ring-[var(--amber-200)]">
               <AlertTriangle className="h-3.5 w-3.5" />
               {problems.length} issue{problems.length === 1 ? "" : "s"}
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <div className="flex items-center gap-1.5 rounded-full bg-[var(--brand-50)] px-3 py-1.5 text-[11px] font-semibold text-[var(--brand-deep)] ring-1 ring-[var(--brand-200)]">
               <Check className="h-3.5 w-3.5" />
               Ready to test
             </div>
@@ -360,15 +360,15 @@ export default function FlowBuilderPage() {
       {/* ── Three-pane layout ────────────────────────────────── */}
       <div className="grid grid-cols-12 gap-4">
         {/* Left: screens list */}
-        <div className="col-span-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="col-span-3 rounded-2xl border border-[var(--line)] bg-white p-3 shadow-sm">
           <div className="mb-3 flex items-center justify-between px-2 pt-1">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
-              <LayoutGrid className="h-3.5 w-3.5 text-emerald-600" />
+            <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--ink-3)]">
+              <LayoutGrid className="h-3.5 w-3.5 text-[var(--brand-deep)]" />
               Screens
             </h3>
             <button
               onClick={addScreen}
-              className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-500 hover:bg-emerald-50 hover:text-emerald-600"
+              className="flex h-6 w-6 items-center justify-center rounded-lg text-[var(--ink-3)] hover:bg-[var(--brand-50)] hover:text-[var(--brand-deep)]"
               title="Add screen"
             >
               <Plus className="h-4 w-4" />
@@ -386,31 +386,31 @@ export default function FlowBuilderPage() {
                     }}
                     className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-sm transition-all ${
                       active
-                        ? "bg-emerald-50 ring-1 ring-emerald-200"
-                        : "hover:bg-slate-50"
+                        ? "bg-[var(--brand-50)] ring-1 ring-[var(--brand-200)]"
+                        : "hover:bg-[var(--surface-2)]"
                     }`}
                   >
                     <div
                       className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
                         active
                           ? "bg-emerald-600 text-white"
-                          : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
+                          : "bg-[var(--soft)] text-[var(--ink-3)] group-hover:bg-[var(--soft)]"
                       }`}
                     >
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`truncate text-xs font-semibold ${active ? "text-emerald-900" : "text-slate-700"}`}>
+                      <p className={`truncate text-xs font-semibold ${active ? "text-[var(--brand-deep)]" : "text-[var(--ink-2)]"}`}>
                         {s.title || `Screen ${i + 1}`}
                       </p>
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-[10px] text-[var(--ink-3)]">
                         {s.components.length} component{s.components.length === 1 ? "" : "s"}
                         {flow.startScreenId === s.id && (
-                          <span className="ml-1 font-semibold text-emerald-600">· Start</span>
+                          <span className="ml-1 font-semibold text-[var(--brand-deep)]">· Start</span>
                         )}
                       </p>
                     </div>
-                    <GripVertical className="h-3.5 w-3.5 flex-shrink-0 text-slate-300 opacity-0 group-hover:opacity-100" />
+                    <GripVertical className="h-3.5 w-3.5 flex-shrink-0 text-[var(--ink-3)] opacity-0 group-hover:opacity-100" />
                     {flow.screens.length > 1 && (
                       <button
                         onClick={(e) => {
@@ -419,7 +419,7 @@ export default function FlowBuilderPage() {
                         }}
                         className="flex-shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-slate-400 hover:text-red-600" />
+                        <Trash2 className="h-3.5 w-3.5 text-[var(--ink-3)] hover:text-[var(--rose)]" />
                       </button>
                     )}
                   </button>
@@ -429,8 +429,8 @@ export default function FlowBuilderPage() {
           </ul>
 
           {/* Flow-level meta at the bottom of this pane */}
-          <div className="mt-4 border-t border-slate-100 pt-3">
-            <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="mt-4 border-t border-[var(--line)] pt-3">
+            <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
               Category
             </Label>
             <Select
@@ -449,7 +449,7 @@ export default function FlowBuilderPage() {
               </SelectContent>
             </Select>
 
-            <Label className="mt-3 mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <Label className="mt-3 mb-1 block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
               Description
             </Label>
             <Textarea
@@ -462,9 +462,9 @@ export default function FlowBuilderPage() {
         </div>
 
         {/* Middle: phone preview */}
-        <div className="col-span-5 flex flex-col items-center rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white p-6 shadow-sm">
-          <div className="mb-4 flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[10px] font-semibold text-slate-500">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        <div className="col-span-5 flex flex-col items-center rounded-2xl border border-[var(--line)] bg-gradient-to-b from-slate-50 via-white to-white p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-1.5 rounded-full bg-[var(--soft)] px-3 py-1 text-[10px] font-semibold text-[var(--ink-3)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand)]" />
             Live preview — click any element to edit it
           </div>
           <PhonePreview
@@ -475,7 +475,7 @@ export default function FlowBuilderPage() {
         </div>
 
         {/* Right: inspector */}
-        <div className="col-span-4 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="col-span-4 rounded-2xl border border-[var(--line)] bg-white shadow-sm">
           <InspectorPanel
             flow={flow}
             screen={selectedScreen}
@@ -496,12 +496,12 @@ export default function FlowBuilderPage() {
 
       {/* Problems panel */}
       {problems.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-900">
+        <div className="mt-4 rounded-2xl border border-[var(--amber-200)] bg-[var(--amber-50)] p-4 shadow-sm">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#6B4E00]">
             <AlertTriangle className="h-3.5 w-3.5" />
             {problems.length} issue{problems.length === 1 ? "" : "s"} to fix
           </div>
-          <ul className="ml-5 list-disc space-y-0.5 text-xs text-amber-800">
+          <ul className="ml-5 list-disc space-y-0.5 text-xs text-[#6B4E00]">
             {problems.map((p, i) => (<li key={i}>{p}</li>))}
           </ul>
         </div>
@@ -531,8 +531,8 @@ function InspectorPanel({
   return (
     <div className="flex h-full flex-col">
       {/* Screen properties */}
-      <div className="border-b border-slate-100 bg-slate-50/60 p-4 rounded-t-2xl">
-        <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="border-b border-[var(--line)] bg-[var(--surface-2)] p-4 rounded-t-2xl">
+        <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
           Screen title
         </Label>
         <Input
@@ -544,7 +544,7 @@ function InspectorPanel({
           <Button
             variant="outline"
             size="sm"
-            className={`h-7 text-[11px] ${flow.startScreenId === screen.id ? "border-emerald-400 bg-emerald-50 text-emerald-700" : "bg-white"}`}
+            className={`h-7 text-[11px] ${flow.startScreenId === screen.id ? "border-[var(--brand)] bg-[var(--brand-50)] text-[var(--brand-deep)]" : "bg-white"}`}
             onClick={onSetAsStart}
             disabled={flow.startScreenId === screen.id}
           >
@@ -586,17 +586,17 @@ function AddComponentMenu({
 
   return (
     <div className="p-4">
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-slate-700">
-        <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[var(--ink-2)]">
+        <Sparkles className="h-3.5 w-3.5 text-[var(--brand-deep)]" />
         Add to this screen
       </div>
-      <p className="mb-4 text-[11px] text-slate-500">
+      <p className="mb-4 text-[11px] text-[var(--ink-3)]">
         Click anything below to drop it onto the screen. Everything shows up instantly in the preview.
       </p>
 
       {/* ── Quick blocks — one click for a whole field group ──────── */}
       <div className="mb-5">
-        <p className="mb-2 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+        <p className="mb-2 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--amber)]">
           <Zap className="h-3 w-3" />
           Quick blocks
         </p>
@@ -608,16 +608,16 @@ function AddComponentMenu({
               <button
                 key={block.key}
                 onClick={() => onAddQuickBlock(block.key)}
-                className={`group flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/50 px-3 py-2.5 text-left transition-all ${s.hoverBorder} hover:bg-amber-50 hover:shadow-sm`}
+                className={`group flex items-center gap-3 rounded-xl border border-[var(--amber-200)] bg-amber-50/50 px-3 py-2.5 text-left transition-all ${s.hoverBorder} hover:bg-[var(--amber-50)] hover:shadow-sm`}
               >
                 <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${s.iconBg} ${s.iconText}`}>
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-slate-800">{block.label}</p>
-                  <p className="text-[10.5px] text-slate-500">{block.description}</p>
+                  <p className="text-xs font-bold text-[var(--ink)]">{block.label}</p>
+                  <p className="text-[10.5px] text-[var(--ink-3)]">{block.description}</p>
                 </div>
-                <Plus className="h-3.5 w-3.5 flex-shrink-0 text-amber-500 opacity-0 transition-opacity group-hover:opacity-100" />
+                <Plus className="h-3.5 w-3.5 flex-shrink-0 text-[var(--amber)] opacity-0 transition-opacity group-hover:opacity-100" />
               </button>
             );
           })}
@@ -630,7 +630,7 @@ function AddComponentMenu({
         const s = COLOR_STYLES[color];
         return (
           <div key={group} className="mb-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
               <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
               {group}
             </p>
@@ -641,7 +641,7 @@ function AddComponentMenu({
                   <button
                     key={item.type}
                     onClick={() => onAdd(item.type)}
-                    className={`group flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition-all ${s.hoverBorder} ${s.hoverBg}`}
+                    className={`group flex items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-2.5 py-2 text-left text-xs font-medium text-[var(--ink-2)] transition-all ${s.hoverBorder} ${s.hoverBg}`}
                   >
                     <div className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md ${s.iconBg} ${s.iconText}`}>
                       <Icon className="h-3.5 w-3.5" />
@@ -693,7 +693,7 @@ function ComponentInspector({
         </div>
         <button
           onClick={onDelete}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+          className="rounded-lg p-1.5 text-[var(--ink-3)] hover:bg-[var(--rose-50)] hover:text-[var(--rose)]"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -865,8 +865,8 @@ function ComponentInspector({
 
       {/* Footer / submit-button specifics */}
       {isFooter && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
-          <div className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+        <div className="rounded-xl border border-[var(--brand-200)] bg-emerald-50/50 p-3">
+          <div className="mb-3 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--brand-deep)]">
             <Send className="h-3 w-3" />
             Submit button
           </div>
@@ -909,7 +909,7 @@ function ComponentInspector({
             </Field>
           )}
           {component.onClickAction === "complete" && (
-            <p className="text-[10.5px] leading-relaxed text-emerald-700">
+            <p className="text-[10.5px] leading-relaxed text-[var(--brand-deep)]">
               This is the final submit — tapping it ends the flow and hands every answer collected so far back to your workflow.
             </p>
           )}
@@ -922,7 +922,7 @@ function ComponentInspector({
 function Field({ label, small, children }: { label: string; small?: boolean; children: React.ReactNode }) {
   return (
     <div className={small ? "mb-2" : "mb-3"}>
-      <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <Label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
         {label}
       </Label>
       {children}
@@ -940,13 +940,13 @@ function OptionsEditor({
   return (
     <div className="mb-3">
       <div className="mb-2 flex items-center justify-between">
-        <Label className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Options</Label>
+        <Label className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">Options</Label>
         <button
           onClick={() => {
             const id = `opt_${Math.random().toString(36).slice(2, 6)}`;
             onUpdate({ options: [...options, { id, title: `Option ${options.length + 1}` }] });
           }}
-          className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+          className="rounded p-1 text-[var(--brand-deep)] hover:bg-[var(--brand-50)]"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -968,7 +968,7 @@ function OptionsEditor({
               onClick={() => {
                 onUpdate({ options: options.filter((_, idx) => idx !== i) });
               }}
-              className="p-1 text-slate-400 hover:text-red-600"
+              className="p-1 text-[var(--ink-3)] hover:text-[var(--rose)]"
             >
               <Trash2 className="h-3 w-3" />
             </button>

@@ -191,22 +191,6 @@ export function JourneysV3() {
     fetchJourneys();
   }
 
-  const filtered = journeys.filter((j) =>
-    !search.trim() || j.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
-
-  const slotsPercent = Math.round((usage.journey_slots_used / Math.max(usage.journey_slots_limit, 1)) * 100);
-  const creditsPercent = Math.round((usage.ai_credits_used / Math.max(usage.ai_credits_limit, 1)) * 100);
-  // Bar width is clamped to 100% below so it never overflows its track —
-  // but "over limit" (used > limit, e.g. 23/5 journeys) needs a visibly
-  // different treatment than merely "near limit" (e.g. 4/5), otherwise
-  // both render as the same full amber bar and a user can't tell whether
-  // they're about to hit the cap or have already blown well past it.
-  const slotsOverLimit = usage.journey_slots_used > usage.journey_slots_limit;
-  const creditsOverLimit = usage.ai_credits_used > usage.ai_credits_limit;
-  const slotsNearLimit = !slotsOverLimit && slotsPercent >= 80;
-  const creditsNearLimit = !creditsOverLimit && creditsPercent >= 80;
-
   const filtered = journeys.filter((j) => {
     if (search.trim() && !j.name.toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (statusFilter === "live") return j.status === "active";
@@ -473,10 +457,6 @@ function RoutingPanel({ journeys, businessId }: { journeys: Journey[]; businessI
   // A journey with no name (or the default placeholder) gives the
   // router nothing to match against, so it's excluded from the count
   // the merchant sees here — same rule the router itself uses.
-  const candidates = journeys.filter(
-    (j) => j.status === "active" && j.name?.trim() && j.name.trim().toLowerCase() !== "untitled journey",
-  );
-
   const candidates = journeys.filter(
     (j) => j.status === "active" && j.name?.trim() && j.name.trim().toLowerCase() !== "untitled journey",
   );

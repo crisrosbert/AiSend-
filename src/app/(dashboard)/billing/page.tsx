@@ -40,6 +40,7 @@ import { lastNDayKeys, startOfLocalDay } from "@/lib/dashboard/date-utils";
 import { CreditsPurchaseModal } from "@/components/billing/credits-purchase-modal";
 import { isWalletModeClient } from "@/lib/billing/mode";
 import { loadRazorpayScript } from "@/lib/billing/razorpay-checkout";
+import { BillingV3 } from "@/v3/billing/billing";
 
 /* ────────────────────────────── constants ────────────────────────────── */
 
@@ -99,7 +100,7 @@ const PRICED_CATEGORIES: MessageCategory[] = ["marketing", "utility", "authentic
 
 /* ────────────────────────────── page ────────────────────────────── */
 
-export default function BillingPage() {
+function ClassicBilling() {
   const { profile } = useAuth();
   const router = useRouter();
 
@@ -756,6 +757,11 @@ export default function BillingPage() {
       />
     </div>
   );
+}
+
+/** v3 look by default. Set NEXT_PUBLIC_BILLING_V3=off to bring back the old page. */
+export default function BillingPage() {
+  return process.env.NEXT_PUBLIC_BILLING_V3 === "off" ? <ClassicBilling /> : <BillingV3 />;
 }
 
 /* ────────────────────────── sub-components ────────────────────────── */

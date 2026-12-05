@@ -69,8 +69,8 @@ export function NodeConfigDrawer({ node, open, onClose, onSave, onDelete }: Node
 
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full sm:max-w-md bg-white border-l border-[#e7ece9] overflow-y-auto">
-        <SheetHeader className="border-b border-[#e7ece9] px-6 pb-4">
+      <SheetContent side="right" className="w-full sm:max-w-md bg-white border-l border-[var(--line)] overflow-y-auto">
+        <SheetHeader className="border-b border-[var(--line)] px-6 pb-4">
           <div className="flex items-center gap-3">
             <div
               className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white"
@@ -79,10 +79,10 @@ export function NodeConfigDrawer({ node, open, onClose, onSave, onDelete }: Node
               <HeaderIcon className="size-4.5" />
             </div>
             <div className="min-w-0">
-              <SheetTitle className="text-base font-bold text-[#0c1f17]" style={{ fontFamily: "var(--font-display)" }}>
+              <SheetTitle className="text-base font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
                 Configure {meta?.label ?? "Node"}
               </SheetTitle>
-              <SheetDescription className="text-xs text-slate-500">
+              <SheetDescription className="text-xs text-[var(--ink-3)]">
                 {meta?.group} · Set up what this node does
               </SheetDescription>
             </div>
@@ -97,11 +97,11 @@ export function NodeConfigDrawer({ node, open, onClose, onSave, onDelete }: Node
           <NodeFormBody nodeType={nodeType} draft={draft} setDraft={setDraft} />
         </div>
 
-        <div className="sticky bottom-0 -mx-6 border-t border-[#e7ece9] bg-white px-6 py-3 flex items-center justify-between gap-2">
+        <div className="sticky bottom-0 -mx-6 border-t border-[var(--line)] bg-white px-6 py-3 flex items-center justify-between gap-2">
           {onDelete ? (
             <button
               onClick={remove}
-              className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
+              className="flex items-center gap-1.5 rounded-lg border border-[var(--rose-200)] bg-white px-3 py-2 text-xs font-bold text-[var(--rose)] hover:bg-[var(--rose-50)]"
             >
               <Trash2 className="size-3.5" /> Delete
             </button>
@@ -109,7 +109,7 @@ export function NodeConfigDrawer({ node, open, onClose, onSave, onDelete }: Node
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="rounded-lg border border-[#e7ece9] bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
             >
               Cancel
             </button>
@@ -169,7 +169,7 @@ function NodeFormBody({
                 />
                 <button
                   onClick={() => set("buttons", buttons.filter((_, idx) => idx !== i))}
-                  className="rounded-lg border border-[#e7ece9] p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-lg border border-[var(--line)] p-2 text-[var(--ink-3)] hover:bg-[var(--rose-50)] hover:text-[var(--rose)]"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -178,7 +178,7 @@ function NodeFormBody({
             {buttons.length < 3 && (
               <button
                 onClick={() => set("buttons", [...buttons, ""])}
-                className="flex items-center gap-1 rounded-lg border border-dashed border-[#e7ece9] px-3 py-2 text-xs font-semibold text-slate-500 hover:border-emerald-300 hover:text-emerald-700"
+                className="flex items-center gap-1 rounded-lg border border-dashed border-[var(--line)] px-3 py-2 text-xs font-semibold text-[var(--ink-3)] hover:border-[var(--brand)] hover:text-[var(--brand-deep)]"
               >
                 <Plus className="size-3" /> Add button
               </button>
@@ -243,7 +243,7 @@ function NodeFormBody({
                 />
                 <button
                   onClick={() => set("rows", rows.filter((_, idx) => idx !== i))}
-                  className="rounded-lg border border-[#e7ece9] p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded-lg border border-[var(--line)] p-2 text-[var(--ink-3)] hover:bg-[var(--rose-50)] hover:text-[var(--rose)]"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -252,13 +252,13 @@ function NodeFormBody({
             {rows.length < 10 && (
               <button
                 onClick={() => set("rows", [...rows, ""])}
-                className="flex items-center gap-1 rounded-lg border border-dashed border-[#e7ece9] px-3 py-2 text-xs font-semibold text-slate-500 hover:border-emerald-300 hover:text-emerald-700"
+                className="flex items-center gap-1 rounded-lg border border-dashed border-[var(--line)] px-3 py-2 text-xs font-semibold text-[var(--ink-3)] hover:border-[var(--brand)] hover:text-[var(--brand-deep)]"
               >
                 <Plus className="size-3" /> Add option
               </button>
             )}
             {rows.length === 0 && (
-              <p className="text-[11px] text-amber-600">Without at least one option, this sends as a plain text message instead of a list.</p>
+              <p className="text-[11px] text-[var(--amber)]">Without at least one option, this sends as a plain text message instead of a list.</p>
             )}
           </div>
         </Field>
@@ -351,7 +351,7 @@ function NodeFormBody({
           ]} />
         </Field>
         <Field label="Compare value"><input value={draft.value ?? ""} onChange={(e) => set("value", e.target.value)} className={inputCls} /></Field>
-        <p className="text-[11px] text-slate-400">This node has two output handles: Yes (right) and No (down). Connect each branch.</p>
+        <p className="text-[11px] text-[var(--ink-3)]">This node has two output handles: Yes (right) and No (down). Connect each branch.</p>
       </>
     );
   }
@@ -376,7 +376,7 @@ function NodeFormBody({
             className={`${inputCls} font-mono text-xs`}
           />
         </Field>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-[var(--ink-3)]">
           This URL gets called for every contact who reaches this step. Saved action templates from the Actions tab are a future shortcut here — for now, paste the endpoint directly.
         </p>
       </>
@@ -407,12 +407,12 @@ function NodeFormBody({
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#e7ece9] bg-white p-2.5 text-sm text-[#0c1f17] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
+  "w-full rounded-lg border border-[var(--line)] bg-white p-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-200)]";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-bold text-slate-600">{label}</label>
+      <label className="text-xs font-bold text-[var(--ink-2)]">{label}</label>
       {children}
     </div>
   );
@@ -433,7 +433,7 @@ function Picker({
 }) {
   return (
     <Select value={value} onValueChange={(v) => v && onChange(v)}>
-      <SelectTrigger className="w-full rounded-lg border border-[#e7ece9] bg-white p-2.5 h-auto text-sm text-[#0c1f17] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+      <SelectTrigger className="w-full rounded-lg border border-[var(--line)] bg-white p-2.5 h-auto text-sm text-[var(--ink)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-200)]">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

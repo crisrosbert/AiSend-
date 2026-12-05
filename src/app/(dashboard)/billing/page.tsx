@@ -38,6 +38,7 @@ import {
 } from "@/lib/billing/usage";
 import { lastNDayKeys, startOfLocalDay } from "@/lib/dashboard/date-utils";
 import { CreditsPurchaseModal } from "@/components/billing/credits-purchase-modal";
+import { isWalletModeClient } from "@/lib/billing/mode";
 import { loadRazorpayScript } from "@/lib/billing/razorpay-checkout";
 
 /* ────────────────────────────── constants ────────────────────────────── */
@@ -368,20 +369,22 @@ export default function BillingPage() {
       <header className="bl-head">
         <div>
           <h1>Billing &amp; Usage</h1>
-          <p>Your plan, your credit balance, and exactly where it goes.</p>
+          <p>{isWalletModeClient() ? "Your plan, your credit balance, and exactly where it goes." : "Your plan and usage. WhatsApp message charges are billed by Meta to the payment method on your WhatsApp Business account."}</p>
         </div>
         <div className="bl-head-actions">
           <button className="bl-btn bl-btn-ghost" onClick={exportCsv}>
             <Download size={14} /> Export report
           </button>
-          <button className="bl-btn bl-btn-primary" onClick={() => setTopUp({ open: true })}>
-            <Wallet size={14} /> Add credits
-          </button>
+          {isWalletModeClient() && (
+            <button className="bl-btn bl-btn-primary" onClick={() => setTopUp({ open: true })}>
+              <Wallet size={14} /> Add credits
+            </button>
+          )}
         </div>
       </header>
 
       {/* ── Balance warning ────────────────────────────────── */}
-      {lowBalance && (
+      {isWalletModeClient() && lowBalance && (
         <div className={`bl-alert ${balance <= 0 ? "critical" : ""}`}>
           <AlertTriangle size={17} />
           <div>
@@ -412,7 +415,7 @@ export default function BillingPage() {
           counts={usageCounts}
         />
 
-        <article className="bl-card bl-wallet">
+        <article className="bl-card bl-wallet" hidden={!isWalletModeClient()}>
           <div className="bl-card-head">
             <span className="bl-eyebrow"><Wallet size={13} /> Credit wallet</span>
             {daysOfCredit !== null && (
@@ -546,7 +549,7 @@ export default function BillingPage() {
         <div className="bl-plans-head">
           <div>
             <h2>Plans</h2>
-            <p>Subscription covers the platform. Messages are billed from your credit wallet.</p>
+            <p>{isWalletModeClient() ? "Subscription covers the platform. Messages are billed from your credit wallet." : "Subscription covers the platform. WhatsApp messages are billed by Meta to your payment method."}</p>
           </div>
           <div className="bl-cycle">
             <button className={cycle === "monthly" ? "active" : ""} onClick={() => setCycle("monthly")}>
@@ -618,7 +621,7 @@ export default function BillingPage() {
         </div>
 
         <p className="bl-assurance">
-          <ShieldCheck size={14} /> Change or cancel any time. Unused wallet credit stays yours.
+          <ShieldCheck size={14} /> Change or cancel any time.{isWalletModeClient() ? " Unused wallet credit stays yours." : ""}
         </p>
       </section>
 
@@ -731,10 +734,9 @@ export default function BillingPage() {
         <div>
           <h3>How billing works here</h3>
           <p>
-            You pay for the platform monthly or yearly, and for conversations as you
-            use them. Every message we send on your behalf is debited from your wallet
-            at the rate shown above, and written to the activity ledger the moment it
-            leaves — so the number on this page is always the number you were charged.
+            {isWalletModeClient()
+              ? "You pay for the platform monthly or yearly, and for conversations as you use them. Every message we send on your behalf is debited from your wallet at the rate shown above, and written to the activity ledger the moment it leaves — so the number on this page is always the number you were charged."
+              : "You pay PerfChat for the platform monthly or yearly. WhatsApp message charges are billed by Meta directly to the payment method on your WhatsApp Business account. Add or change it in WhatsApp Manager > Overview > Add payment method."}
           </p>
         </div>
         <Link className="bl-btn bl-btn-outline" href="/settings">

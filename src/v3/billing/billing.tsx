@@ -1,23 +1,28 @@
 "use client";
 
 // src/v3/billing/billing.tsx
-// Billing & Usage, v3 look (design/perfchat-ui-v3/billing.html).
+// Billing, v3 look (design/perfchat-ui-v3/billing.html).
 //
 // Same data and same payment logic as the old page (organizations row,
 // subscription_payments, wallet_transactions, /api/billing/subscribe + verify).
-// The look and the layout are new.
+// New: dark plan card, plan cards, usage (AI agents and chatbots that are live),
+// invoices, free tools and add-ons, confetti when a plan becomes active.
 //
 // Two billing modes (src/lib/billing/mode.ts):
-//   meta_direct  Meta bills the customer for WhatsApp messages. No wallet,
-//                no top-ups. The page shows Plan, Meta billing and Invoices.
-//   wallet       Prepaid credit wallet (BSP). Adds the Wallet and usage tab.
+//   meta_direct  Meta bills the customer for WhatsApp messages. No wallet.
+//   wallet       Prepaid credit wallet (BSP). Adds the wallet card and the
+//                "Wallet and usage" section.
+//
+// Add-ons (addons.ts) are display only for now: checkout is not built, so their
+// buttons say "Coming soon". Prices there are placeholders.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { ArrowUpRight, Download, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Download, Loader2, ShieldCheck } from "lucide-react";
 import { PageHead } from "@/components/ui/page-head";
 import { PLANS, CREDIT_PACKS, getPlan } from "@/lib/billing/plans";
 import { MESSAGE_PRICE_INR, type MessageCategory } from "@/lib/billing/credits";
@@ -31,6 +36,7 @@ import { lastNDayKeys, startOfLocalDay } from "@/lib/dashboard/date-utils";
 import { CreditsPurchaseModal } from "@/components/billing/credits-purchase-modal";
 import { isWalletModeClient, META_PAYMENT_METHOD_HELP_URL } from "@/lib/billing/mode";
 import { loadRazorpayScript } from "@/lib/billing/razorpay-checkout";
+import { ADDONS, FREE_TOOLS, addonPrice } from "./addons";
 import "@/v3/shared/shared-v3.css";
 import "./billing.css";
 
@@ -51,10 +57,15 @@ interface Invoice {
   period_end: string | null;
   created_at: string;
 }
-type Tab = "plans" | "usage" | "invoices";
+/** What is switched on right now, read from the user's own rows. */
+interface Live {
+  shopAgent: boolean;
+  websiteAgents: number;
+  aiCampaigns: number;
+  chatFlows: number;
+}
 
 const RANGES = [7, 30, 90] as const;
-const WHATSAPP_MANAGER_URL = "https://business.facebook.com/wa/manage/home/";
 
 const CATEGORY_META: Record<UsageCategory, { label: string; color: string; blurb: string }> = {
   marketing: { label: "Marketing", color: "var(--violet)", blurb: "Promotions, offers and re-engagement" },
@@ -80,20 +91,21 @@ export function BillingV3() {
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [counts, setCounts] = useState<{ contacts: number; campaigns: number } | null>(null);
+  const [live, setLive] = useState<Live>({ shopAgent: false, websiteAgents: 0, aiCampaigns: 0, chatFlows: 0 });
 
   const [loading, setLoading] = useState(true);
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<Tab>("plans");
   const [rangeDays, setRangeDays] = useState<number>(30);
   const [muted, setMuted] = useState<UsageCategory[]>([]);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
   const [topUp, setTopUp] = useState<{ open: boolean; amount?: number }>({ open: false });
+  const confettiRef = useRef<HTMLCanvasElement | null>(null);
 
   const orgId = profile?.org_id ?? null;
 
-  /* ── data (same queries as the old page) ── */
+  /* ── data ── */
 
   const loadAccount = useCallback(async () => {
     if (!orgId) { setLoading(false); return; }
@@ -116,6 +128,29 @@ export function BillingV3() {
       .order("created_at", { ascending: false })
       .limit(12);
     if (!invoiceRes.error && invoiceRes.data) setInvoices(invoiceRes.data as Invoice[]);
+
+    // What is live. Each query is optional: if a table is missing or the read
+    // fails, that item simply counts as 0 instead of breaking the page.
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (uid) {
+        const [shop, web, camps, flows] = await Promise.all([
+          supabase.from("ai_agent_configs").select("is_enabled").eq("user_id", uid).maybeSingle(),
+          supabase.from("agents").select("id", { count: "exact", head: true }).eq("tenant_id", uid).eq("is_active", true),
+          supabase.from("campaign_agents").select("id", { count: "exact", head: true }).eq("status", "running"),
+          supabase.from("journeys").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("status", "active"),
+        ]);
+        setLive({
+          shopAgent: Boolean(shop.data?.is_enabled),
+          websiteAgents: web.count ?? 0,
+          aiCampaigns: camps.count ?? 0,
+          chatFlows: flows.count ?? 0,
+        });
+      }
+    } catch (err) {
+      console.error("[billing] live counts failed:", err);
+    }
 
     setLoading(false);
   }, [orgId]);
@@ -150,7 +185,17 @@ export function BillingV3() {
 
   const plan = getPlan(org?.plan_id);
   const balance = Number(org?.credit_balance ?? 0);
+  const price = cycle === "monthly" ? plan.priceMonthly : plan.priceYearly;
+  const animatedPrice = useCountUp(price);
   const dayKeys = useMemo(() => lastNDayKeys(rangeDays), [rangeDays]);
+
+  const aiAgentsLive = (live.shopAgent ? 1 : 0) + live.websiteAgents + (live.aiCampaigns > 0 ? 1 : 0);
+  const liveNames = [
+    live.shopAgent ? "Shop Agent" : null,
+    live.websiteAgents > 0 ? `Website chat agent${live.websiteAgents > 1 ? "s" : ""}` : null,
+    live.aiCampaigns > 0 ? "AI Campaigns" : null,
+    live.chatFlows > 0 ? `Chat Flows (${live.chatFlows})` : null,
+  ].filter(Boolean) as string[];
 
   const windowEntries = useMemo(() => {
     const from = startOfLocalDay();
@@ -182,6 +227,43 @@ export function BillingV3() {
     setMuted((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
 
   /* ── actions (payment logic copied unchanged from the old page) ── */
+
+  const fireConfetti = () => {
+    const canvas = confettiRef.current;
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#008069", "#25D366", "#2B66B8", "#6A4FA3", "#B07800", "#C2362B"];
+    const bits = Array.from({ length: 110 }, () => ({
+      x: canvas.width / 2 + (Math.random() - 0.5) * 240,
+      y: canvas.height * 0.28,
+      vx: (Math.random() - 0.5) * 11,
+      vy: -Math.random() * 9 - 3,
+      r: Math.random() * 5 + 3,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      a: Math.random() * 6,
+    }));
+    const t0 = performance.now();
+    const frame = (t: number) => {
+      const dt = t - t0;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of bits) {
+        b.vy += 0.28; b.x += b.vx; b.y += b.vy; b.a += 0.2;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.a);
+        ctx.fillStyle = b.c;
+        ctx.globalAlpha = Math.max(0, 1 - dt / 1900);
+        ctx.fillRect(-b.r, -b.r / 2, b.r * 2, b.r);
+        ctx.restore();
+      }
+      if (dt < 1900) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    requestAnimationFrame(frame);
+  };
 
   const choosePlan = async (planId: string) => {
     setBusyPlan(planId);
@@ -230,12 +312,13 @@ export function BillingV3() {
           const vd = await v.json();
           if (v.ok) {
             toast.success(`${data.plan.name} is active`);
+            fireConfetti();
             await loadAccount();
-            // Pause so Razorpay's modal finishes closing and the toast can be read.
+            // Pause so Razorpay's modal finishes closing, the confetti plays and the toast can be read.
             setTimeout(() => {
               router.push("/dashboard");
               router.refresh();
-            }, 1200);
+            }, 2200);
           } else {
             // The money may have been taken. Never say "payment failed" here.
             toast.error(vd.error || "We couldn't confirm that payment. Contact support.");
@@ -273,162 +356,201 @@ export function BillingV3() {
     );
   }
 
-  const price = cycle === "monthly" ? plan.priceMonthly : plan.priceYearly;
   const active = (org?.plan_status ?? "active") === "active";
-  const tabs: { id: Tab; label: string; n?: number }[] = [
-    { id: "plans", label: "Plans" },
-    ...(walletMode ? [{ id: "usage" as Tab, label: "Wallet and usage" }] : []),
-    { id: "invoices", label: "Invoices", n: invoices.length },
-  ];
+  const whole = Math.floor(animatedPrice);
+  const dec = (animatedPrice - whole).toFixed(2).slice(1);
+  const renews = org?.plan_renews_at
+    ? new Date(org.plan_renews_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+  const yearly = cycle === "yearly";
 
   return (
     <div className="bl3">
+      <canvas id="bl3-conf" ref={confettiRef} aria-hidden="true" />
+
       <PageHead
         title="Billing"
         subtitle={walletMode
           ? "Your plan, wallet credits, usage and invoices in one place."
-          : "Your plan and invoices. WhatsApp message charges are billed by Meta to the payment method on your WhatsApp Business account."}
-        actions={walletMode ? (
-          <>
-            <button type="button" className="bl3-btn" onClick={exportCsv}><Download size={14} /> Export report</button>
-            <button type="button" className="bl3-btn solid" onClick={() => setTopUp({ open: true })}>＋ Add credits</button>
-          </>
-        ) : undefined}
-      />
-
-      {/* ── summary ── */}
-      <div className="bl3-sum v3-rise">
-        <section className="bl3-box bl3-plan" aria-label="Current plan">
-          <div className="k"><span>Current plan</span><span className={`v3-chip ${active ? "ok" : "wait"}`}>{active ? "Active" : org?.plan_status}</span></div>
-          <div className="big">{plan.name} <small>{price > 0 ? `₹${price.toLocaleString("en-IN")} / ${cycle === "monthly" ? "month" : "year"}` : "Free"}</small></div>
-          <div className="sub">
-            {org?.plan_renews_at
-              ? `Renews on ${new Date(org.plan_renews_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`
-              : "No renewal scheduled. Upgrade whenever you are ready."}
-          </div>
-          <div className="row"><button type="button" className="bl3-btn solid sm" onClick={() => setTab("plans")}>Compare plans</button></div>
-        </section>
-
-        {walletMode ? (
-          <section className="bl3-box bl3-wal" aria-label="Wallet">
-            <div className="k"><span>Wallet balance</span>{daysOfCredit !== null && <span className="muted">≈ {daysOfCredit} days left</span>}</div>
-            <div className="big num">{formatINR(balance, 2)}</div>
-            <div className="sub">{dailyBurn > 0 ? `At ${formatINR(dailyBurn, 0)} per day` : "Prepaid. Covers WhatsApp message fees."}</div>
-            <div className="row"><button type="button" className="bl3-btn solid sm" onClick={() => setTopUp({ open: true })}>＋ Add credits</button></div>
-          </section>
-        ) : (
-          <section className="bl3-box bl3-wal" aria-label="Message billing">
-            <div className="k"><span>WhatsApp message billing</span><span className="v3-chip info">Billed by Meta</span></div>
-            <div className="big" style={{ fontSize: 20 }}>Paid to Meta directly</div>
-            <div className="sub">Meta charges the payment method on your WhatsApp Business account. PerfChat does not add a fee on messages.</div>
-            <div className="row">
-              <a className="bl3-btn sm" href={WHATSAPP_MANAGER_URL} target="_blank" rel="noopener noreferrer">Open WhatsApp Manager <ExternalLink size={12} /></a>
-              <a className="bl3-btn sm" href={META_PAYMENT_METHOD_HELP_URL} target="_blank" rel="noopener noreferrer">How to add a payment method</a>
-            </div>
-          </section>
-        )}
-
-        {walletMode ? (
-          <section className="bl3-box" aria-label="Spend">
-            <div className="k">
-              <span>Spent, last {rangeDays} days</span>
-              {spendDelta !== null && <span className={spendDelta > 0 ? "bl3-neg" : "bl3-pos"}>{spendDelta > 0 ? "▲" : "▼"} {Math.abs(spendDelta)}%</span>}
-            </div>
-            <div className="big num">{formatINR(summary.totalSpend)}</div>
-            <div className="sub">{spendDelta === null ? "No comparable period yet. This is your baseline." : `vs ${formatINR(previousSpend)} in the previous ${rangeDays} days`}</div>
-          </section>
-        ) : (
-          <section className="bl3-box" aria-label="Usage this month">
-            <div className="k"><span>Campaigns this month</span></div>
-            <div className="big num">{formatCount(counts?.campaigns ?? 0)}<small> / {formatLimit(plan.limits.broadcastsPerMonth)}</small></div>
-            <Meter used={counts?.campaigns ?? 0} limit={plan.limits.broadcastsPerMonth} />
-            <div className="sub">Resets on the 1st of every month.</div>
-          </section>
-        )}
-      </div>
-
-      {/* ── tabs ── */}
-      <div className="bl3-tabs v3-pills" role="tablist" aria-label="Billing sections">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}{t.n ? <b>{t.n}</b> : null}
-          </button>
-        ))}
-      </div>
-
-      {/* ── PLANS ── */}
-      {tab === "plans" && (
-        <div className="v3-rise">
-          <div className="bl3-tg">
+          : "Your plan, usage and invoices. WhatsApp message charges are billed by Meta to your own payment method."}
+        actions={
+          <div className="bl3-tgl">
+            <span className="bl3-save">2 months free on yearly</span>
             <div className="bl3-seg" role="group" aria-label="Billing period">
               <button type="button" aria-pressed={cycle === "monthly"} onClick={() => setCycle("monthly")}>Monthly</button>
               <button type="button" aria-pressed={cycle === "yearly"} onClick={() => setCycle("yearly")}>Yearly</button>
             </div>
-            <span className="bl3-save">2 months free on yearly</span>
           </div>
+        }
+      />
 
-          <div className="bl3-plans">
-            {PLANS.map((option) => {
-              const isCurrent = plan.id === option.id;
-              const p = cycle === "monthly" ? option.priceMonthly : option.priceYearly;
-              const saving = option.priceMonthly > 0
-                ? Math.round((1 - option.priceYearly / (option.priceMonthly * 12)) * 100) : 0;
-              return (
-                <article key={option.id} className={`bl3-pc${isCurrent ? " cur" : ""}`} aria-label={`${option.name} plan`}>
-                  {isCurrent ? <span className="tag cur">Your plan</span> : option.popular ? <span className="tag">Most popular</span> : null}
-                  <h3>{option.name}</h3>
-                  <div className="tl">{option.tagline}</div>
-                  <div className="bl3-price num">{p === 0 ? "₹0" : `₹${p.toLocaleString("en-IN")}`} <small>{p === 0 ? "" : `/ ${cycle === "monthly" ? "month" : "year"}`}</small></div>
-                  <div className="bl3-sub">{p === 0 ? "Free forever" : cycle === "yearly" && saving > 0 ? `Save ${saving}% vs monthly` : "Billed monthly"}</div>
-                  <ul>{option.features.map((f) => <li key={f}>{wording(f)}</li>)}</ul>
-                  <div className="bl3-lim">
-                    <span>{formatLimit(option.limits.contacts)} contacts</span>
-                    <span>{formatLimit(option.limits.teamMembers)} seats</span>
-                    <span>{formatLimit(option.limits.automations)} automations</span>
+      {/* ── hero + billing explainer / wallet ── */}
+      <div className="bl3-top v3-rise">
+        <section className="bl3-hero" aria-label="Current plan">
+          <div className="k"><span>Current plan · {plan.name}</span><span className="bl3-pill">{active ? "Active" : org?.plan_status}</span></div>
+          <div className="bl3-big num">{price > 0 ? <>₹{whole.toLocaleString("en-IN")}<span className="dec">{dec}</span></> : "Free"}</div>
+          <div className="bl3-per">
+            {price > 0 ? `per ${yearly ? "year" : "month"}${renews ? `, renews ${renews}` : ""}` : "No renewal scheduled. Upgrade whenever you are ready."}
+          </div>
+          <div className="bl3-mini">
+            <div><span>Next invoice</span><b>{renews && price > 0 ? renews : "None"}</b></div>
+            <div>
+              <span>AI agents live</span><b>{aiAgentsLive}</b>
+              <div className="bar"><i style={{ width: `${Math.min(100, aiAgentsLive * 25)}%` }} /></div>
+            </div>
+          </div>
+          <div className="bl3-meta">
+            <i>BOT</i>
+            <div>
+              <b>Chatbots live: {live.chatFlows}</b>
+              <small>{liveNames.length ? liveNames.join(", ") : "Nothing is switched on yet. Turn on an agent or a chat flow."}</small>
+            </div>
+            <Link className="bl3-hbtn" href="/ai-agent">Manage agents</Link>
+          </div>
+        </section>
+
+        {walletMode ? (
+          <section className="bl3-bill" aria-label="Wallet">
+            <h2>Wallet</h2>
+            <div className="bl3-wbal num">{formatINR(balance, 2)}</div>
+            <div className="muted">{dailyBurn > 0 ? `At ${formatINR(dailyBurn, 0)} per day${daysOfCredit !== null ? `, about ${daysOfCredit} days left` : ""}` : "Prepaid. Covers WhatsApp message fees. Never expires."}</div>
+            <div className="row">
+              <button type="button" className="bl3-btn solid" onClick={() => setTopUp({ open: true })}>＋ Add credits</button>
+              <button type="button" className="bl3-btn" onClick={exportCsv}><Download size={14} /> Export report</button>
+            </div>
+          </section>
+        ) : (
+          <section className="bl3-bill" aria-label="How billing works">
+            <h2>How billing works</h2>
+            <ul className="bl3-steps">
+              <li><span>You pay PerfChat for the platform, monthly or yearly, through Razorpay.</span></li>
+              <li><span>In WhatsApp Manager, open Overview and choose Add payment method.</span></li>
+              <li><span>Meta charges that payment method for message fees and sends you its own invoice.</span></li>
+            </ul>
+            <div className="row">
+              <a className="bl3-btn sm" href={META_PAYMENT_METHOD_HELP_URL} target="_blank" rel="noopener noreferrer">Payment method help</a>
+              <a className="bl3-btn sm" href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener noreferrer">Open WhatsApp Manager</a>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* ── plans ── */}
+      <div className="bl3-plans v3-rise" id="plans">
+        {PLANS.map((option) => {
+          const isCurrent = plan.id === option.id;
+          const p = yearly ? option.priceYearly : option.priceMonthly;
+          const up = PLANS.findIndex((x) => x.id === option.id) > PLANS.findIndex((x) => x.id === plan.id);
+          const sub = p === 0 ? "Free forever" : yearly ? `${formatINR(option.priceYearly / 12, 0)} a month, billed yearly` : "Billed monthly";
+          return (
+            <article key={option.id} className={`bl3-pc${isCurrent ? " cur" : ""}`} aria-label={`${option.name} plan`}>
+              {isCurrent ? <span className="tag cur">Your plan</span> : option.popular ? <span className="tag pop">Most popular</span> : null}
+              <h3>{option.name}</h3>
+              <div className="tl">{option.tagline}</div>
+              <div className="bl3-price num">{p === 0 ? "₹0" : `₹${p.toLocaleString("en-IN")}`} <small>{p === 0 ? "" : `/ ${yearly ? "year" : "month"}`}</small></div>
+              <div className="bl3-sub">{sub}</div>
+              <ul>{option.features.map((f) => <li key={f}>{wording(f)}</li>)}</ul>
+              <button
+                type="button"
+                className={`bl3-cta${up && !isCurrent ? " solid" : ""}`}
+                disabled={isCurrent || busyPlan === option.id}
+                onClick={() => choosePlan(option.id)}
+              >
+                {busyPlan === option.id ? <><Loader2 size={14} className="bl3-spin" /> Working…</>
+                  : isCurrent ? "Your current plan"
+                  : p === 0 ? "Switch to Free"
+                  : <>{up ? "Upgrade to" : "Move to"} {option.name} <ArrowUpRight size={14} /></>}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      <p className="bl3-note"><ShieldCheck size={14} /> Secure checkout by Razorpay. Plan changes apply right away. Change or cancel any time.{walletMode ? " Unused wallet credit stays yours." : ""}</p>
+
+      {/* ── usage + invoices ── */}
+      <div className="bl3-2">
+        <section className="bl3-card" aria-label="Plan usage">
+          <div className="bl3-hd"><h2>Usage on {plan.name}</h2><span>Campaigns reset on the 1st</span></div>
+          <div className="bl3-u">
+            <div className="t"><span>AI agents live</span><b>{aiAgentsLive}</b></div>
+            <div className="bl3-hint">{[live.shopAgent && "Shop Agent", live.websiteAgents > 0 && `Website chat agents (${live.websiteAgents})`, live.aiCampaigns > 0 && "AI Campaigns"].filter(Boolean).join(", ") || "None switched on"}</div>
+          </div>
+          <div className="bl3-u">
+            <div className="t"><span>Chatbots live</span><b>{live.chatFlows}</b></div>
+            <div className="bl3-hint">{live.chatFlows > 0 ? "Active chat flows" : "No chat flow is active"}</div>
+          </div>
+          {counts && (
+            <div className="bl3-u">
+              <div className="t"><span>Campaigns this month</span><b>{formatCount(counts.campaigns)}{plan.limits.broadcastsPerMonth < 0 ? " · no limit" : ` / ${formatLimit(plan.limits.broadcastsPerMonth)}`}</b></div>
+              <Meter used={counts.campaigns} limit={plan.limits.broadcastsPerMonth} />
+            </div>
+          )}
+        </section>
+
+        <section className="bl3-card" aria-label="Invoices">
+          <div className="bl3-hd"><h2>Invoices</h2><span>{invoices.length} on file</span></div>
+          {invoices.length === 0 ? (
+            <div className="v3-empty">No invoices yet. Subscription charges appear here once you move to a paid plan.</div>
+          ) : (
+            <div>
+              {invoices.map((inv) => (
+                <div key={inv.id} className="bl3-inv">
+                  <div className="d">
+                    <b>{getPlan(inv.plan_id).name} plan</b>
+                    <small>{inv.period_start ? `${shortDate(inv.period_start)} – ${shortDate(inv.period_end)}` : shortDate(inv.created_at)}</small>
                   </div>
-                  <button
-                    type="button"
-                    className={`bl3-btn full${option.popular && !isCurrent ? " solid" : ""}`}
-                    disabled={isCurrent || busyPlan === option.id}
-                    onClick={() => choosePlan(option.id)}
-                  >
-                    {busyPlan === option.id ? <><Loader2 size={14} className="bl3-spin" /> Working…</>
-                      : isCurrent ? "Your current plan"
-                      : p === 0 ? "Switch to Free"
-                      : <>Choose {option.name} <ArrowUpRight size={14} /></>}
-                  </button>
-                </article>
+                  <span className={`bl3-chip ${inv.status === "paid" ? "ok" : "bad"}`}>{inv.status}</span>
+                  <span className="a">{formatINR(Number(inv.amount) || 0, 0)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="bl3-fn" style={{ color: "var(--ink-3)" }}>Amounts include applicable taxes.{walletMode ? "" : " Message charges are invoiced by Meta, not by PerfChat."}</div>
+        </section>
+      </div>
+
+      {/* ── free tools + add-ons ── */}
+      <div className="bl3-flows">
+        <section className="bl3-fc violet" aria-label="Free tools">
+          <div className="hd">
+            <div><h2>Free tools</h2><div className="sb">No login needed. Use them as much as you like.</div></div>
+            <span className="bl3-tot">{FREE_TOOLS.length} tools, all free</span>
+          </div>
+          <div className="bl3-add bl3-tools">
+            {FREE_TOOLS.map((t) => (
+              <div key={t.slug} className="bl3-ad">
+                <div className="d"><b>{t.name}</b><small>{t.blurb}</small></div>
+                <div className="pr">Free</div>
+                <Link className="bl3-pay solid" href={`/tools/${t.slug}`} target="_blank" rel="noopener noreferrer">Open</Link>
+              </div>
+            ))}
+          </div>
+          <Link className="bl3-pay solid bl3-wide" href="/tools" target="_blank" rel="noopener noreferrer">Open all free tools</Link>
+        </section>
+
+        <section className="bl3-fc green" aria-label="Add-ons">
+          <div className="hd">
+            <div><h2>Add-ons</h2><div className="sb">Add only what you need on top of your plan. Cancel any time.</div></div>
+            <span className="bl3-tot">per {yearly ? "year" : "month"}</span>
+          </div>
+          <div className="bl3-add">
+            {ADDONS.map((a) => {
+              const p = addonPrice(a, yearly);
+              return (
+                <div key={a.id} className="bl3-ad">
+                  <div className="d"><b>{a.name}</b><small>{a.blurb}</small></div>
+                  <div className="pr num">₹{p.toLocaleString("en-IN")}<small>/{yearly ? "yr" : "mo"}</small></div>
+                  <button type="button" className="bl3-pay" disabled title="Add-on checkout is not live yet">Coming soon</button>
+                </div>
               );
             })}
           </div>
+          <div className="bl3-fn">AI add-ons include a fair-use limit. Prices exclude GST.</div>
+        </section>
+      </div>
 
-          <p className="bl3-note"><ShieldCheck size={14} /> Secure checkout by Razorpay. Change or cancel any time.{walletMode ? " Unused wallet credit stays yours." : ""}</p>
-
-          {counts && (
-            <>
-              <div className="bl3-st"><h2>Plan usage</h2><span className="muted">{plan.name} limits</span></div>
-              <section className="v3-card"><div className="bl3-use">
-                <div><span>Contacts</span><b className="num">{formatCount(counts.contacts)}{plan.limits.contacts < 0 ? "" : ` / ${formatLimit(plan.limits.contacts)}`}</b><Meter used={counts.contacts} limit={plan.limits.contacts} /></div>
-                <div><span>Campaigns this month</span><b className="num">{formatCount(counts.campaigns)}{plan.limits.broadcastsPerMonth < 0 ? "" : ` / ${formatLimit(plan.limits.broadcastsPerMonth)}`}</b><Meter used={counts.campaigns} limit={plan.limits.broadcastsPerMonth} /></div>
-              </div></section>
-            </>
-          )}
-
-          {!walletMode && (
-            <section className="v3-card bl3-how">
-              <div className="v3-hd"><h2>How billing works</h2></div>
-              <p>
-                You pay PerfChat for the platform, monthly or yearly. WhatsApp message charges are billed by Meta directly to the
-                payment method on your WhatsApp Business account. To add or change it, open WhatsApp Manager, go to Overview and
-                choose Add payment method.
-              </p>
-            </section>
-          )}
-        </div>
-      )}
-
-      {/* ── WALLET AND USAGE (wallet mode only) ── */}
-      {tab === "usage" && walletMode && (
+      {/* ── wallet and usage (wallet mode only) ── */}
+      {walletMode && (
         <div className="v3-rise">
           {lowBalance && (
             <div className={`bl3-alert${balance <= 0 ? " crit" : ""}`}>
@@ -462,6 +584,7 @@ export function BillingV3() {
           <section className="v3-card" style={{ marginTop: 16 }}>
             <div className="v3-hd">
               <h2>Where your credits went</h2>
+              {spendDelta !== null && <span className={spendDelta > 0 ? "bl3-neg" : "bl3-pos"}>{spendDelta > 0 ? "▲" : "▼"} {Math.abs(spendDelta)}% vs previous</span>}
               <div className="v3-pills">
                 {RANGES.map((d) => <button key={d} type="button" aria-pressed={rangeDays === d} onClick={() => setRangeDays(d)}>{d} days</button>)}
               </div>
@@ -513,33 +636,6 @@ export function BillingV3() {
         </div>
       )}
 
-      {/* ── INVOICES ── */}
-      {tab === "invoices" && (
-        <div className="v3-rise">
-          <section className="v3-card">
-            <div className="v3-hd"><h2>Subscription invoices</h2><span className="muted">{invoices.length} on file</span></div>
-            {invoices.length === 0 ? (
-              <div className="v3-empty">No invoices yet. Subscription charges appear here once you move to a paid plan.</div>
-            ) : (
-              <div className="v3-scroll"><table className="v3-table">
-                <thead><tr><th>Plan</th><th>Period</th><th className="r">Amount</th><th>Status</th></tr></thead>
-                <tbody>
-                  {invoices.map((inv) => (
-                    <tr key={inv.id}>
-                      <td><b>{getPlan(inv.plan_id).name}</b></td>
-                      <td className="v3-sub">{inv.period_start ? `${shortDate(inv.period_start)} – ${shortDate(inv.period_end)}` : shortDate(inv.created_at)}</td>
-                      <td className="r num">{formatINR(Number(inv.amount) || 0, 0)}</td>
-                      <td><span className={`v3-chip ${inv.status === "paid" ? "ok" : "wait"}`}>{inv.status}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table></div>
-            )}
-          </section>
-          <p className="bl3-note">Amounts include applicable taxes. Message charges, if any, are invoiced by Meta, not by PerfChat.</p>
-        </div>
-      )}
-
       {walletMode && (
         <CreditsPurchaseModal
           open={topUp.open}
@@ -558,12 +654,39 @@ export function BillingV3() {
 
 /* ────────────────────────── sub-components ────────────────────────── */
 
+/** Smoothly counts to `target` (skipped when the user prefers reduced motion). */
+function useCountUp(target: number): number {
+  const [value, setValue] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      from.current = target;
+      return;
+    }
+    const start = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 700);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setValue(start + (target - start) * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else from.current = target;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return value;
+}
+
 function Meter({ used, limit }: { used: number; limit: number }) {
   const unlimited = limit < 0;
   const state = meterState(used, limit);
+  const color = unlimited ? "var(--brand-200)" : state === "over" ? "var(--rose)" : state === "near" ? "var(--amber)" : "var(--brand)";
   return (
-    <div className={`bl3-bar ${state !== "ok" ? state : ""}`} aria-hidden="true">
-      <i style={{ width: unlimited ? "100%" : `${meterPercent(used, limit)}%`, opacity: unlimited ? 0.35 : 1 }} />
+    <div className="bl3-bar" aria-hidden="true">
+      <i style={{ width: unlimited ? "100%" : `${meterPercent(used, limit)}%`, background: color }} />
     </div>
   );
 }

@@ -57,6 +57,13 @@ interface Invoice {
   period_end: string | null;
   created_at: string;
 }
+/** An add-on this org has paid for and that has not ended yet. */
+interface OwnedAddon {
+  addon_id: string;
+  status: string;
+  period_end: string;
+  cancel_at_period_end: boolean;
+}
 /** What is switched on right now, read from the user's own rows. */
 interface Live {
   shopAgent: boolean;
@@ -93,6 +100,9 @@ export function BillingV3() {
   const [counts, setCounts] = useState<{ contacts: number; campaigns: number } | null>(null);
   const [live, setLive] = useState<Live>({ shopAgent: false, websiteAgents: 0, aiCampaigns: 0, chatFlows: 0 });
 
+  const [owned, setOwned] = useState<Record<string, OwnedAddon>>({});
+  const [busyAddon, setBusyAddon] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [ledgerLoading, setLedgerLoading] = useState(false);
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
@@ -128,6 +138,20 @@ export function BillingV3() {
       .order("created_at", { ascending: false })
       .limit(12);
     if (!invoiceRes.error && invoiceRes.data) setInvoices(invoiceRes.data as Invoice[]);
+
+    // Add-ons this org has paid for. Optional: if the org_addons table does not
+    // exist yet (migration not run) the list is simply empty.
+    const addonRes = await supabase
+      .from("org_addons")
+      .select("addon_id, status, period_end, cancel_at_period_end")
+      .eq("org_id", orgId);
+    if (!addonRes.error && addonRes.data) {
+      const map: Record<string, OwnedAddon> = {};
+      for (const row of addonRes.data as OwnedAddon[]) {
+        if (row.status === "active" && new Date(row.period_end) > new Date()) map[row.addon_id] = row;
+      }
+      setOwned(map);
+    }
 
     // What is live. Each query is optional: if a table is missing or the read
     // fails, that item simply counts as 0 instead of breaking the page.
@@ -331,6 +355,84 @@ export function BillingV3() {
       toast.error(err instanceof Error ? err.message : "Could not change plan");
     } finally {
       setBusyPlan(null);
+    }
+  };
+
+  /** Same flow as a plan: server creates the order, Razorpay takes the money, the server switches the add-on on. */
+  const buyAddon = async (addonId: string) => {
+    setBusyAddon(addonId);
+    try {
+      const res = await fetch("/api/billing/addons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addon_id: addonId, cycle }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Could not start the payment");
+
+      const ok = await loadRazorpayScript();
+      if (!ok || !window.Razorpay) {
+        toast.error("Couldn't load the payment gateway. Check your connection.");
+        setBusyAddon(null);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.order.amount,
+        currency: data.order.currency,
+        name: "PerfChat",
+        description: `${data.addon.name} — ${data.addon.cycle === "yearly" ? "yearly" : "monthly"}`,
+        order_id: data.order.id,
+        theme: { color: "var(--brand)" },
+        handler: async (resp: Record<string, string>) => {
+          const v = await fetch("/api/billing/addons/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature,
+            }),
+          });
+          const vd = await v.json();
+          if (v.ok) {
+            toast.success(`${data.addon.name} is on`);
+            fireConfetti();
+            await loadAccount();
+          } else {
+            // The money may have been taken. Never say "payment failed" here.
+            toast.error(vd.error || "We couldn't confirm that payment. Contact support.");
+          }
+          setBusyAddon(null);
+        },
+        modal: { ondismiss: () => setBusyAddon(null) },
+      });
+      rzp.open();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not start the payment");
+      setBusyAddon(null);
+    }
+  };
+
+  /** Turns an add-on off at the end of the period already paid for. */
+  const cancelAddon = async (addonId: string, name: string) => {
+    if (!window.confirm(`Turn off ${name}? It keeps working until the end of the period you paid for.`)) return;
+    setBusyAddon(addonId);
+    try {
+      const res = await fetch("/api/billing/addons/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addon_id: addonId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Could not turn it off");
+      toast.success(`${name} will end on ${shortDate(data.endsAt)}`);
+      await loadAccount();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not turn it off");
+    } finally {
+      setBusyAddon(null);
     }
   };
 
@@ -538,12 +640,21 @@ export function BillingV3() {
             <div className="bl3-gl-grid">
               {ADDONS.map((a) => {
                 const p = addonPrice(a, yearly);
+                const mine = owned[a.id];
+                const busy = busyAddon === a.id;
                 return (
-                  <div key={a.id} className="bl3-gl-tile">
+                  <div key={a.id} className={`bl3-gl-tile${mine ? " on" : ""}`}>
                     <div className="bl3-gl-top">
                       <span className="bl3-gl-ic">{a.icon}</span>
-                      <label className="bl3-gl-sw" title="Add-on checkout is not live yet">
-                        <input type="checkbox" role="switch" aria-label={a.name} disabled />
+                      <label className="bl3-gl-sw" title={mine ? "Turn off" : `Turn on for ₹${p.toLocaleString("en-IN")}`}>
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          aria-label={a.name}
+                          checked={Boolean(mine) && !mine.cancel_at_period_end}
+                          disabled={busy || Boolean(mine?.cancel_at_period_end)}
+                          onChange={(e) => (e.target.checked ? buyAddon(a.id) : cancelAddon(a.id, a.name))}
+                        />
                         <i />
                       </label>
                     </div>
@@ -551,13 +662,19 @@ export function BillingV3() {
                     <small>{a.blurb}</small>
                     <div className="bl3-gl-bot">
                       <span className="bl3-gl-price num">₹{p.toLocaleString("en-IN")}<small>/{yearly ? "yr" : "mo"}</small></span>
-                      <span className="bl3-gl-free">Coming soon</span>
+                      {mine ? (
+                        <span className="bl3-gl-free">{mine.cancel_at_period_end ? `Ends ${shortDate(mine.period_end)}` : `Active till ${shortDate(mine.period_end)}`}</span>
+                      ) : (
+                        <button type="button" className="bl3-gl-pay" disabled={busy} onClick={() => buyAddon(a.id)}>
+                          {busy ? <Loader2 size={13} className="bl3-spin" /> : `Pay ₹${p.toLocaleString("en-IN")}`}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
-            <div className="bl3-gl-fn">AI add-ons include a fair-use limit. Prices exclude GST.</div>
+            <div className="bl3-gl-fn">AI add-ons include a fair-use limit. Paid through Razorpay, same as your plan. Turning one off keeps it running until the period you paid for ends.</div>
           </section>
         </div>
       </div>

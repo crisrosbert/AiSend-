@@ -30,3 +30,38 @@
 .ag3-stats b{display:block;font-family:var(--font-display);font-size:17px;font-variant-numeric:tabular-nums}
 .ag3-stats.none b{color:var(--ink-4)}
 .ag3-note{grid-column:1/-1;font-size:11.5px;color:var(--ink-3);margin:0}
+
+/* ── 4. Thin-bar sparkline inside the card stats ── */
+.ag3-stats:has(.ag3-spark){grid-template-columns:1fr 1fr 70px;align-items:end}
+.ag3-spark{width:70px;height:30px;fill:var(--brand)}
+
+/* ── 5. Hero banner: score ring + chats by agent ── */
+.ag3-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:16px;margin:16px 0}
+.ag3-hc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ag3-hc .k{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.ag3-hc h2{font-size:17px;margin:0 0 8px;font-family:var(--font-display)}
+.ag3-score{text-align:center}
+.ag3-ring{position:relative;width:190px;height:190px;margin:6px auto 4px}
+.ag3-ring svg{width:100%;height:100%}
+.ag3-ring .tk{stroke:var(--line-strong);stroke-width:3;stroke-linecap:round}
+.ag3-ring .tk.f{stroke:var(--brand);animation:ag3Tick .3s both;animation-delay:calc(var(--i)*16ms)}
+.ag3-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-size:54px;color:var(--ink)}
+@keyframes ag3Tick{from{stroke:var(--line-strong)}to{stroke:var(--brand)}}
+.ag3-delta{display:inline-block;font-size:12px;font-weight:650;padding:2px 10px;border-radius:99px;background:var(--brand-50);color:var(--brand-deep)}
+.ag3-delta.down{background:var(--rose-50);color:var(--rose)}
+.ag3-score p{font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.ag3-chart{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:center}
+.ag3-lines{width:100%;height:190px;display:block}
+.ag3-lines .ln{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
+.ag3-lines .gl{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}
+.ag3-wk{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);margin-top:4px;letter-spacing:.04em}
+.ag3-leg{display:grid;gap:4px}
+.ag3-leg div{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:12.5px}
+.ag3-leg i{width:9px;height:9px;border-radius:50%;flex:none}
+.ag3-leg span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag3-leg em{font-style:normal;font-weight:650;color:var(--ink)}
+@media(max-width:1000px){.ag3-hero{grid-template-columns:1fr}.ag3-chart{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ag3-ring .tk.f{animation:none}}
+
+/* ── 6. Quick on/off button on the card ── */
+.ag-icon-btn.ag3-power.on{color:var(--brand-deep);border-color:var(--brand-200);background:var(--brand-50)}

@@ -48,6 +48,7 @@ import {
   MousePointerClick,
   CheckCircle2,
 } from "lucide-react";
+import { ClicksV3 } from "@/v3/leads/clicks";
 
 type Kind = "call_click" | "whatsapp_click";
 
@@ -138,7 +139,7 @@ function csvCell(v: unknown): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export default function ClicksPage() {
+function ClassicClicks() {
   const supabase = useMemo(() => createClient(), []);
   const [days, setDays] = useState<number>(30);
   const [kind, setKind] = useState<"all" | Kind>("all");
@@ -624,4 +625,8 @@ function EmptyState({ hasAnyRows }: { hasAnyRows: boolean }) {
       )}
     </div>
   );
+}
+
+export default function ClicksPage() {
+  return process.env.NEXT_PUBLIC_LEADS_V3 === "off" ? <ClassicClicks /> : <ClicksV3 />;
 }

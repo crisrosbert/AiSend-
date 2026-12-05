@@ -16,6 +16,11 @@ export interface Contact {
   email?: string;
   company?: string;
   avatar_url?: string;
+  /** Consent columns (migration 010) — 'opted_in' | 'opted_out' | 'pending' | 'unknown'. */
+  opt_in_status?: string;
+  opt_in_source?: string | null;
+  opt_in_at?: string | null;
+  opted_out_at?: string | null;
   created_at: string;
   updated_at: string;
 }

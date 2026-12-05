@@ -1,0 +1,100 @@
+/* src/v3/settings/settings.css
+   Settings page, glass look (design/perfchat-ui-v3/settings.html).
+   The frame classes start with st3-. The rules under ".st3-glass" restyle what the
+   existing settings components already render (cards, inputs, buttons), so those
+   components needed no edits. Dialogs open in a portal outside .st3-glass and keep
+   their normal white look on purpose. */
+
+.st3-loading{display:flex;align-items:center;justify-content:center;height:16rem;font-size:14px;color:var(--ink-3)}
+
+/* ── stage ── */
+.st3-glass{position:relative;border-radius:34px;padding:22px;overflow:hidden;min-height:calc(100vh - 120px);background:linear-gradient(135deg,#F3C9A3,#CFC0F2 55%,#A9DCC8);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 40px rgba(17,27,33,.08)}
+.st3-blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.95;pointer-events:none}
+.st3-blob.b1{width:360px;height:360px;background:#F08F55;left:-90px;top:-80px}
+.st3-blob.b2{width:400px;height:400px;background:#8B73E6;right:-100px;top:35%}
+.st3-blob.b3{width:340px;height:340px;background:#3FBF94;left:30%;bottom:-120px}
+.st3-gin{position:relative;display:grid;gap:18px}
+
+/* ── glass surface + header ── */
+.st3-gl{background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.7);border-radius:28px;padding:20px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 24px rgba(40,30,70,.07);min-width:0}
+.st3-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 24px}
+.st3-head h1{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:0;color:var(--ink)}
+.st3-head p{margin:6px 0 0;font-size:13.5px;color:var(--ink);max-width:640px}
+
+/* ── tab bar ── */
+.st3-tabs{display:inline-flex;gap:2px;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75);border-radius:99px;padding:4px;max-width:100%;overflow:auto;justify-self:start}
+.st3-tabs button{display:inline-flex;gap:7px;align-items:center;border:0;background:transparent;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
+.st3-tabs button:hover{background:rgba(255,255,255,.5)}
+.st3-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(40,30,70,.2)}
+
+/* ── layout ── */
+.st3-pane{animation:st3Up .45s cubic-bezier(.2,.7,.2,1) both}
+.st3-pane[hidden]{display:none}
+@keyframes st3Up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.st3-g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.st3-stack{display:grid;gap:18px;min-width:0}
+.st3-note{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.st3-note b{display:block;font-size:14px;color:var(--ink)}
+.st3-note p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);max-width:420px;line-height:1.5}
+.st3-btn{display:inline-flex;gap:6px;align-items:center;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:12.5px;font-weight:650;text-decoration:none;transition:background .15s}
+.st3-btn:hover{background:#fff}
+
+/* ── restyle the components inside (cards) ── */
+.st3-glass [data-slot="card"],
+.st3-glass div[class~="bg-white"],
+.st3-glass section[class~="bg-white"]{
+  background:rgba(255,255,255,.3) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.7) !important;
+  border-radius:28px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 24px rgba(40,30,70,.07) !important;
+}
+/* soft inner panels (grey/emerald tinted boxes) */
+.st3-glass div[class~="bg-slate-50"],
+.st3-glass div[class~="bg-[#f8faf9]"],
+.st3-glass div[class~="bg-emerald-50"]{
+  background:rgba(255,255,255,.45) !important;
+  border-color:rgba(255,255,255,.8) !important;
+  border-radius:18px !important;
+}
+/* hairlines inside cards */
+.st3-glass [class~="border-[#e7ece9]"]{border-color:rgba(255,255,255,.75)}
+.st3-glass [class~="border-b"],.st3-glass [class~="border-t"]{border-color:rgba(255,255,255,.7) !important}
+
+/* ── inputs ── */
+.st3-glass input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.st3-glass select,
+.st3-glass textarea{
+  background:rgba(255,255,255,.62) !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  border-radius:14px !important;
+  color:var(--ink);
+}
+.st3-glass input:focus,.st3-glass select:focus,.st3-glass textarea:focus{background:#fff !important;box-shadow:0 0 0 3px rgba(0,128,105,.22) !important;outline:0}
+
+/* ── buttons: outline buttons become glass pills, green ones stay green ── */
+.st3-glass button[class~="bg-white"],
+.st3-glass button[class*="border-[#e7ece9]"]:not([class~="bg-emerald-500"]){
+  background:rgba(255,255,255,.72) !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  border-radius:99px !important;
+  color:var(--ink);
+}
+.st3-glass button[class~="bg-white"]:hover,
+.st3-glass button[class*="border-[#e7ece9]"]:not([class~="bg-emerald-500"]):hover{background:#fff !important}
+.st3-glass button[class~="bg-emerald-500"],
+.st3-glass a[class~="bg-emerald-500"]{
+  background:var(--brand) !important;
+  border-radius:99px !important;
+  box-shadow:0 2px 8px rgba(0,128,105,.35) !important;
+}
+.st3-glass button[class~="bg-emerald-500"]:hover:not(:disabled){background:var(--brand-deep) !important}
+
+/* ── text: darker so nothing looks faded ── */
+.st3-glass [class~="text-slate-400"],
+.st3-glass [class~="text-slate-500"]{color:var(--ink-2) !important}
+.st3-glass [class~="text-slate-600"]{color:var(--ink) !important}
+
+@media(max-width:1000px){.st3-g2{grid-template-columns:1fr}}
+@media(max-width:700px){.st3-glass{padding:14px;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){.st3-pane{animation:none}.st3-tabs button{transition:none}}

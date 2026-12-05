@@ -48,6 +48,7 @@ import { PageHead } from "@/components/ui/page-head";
 import { Panel } from "@/components/ui/panel";
 import { Pill } from "@/components/ui/pill";
 import { Button } from "@/components/ui/button";
+import { LeadSourcesV3 } from "@/v3/leads/sources";
 
 interface LeadSource {
   id: string;
@@ -94,7 +95,7 @@ const META_ERRORS: Record<string, string> = {
   exchange_failed: "Facebook sign-in failed.",
 };
 
-export default function LeadSourcesPage() {
+function ClassicLeadSources() {
   const [sources, setSources] = useState<LeadSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -631,4 +632,8 @@ export default function LeadSourcesPage() {
       </Panel>
     </div>
   );
+}
+
+export default function LeadSourcesPage() {
+  return process.env.NEXT_PUBLIC_LEADS_V3 === "off" ? <ClassicLeadSources /> : <LeadSourcesV3 />;
 }

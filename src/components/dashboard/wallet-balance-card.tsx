@@ -5,6 +5,7 @@ import { Wallet, Plus, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { CreditsPurchaseModal } from '@/components/billing/credits-purchase-modal';
+import { isWalletModeClient } from '@/lib/billing/mode';
 
 export function WalletBalanceCard() {
   const { profile } = useAuth();
@@ -35,6 +36,9 @@ export function WalletBalanceCard() {
       }
     })();
   }, [profile?.org_id]);
+
+  // meta_direct: Meta bills the customer, so no wallet card.
+  if (!isWalletModeClient()) return null;
 
   return (
     <div className="rounded-2xl border border-[#e7ece9] bg-white p-5 shadow-sm">

@@ -85,8 +85,8 @@ function NewAutomationInner() {
 export default function NewAutomationPage() {
   return (
     <Suspense fallback={
-      <div className="flex h-screen items-center justify-center bg-slate-950">
-        <Loader2 className="size-6 animate-spin text-violet-500" />
+      <div className="flex h-screen items-center justify-center bg-[var(--canvas)]">
+        <Loader2 className="size-6 animate-spin text-[var(--brand)]" />
       </div>
     }>
       <NewAutomationInner />

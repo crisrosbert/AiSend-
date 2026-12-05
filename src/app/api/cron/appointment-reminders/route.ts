@@ -30,7 +30,7 @@ import { decrypt } from '@/lib/whatsapp/encryption'
 import { verifyCron } from '@/lib/cron/auth'
 import { canMessage, loadContactConsent } from '@/lib/optin/can-message'
 import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
-import { getOrgIdForUser, getOrgBalance, priceForCategory, deductCredits } from '@/lib/billing/credits'
+import { getOrgIdForUser, getSpendableBalance, priceForCategory, deductCredits } from '@/lib/billing/credits'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let _client: any = null
@@ -194,7 +194,7 @@ async function sendReminder(apt: any, kind: '24h' | '1h'): Promise<ReminderOutco
     let orgId: string | null = null
     if (unitPrice > 0) {
       orgId = await getOrgIdForUser(db(), apt.tenant_id)
-      if (!orgId || (await getOrgBalance(db(), orgId)) < unitPrice) {
+      if (!orgId || (await getSpendableBalance(db(), orgId)) < unitPrice) {
         console.warn(`[cron/reminders] skipped ${kind} reminder ${apt.id}: insufficient wallet balance`)
         return 'skipped'
       }

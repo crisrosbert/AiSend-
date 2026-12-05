@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import {
   Activity, AlertTriangle, AlertCircle, Info, CheckCircle2, Loader2, X,
 } from "lucide-react";
+import { HealthV3 } from "@/v3/health/health";
 
 interface Finding {
   id: string;
@@ -32,7 +33,7 @@ interface Finding {
   resolved_at: string | null;
 }
 
-export default function HealthPage() {
+function ClassicHealth() {
   const supabase = createClient();
   const [findings, setFindings] = useState<Finding[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,4 +168,8 @@ export default function HealthPage() {
       </p>
     </div>
   );
+}
+
+export default function HealthPage() {
+  return process.env.NEXT_PUBLIC_HEALTH_V3 === "off" ? <ClassicHealth /> : <HealthV3 />;
 }

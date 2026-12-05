@@ -151,17 +151,17 @@ export default function ActionsPage() {
   return (
     <div className="space-y-5">
       {/* Intro */}
-      <div className="rounded-2xl border border-[#d1fae5] bg-gradient-to-br from-white to-emerald-50 p-5">
+      <div className="rounded-2xl border border-[var(--brand-200)] bg-gradient-to-br from-white to-emerald-50 p-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3 min-w-0">
             <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white shadow-md">
               <Zap className="size-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#0c1f17]" style={{ fontFamily: "var(--font-display)" }}>
+              <h2 className="text-base font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
                 External actions
               </h2>
-              <p className="mt-1 text-xs text-slate-500 max-w-xl">
+              <p className="mt-1 text-xs text-[var(--ink-3)] max-w-xl">
                 Connect your AI agent to APIs. When a customer&apos;s intent matches the keywords,
                 this action fires and the response feeds back into the conversation.
               </p>
@@ -184,13 +184,13 @@ export default function ActionsPage() {
 
       {/* Editor */}
       {editingId && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-md overflow-hidden relative">
-          <span className="absolute left-0 right-0 top-0 h-[3px] bg-emerald-500" />
+        <div className="rounded-2xl border border-[var(--brand-200)] bg-white p-5 shadow-md overflow-hidden relative">
+          <span className="absolute left-0 right-0 top-0 h-[3px] bg-[var(--brand)]" />
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0c1f17]" style={{ fontFamily: "var(--font-display)" }}>
+            <h3 className="text-sm font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
               {editingId === "new" ? "New action" : "Edit action"}
             </h3>
-            <button onClick={cancelEdit} className="rounded-md p-1 text-slate-400 hover:bg-slate-100">
+            <button onClick={cancelEdit} className="rounded-md p-1 text-[var(--ink-3)] hover:bg-[var(--soft)]">
               <X className="size-4" />
             </button>
           </div>
@@ -234,7 +234,7 @@ export default function ActionsPage() {
                   {form.trigger_keywords?.map((kw, i) => (
                     <span
                       key={i}
-                      className="group inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"
+                      className="group inline-flex items-center gap-1 rounded-full border border-[var(--amber-200)] bg-[var(--amber-50)] px-2.5 py-1 text-xs font-semibold text-[#6B4E00]"
                     >
                       {kw}
                       <button onClick={() => removeKeyword(i)} className="opacity-50 hover:opacity-100">
@@ -254,7 +254,7 @@ export default function ActionsPage() {
                 />
                 <button
                   onClick={addKeyword}
-                  className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                  className="flex items-center gap-1 rounded-lg border border-[var(--brand-200)] bg-[var(--brand-50)] px-3 py-2 text-xs font-bold text-[var(--brand-deep)] hover:bg-[var(--brand-50)]"
                 >
                   <Plus className="size-3" /> Add
                 </button>
@@ -272,8 +272,8 @@ export default function ActionsPage() {
                   rows={5}
                   className={`${inputCls} font-mono text-xs`}
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Use <code className="bg-slate-100 px-1 rounded">{`{{variable}}`}</code> placeholders.
+                <p className="text-[11px] text-[var(--ink-3)] mt-1">
+                  Use <code className="bg-[var(--soft)] px-1 rounded">{`{{variable}}`}</code> placeholders.
                 </p>
               </Field>
             </div>
@@ -295,7 +295,7 @@ export default function ActionsPage() {
                 rows={4}
                 className={`${inputCls} font-mono text-xs`}
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-[var(--ink-3)] mt-1">
                 Map API response fields → conversation variables.
               </p>
             </Field>
@@ -304,7 +304,7 @@ export default function ActionsPage() {
           <div className="mt-5 flex justify-end gap-2">
             <button
               onClick={cancelEdit}
-              className="rounded-lg border border-[#e7ece9] bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
             >
               Cancel
             </button>
@@ -325,24 +325,24 @@ export default function ActionsPage() {
       )}
 
       {/* List */}
-      <div className="overflow-hidden rounded-2xl border border-[#e7ece9] bg-white shadow-sm">
-        <div className="border-b border-[#e7ece9] bg-[#f8faf9] px-5 py-3">
-          <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm">
+        <div className="border-b border-[var(--line)] bg-[var(--surface-2)] px-5 py-3">
+          <h3 className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
             Your actions ({actions.length}) — shared across all journeys
           </h3>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="size-5 animate-spin text-emerald-500" />
+            <Loader2 className="size-5 animate-spin text-[var(--brand)]" />
           </div>
         ) : actions.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
+            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-[var(--amber-50)] text-[var(--amber)]">
               <Zap className="size-6" />
             </div>
-            <p className="text-sm font-semibold text-slate-700">No actions yet</p>
-            <p className="mt-1 text-xs text-slate-400 max-w-sm">
+            <p className="text-sm font-semibold text-[var(--ink-2)]">No actions yet</p>
+            <p className="mt-1 text-xs text-[var(--ink-3)] max-w-sm">
               Create your first API binding above. Actions can be reused across multiple journeys.
             </p>
           </div>
@@ -352,11 +352,11 @@ export default function ActionsPage() {
               const expanded = expandedId === action.id;
               const usageCount = action.used_in_journeys?.length ?? 0;
               return (
-                <div key={action.id} className="border-b border-[#e7ece9] last:border-b-0">
+                <div key={action.id} className="border-b border-[var(--line)] last:border-b-0">
                   <div className="group flex items-center gap-3 px-5 py-3.5 hover:bg-[#f8faf9]">
                     <button
                       onClick={() => setExpandedId(expanded ? null : action.id)}
-                      className="text-slate-400 hover:text-slate-700"
+                      className="text-[var(--ink-3)] hover:text-[var(--ink)]"
                     >
                       {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
                     </button>
@@ -368,68 +368,68 @@ export default function ActionsPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-[#0c1f17] truncate">{action.name}</span>
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 uppercase tracking-wide">
+                        <span className="text-sm font-semibold text-[var(--ink)] truncate">{action.name}</span>
+                        <span className="rounded-full bg-[var(--amber-50)] px-2 py-0.5 text-[10px] font-bold text-[#6B4E00] uppercase tracking-wide">
                           {action.method}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate font-mono">
+                      <div className="text-[11px] text-[var(--ink-3)] truncate font-mono">
                         {action.endpoint}
                       </div>
                     </div>
                     {usageCount > 0 && (
-                      <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                      <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[var(--brand-50)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--brand-deep)]">
                         <Workflow className="size-2.5" />
                         Used in {usageCount}
                       </span>
                     )}
                     <button
                       onClick={() => startEdit(action)}
-                      className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 opacity-0 group-hover:opacity-100 transition"
+                      className="rounded-md p-1.5 text-[var(--ink-3)] hover:bg-[var(--soft)] hover:text-[var(--ink)] opacity-0 group-hover:opacity-100 transition"
                     >
                       <Pencil className="size-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(action)}
-                      className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 opacity-0 group-hover:opacity-100 transition"
+                      className="rounded-md p-1.5 text-[var(--ink-3)] hover:bg-[var(--rose-50)] hover:text-[var(--rose)] opacity-0 group-hover:opacity-100 transition"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
 
                   {expanded && (
-                    <div className="px-5 pb-4 pl-16 bg-[#f8faf9] border-t border-[#e7ece9]">
+                    <div className="px-5 pb-4 pl-16 bg-[var(--surface-2)] border-t border-[var(--line)]">
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 mt-3">
                         <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] mb-1">
                             Trigger keywords
                           </div>
                           {action.trigger_keywords.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
                               {action.trigger_keywords.map((kw, i) => (
-                                <span key={i} className="rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                <span key={i} className="rounded-full border border-[var(--amber-200)] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#6B4E00]">
                                   {kw}
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-[11px] text-slate-400">No keywords set</span>
+                            <span className="text-[11px] text-[var(--ink-3)]">No keywords set</span>
                           )}
                         </div>
                         <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] mb-1">
                             Used in journeys
                           </div>
                           {action.used_in_journeys?.length ? (
                             <ul className="space-y-0.5">
                               {action.used_in_journeys.map((j) => (
-                                <li key={j.id} className="text-[11px] text-emerald-700 font-semibold">
+                                <li key={j.id} className="text-[11px] text-[var(--brand-deep)] font-semibold">
                                   · {j.name}
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <span className="text-[11px] text-slate-400">Not used anywhere yet</span>
+                            <span className="text-[11px] text-[var(--ink-3)]">Not used anywhere yet</span>
                           )}
                         </div>
                       </div>
@@ -446,12 +446,12 @@ export default function ActionsPage() {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#e7ece9] bg-white p-2.5 text-sm text-[#0c1f17] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
+  "w-full rounded-lg border border-[var(--line)] bg-white p-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-200)]";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-bold text-slate-600">{label}</label>
+      <label className="text-xs font-bold text-[var(--ink-2)]">{label}</label>
       {children}
     </div>
   );

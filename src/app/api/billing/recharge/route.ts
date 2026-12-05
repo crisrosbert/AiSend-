@@ -34,6 +34,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getOrgIdForUser } from '@/lib/billing/credits';
+import { isWalletMode } from '@/lib/billing/mode';
 import { createOrder, isRazorpayEnabled, razorpayKeys } from '@/lib/billing/razorpay';
 
 /**
@@ -57,6 +58,16 @@ export async function POST(req: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // meta_direct: Meta bills the customer for messages, so no wallet top-ups.
+  // (/api/billing/verify is left open on purpose so an already-paid order
+  // is never dropped.)
+  if (!isWalletMode()) {
+    return NextResponse.json(
+      { error: 'Wallet top-ups are not used. Message costs are billed by Meta to your payment method.' },
+      { status: 403 },
+    );
   }
 
   let body: { amount?: number };

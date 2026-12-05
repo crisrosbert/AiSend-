@@ -467,86 +467,99 @@ export function BillingV3() {
       </div>
       <p className="bl3-note"><ShieldCheck size={14} /> Secure checkout by Razorpay. Plan changes apply right away. Change or cancel any time.{walletMode ? " Unused wallet credit stays yours." : ""}</p>
 
-      {/* ── usage + invoices ── */}
-      <div className="bl3-2">
-        <section className="bl3-card" aria-label="Plan usage">
-          <div className="bl3-hd"><h2>Usage on {plan.name}</h2><span>Campaigns reset on the 1st</span></div>
-          <div className="bl3-u">
-            <div className="t"><span>AI agents live</span><b>{aiAgentsLive}</b></div>
-            <div className="bl3-hint">{[live.shopAgent && "Shop Agent", live.websiteAgents > 0 && `Website chat agents (${live.websiteAgents})`, live.aiCampaigns > 0 && "AI Campaigns"].filter(Boolean).join(", ") || "None switched on"}</div>
-          </div>
-          <div className="bl3-u">
-            <div className="t"><span>Chatbots live</span><b>{live.chatFlows}</b></div>
-            <div className="bl3-hint">{live.chatFlows > 0 ? "Active chat flows" : "No chat flow is active"}</div>
-          </div>
-          {counts && (
-            <div className="bl3-u">
-              <div className="t"><span>Campaigns this month</span><b>{formatCount(counts.campaigns)}{plan.limits.broadcastsPerMonth < 0 ? " · no limit" : ` / ${formatLimit(plan.limits.broadcastsPerMonth)}`}</b></div>
-              <Meter used={counts.campaigns} limit={plan.limits.broadcastsPerMonth} />
-            </div>
-          )}
-        </section>
+      {/* ── glass stage: usage + invoices, free tools, add-ons ── */}
+      <div className="bl3-glass">
+        <i className="bl3-blob b1" /><i className="bl3-blob b2" /><i className="bl3-blob b3" />
+        <div className="bl3-gin">
+          <div className="bl3-g2">
+            <section className="bl3-gl" aria-label="Plan usage">
+              <div className="bl3-gl-hd"><h2>Usage on {plan.name}</h2><span>Campaigns reset on the 1st</span></div>
+              <div className="bl3-gl-rings">
+                <Ring label="AI agents live" value={String(aiAgentsLive)} pct={Math.min(100, aiAgentsLive * 25)} />
+                <Ring label="Chatbots live" value={String(live.chatFlows)} pct={Math.min(100, live.chatFlows * 25)} />
+                {counts && (
+                  <Ring
+                    label="Campaigns this month"
+                    value={plan.limits.broadcastsPerMonth < 0 ? formatCount(counts.campaigns) : `${formatCount(counts.campaigns)}/${formatLimit(plan.limits.broadcastsPerMonth)}`}
+                    pct={plan.limits.broadcastsPerMonth < 0 ? 100 : meterPercent(counts.campaigns, plan.limits.broadcastsPerMonth)}
+                    state={plan.limits.broadcastsPerMonth < 0 ? "free" : meterState(counts.campaigns, plan.limits.broadcastsPerMonth)}
+                    note={plan.limits.broadcastsPerMonth < 0 ? "no limit" : undefined}
+                  />
+                )}
+              </div>
+            </section>
 
-        <section className="bl3-card" aria-label="Invoices">
-          <div className="bl3-hd"><h2>Invoices</h2><span>{invoices.length} on file</span></div>
-          {invoices.length === 0 ? (
-            <div className="v3-empty">No invoices yet. Subscription charges appear here once you move to a paid plan.</div>
-          ) : (
-            <div>
-              {invoices.map((inv) => (
-                <div key={inv.id} className="bl3-inv">
-                  <div className="d">
-                    <b>{getPlan(inv.plan_id).name} plan</b>
-                    <small>{inv.period_start ? `${shortDate(inv.period_start)} – ${shortDate(inv.period_end)}` : shortDate(inv.created_at)}</small>
-                  </div>
-                  <span className={`bl3-chip ${inv.status === "paid" ? "ok" : "bad"}`}>{inv.status}</span>
-                  <span className="a">{formatINR(Number(inv.amount) || 0, 0)}</span>
+            <section className="bl3-gl" aria-label="Invoices">
+              <div className="bl3-gl-hd"><h2>Invoices</h2><span>{invoices.length} on file</span></div>
+              {invoices.length === 0 ? (
+                <div className="v3-empty">No invoices yet. Subscription charges appear here once you move to a paid plan.</div>
+              ) : (
+                <div>
+                  {invoices.map((inv) => (
+                    <div key={inv.id} className="bl3-gl-row">
+                      <div className="ic">🧾</div>
+                      <div className="d">
+                        <b>{getPlan(inv.plan_id).name} plan</b>
+                        <small>{inv.period_start ? `${shortDate(inv.period_start)} – ${shortDate(inv.period_end)}` : shortDate(inv.created_at)}</small>
+                      </div>
+                      <span className={`bl3-chip ${inv.status === "paid" ? "ok" : "bad"}`}>{inv.status}</span>
+                      <span className="a">{formatINR(Number(inv.amount) || 0, 0)}</span>
+                    </div>
+                  ))}
                 </div>
+              )}
+              <div className="bl3-gl-fn">Amounts include applicable taxes.{walletMode ? "" : " Message charges are invoiced by Meta, not by PerfChat."}</div>
+            </section>
+          </div>
+
+          <section className="bl3-gl" aria-label="Free tools">
+            <div className="bl3-gl-hd">
+              <div><h2>Free tools</h2><div className="bl3-gl-sb">No login needed. Use them as much as you like.</div></div>
+              <span className="bl3-gl-pill">{FREE_TOOLS.length} tools, all free</span>
+            </div>
+            <div className="bl3-gl-grid">
+              {FREE_TOOLS.map((t) => (
+                <Link key={t.slug} className="bl3-gl-tile" href={`/tools/${t.slug}`} target="_blank" rel="noopener noreferrer">
+                  <div className="bl3-gl-top"><span className="bl3-gl-ic">{t.icon}</span><span className="bl3-gl-free">Free</span></div>
+                  <b>{t.name}</b>
+                  <small>{t.blurb}</small>
+                  <div className="bl3-gl-bot"><span /><span className="bl3-gl-go">↗</span></div>
+                </Link>
               ))}
             </div>
-          )}
-          <div className="bl3-fn" style={{ color: "var(--ink-3)" }}>Amounts include applicable taxes.{walletMode ? "" : " Message charges are invoiced by Meta, not by PerfChat."}</div>
-        </section>
-      </div>
+            <Link className="bl3-gl-btn bl3-gl-wide" href="/tools" target="_blank" rel="noopener noreferrer">Open all free tools</Link>
+          </section>
 
-      {/* ── free tools + add-ons ── */}
-      <div className="bl3-flows">
-        <section className="bl3-fc violet" aria-label="Free tools">
-          <div className="hd">
-            <div><h2>Free tools</h2><div className="sb">No login needed. Use them as much as you like.</div></div>
-            <span className="bl3-tot">{FREE_TOOLS.length} tools, all free</span>
-          </div>
-          <div className="bl3-add bl3-tl">
-            {FREE_TOOLS.map((t) => (
-              <div key={t.slug} className="bl3-ad">
-                <div className="d"><b>{t.name}</b><small>{t.blurb}</small></div>
-                <div className="pr">Free</div>
-                <Link className="bl3-pay solid" href={`/tools/${t.slug}`} target="_blank" rel="noopener noreferrer">Open</Link>
-              </div>
-            ))}
-          </div>
-          <Link className="bl3-pay solid bl3-wide" href="/tools" target="_blank" rel="noopener noreferrer">Open all free tools</Link>
-        </section>
-
-        <section className="bl3-fc green" aria-label="Add-ons">
-          <div className="hd">
-            <div><h2>Add-ons</h2><div className="sb">Add only what you need on top of your plan. Cancel any time.</div></div>
-            <span className="bl3-tot">per {yearly ? "year" : "month"}</span>
-          </div>
-          <div className="bl3-add">
-            {ADDONS.map((a) => {
-              const p = addonPrice(a, yearly);
-              return (
-                <div key={a.id} className="bl3-ad">
-                  <div className="d"><b>{a.name}</b><small>{a.blurb}</small></div>
-                  <div className="pr num">₹{p.toLocaleString("en-IN")}<small>/{yearly ? "yr" : "mo"}</small></div>
-                  <button type="button" className="bl3-pay" disabled title="Add-on checkout is not live yet">Coming soon</button>
-                </div>
-              );
-            })}
-          </div>
-          <div className="bl3-fn">AI add-ons include a fair-use limit. Prices exclude GST.</div>
-        </section>
+          <section className="bl3-gl" aria-label="Add-ons">
+            <div className="bl3-gl-hd">
+              <div><h2>Add-ons</h2><div className="bl3-gl-sb">Switch on only what you need on top of your plan. Cancel any time.</div></div>
+              <span className="bl3-gl-pill">per {yearly ? "year" : "month"}</span>
+            </div>
+            <div className="bl3-gl-grid">
+              {ADDONS.map((a) => {
+                const p = addonPrice(a, yearly);
+                return (
+                  <div key={a.id} className="bl3-gl-tile">
+                    <div className="bl3-gl-top">
+                      <span className="bl3-gl-ic">{a.icon}</span>
+                      <label className="bl3-gl-sw" title="Add-on checkout is not live yet">
+                        <input type="checkbox" role="switch" aria-label={a.name} disabled />
+                        <i />
+                      </label>
+                    </div>
+                    <b>{a.name}</b>
+                    <small>{a.blurb}</small>
+                    <div className="bl3-gl-bot">
+                      <span className="bl3-gl-price num">₹{p.toLocaleString("en-IN")}<small>/{yearly ? "yr" : "mo"}</small></span>
+                      <span className="bl3-gl-free">Coming soon</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="bl3-gl-fn">AI add-ons include a fair-use limit. Prices exclude GST.</div>
+          </section>
+        </div>
       </div>
 
       {/* ── wallet and usage (wallet mode only) ── */}
@@ -680,13 +693,20 @@ function useCountUp(target: number): number {
   return value;
 }
 
-function Meter({ used, limit }: { used: number; limit: number }) {
-  const unlimited = limit < 0;
-  const state = meterState(used, limit);
-  const color = unlimited ? "var(--brand-200)" : state === "over" ? "var(--rose)" : state === "near" ? "var(--amber)" : "var(--brand)";
+/** Round gauge, like a smart-home dial. `pct` is 0 to 100. */
+function Ring({ label, value, pct, state, note }: {
+  label: string; value: string; pct: number; state?: "ok" | "near" | "over" | "free"; note?: string;
+}) {
+  const color = state === "over" ? "var(--rose)" : state === "near" ? "var(--amber)" : state === "free" ? "var(--brand-300)" : "var(--brand)";
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(pct)));
+    return () => cancelAnimationFrame(id);
+  }, [pct]);
   return (
-    <div className="bl3-bar" aria-hidden="true">
-      <i style={{ width: unlimited ? "100%" : `${meterPercent(used, limit)}%`, background: color }} />
+    <div className="bl3-gl-ring">
+      <div className="rg" style={{ ["--c" as string]: color, ["--p" as string]: shown }}><b>{value}</b></div>
+      <span>{label}{note ? <><br />{note}</> : null}</span>
     </div>
   );
 }

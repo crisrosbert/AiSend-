@@ -17,6 +17,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { isWalletMode } from '@/lib/billing/mode'
 
 export type MessageCategory =
   | 'marketing'
@@ -111,6 +112,19 @@ export async function getOrgBalance(
   return Number(data?.credit_balance ?? 0)
 }
 
+/**
+ * Balance to use for "can this org afford it?" gates. In meta_direct there is
+ * no wallet limit (Meta bills the customer), so it never blocks a send.
+ * Use getOrgBalance for display; use this for gating.
+ */
+export async function getSpendableBalance(
+  supabase: SupabaseClient,
+  orgId: string,
+): Promise<number> {
+  if (!isWalletMode()) return Number.MAX_SAFE_INTEGER
+  return getOrgBalance(supabase, orgId)
+}
+
 export interface DeductResult {
   ok: boolean
   newBalance?: number
@@ -137,6 +151,11 @@ export async function deductCredits(
     reference?: string
   },
 ): Promise<DeductResult> {
+  // meta_direct: Meta bills the customer, so there is nothing to debit.
+  if (!isWalletMode()) {
+    return { ok: true }
+  }
+
   if (opts.amount <= 0) {
     const balance = await getOrgBalance(supabase, opts.orgId)
     return { ok: true, newBalance: balance }

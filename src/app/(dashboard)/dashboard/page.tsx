@@ -47,6 +47,7 @@ import type {
 } from "@/lib/dashboard/types";
 import { describeMessagingTier, quotaStatus } from "@/lib/whatsapp/messaging-tier";
 import type { Broadcast } from "@/types";
+import { DashboardV3 } from "@/v3/dashboard/dashboard";
 
 // ── Shared design-system components ──
 import { PageHead } from "@/components/ui/page-head";
@@ -99,6 +100,10 @@ interface TemplateHealth {
 }
 
 export default function DashboardPage() {
+  return process.env.NEXT_PUBLIC_DASHBOARD_V3 === "off" ? <ClassicDashboard /> : <DashboardV3 />;
+}
+
+function ClassicDashboard() {
   // ────────────────────────────────────────────────────────────────────────
   // STATE + DATA LOADING
   // ────────────────────────────────────────────────────────────────────────

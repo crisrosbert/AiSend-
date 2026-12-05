@@ -12,6 +12,7 @@ import { Panel, PanelHead } from "@/components/ui/panel";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { StatCard } from "@/components/ui/stat";
 import { Button } from "@/components/ui/button";
+import { CampaignListV3 } from "@/v3/campaign-agent/campaign-list";
 
 interface Row {
   id: string;
@@ -31,7 +32,7 @@ const STATUS: Record<string, { tone: PillTone; label: string }> = {
   failed: { tone: "err", label: "Failed" },
 };
 
-export default function CampaignAgentListPage() {
+function ClassicCampaignList() {
   const supabase = useMemo(() => createClient(), []);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,4 +108,8 @@ export default function CampaignAgentListPage() {
       </Panel>
     </div>
   );
+}
+
+export default function CampaignAgentListPage() {
+  return process.env.NEXT_PUBLIC_CAMPAIGN_AGENT_V3 === "off" ? <ClassicCampaignList /> : <CampaignListV3 />;
 }

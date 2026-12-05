@@ -14,6 +14,7 @@ import { Panel, PanelHead } from "@/components/ui/panel";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { StatCard } from "@/components/ui/stat";
 import { Button } from "@/components/ui/button";
+import { CampaignDetailV3 } from "@/v3/campaign-agent/campaign-detail";
 
 interface Live {
   day: { current: number; total: number };
@@ -44,7 +45,7 @@ const STEP_STATUS: Record<string, { tone: PillTone; label: string }> = {
   failed: { tone: "err", label: "Failed" },
 };
 
-export default function CampaignAgentDetailPage() {
+function ClassicCampaignDetail() {
   const { id } = useParams<{ id: string }>();
   const supabase = useMemo(() => createClient(), []);
   const [c, setC] = useState<Campaign | null>(null);
@@ -181,4 +182,8 @@ export default function CampaignAgentDetailPage() {
       </Panel>
     </div>
   );
+}
+
+export default function CampaignAgentDetailPage() {
+  return process.env.NEXT_PUBLIC_CAMPAIGN_AGENT_V3 === "off" ? <ClassicCampaignDetail /> : <CampaignDetailV3 />;
 }

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useBusiness } from "@/hooks/use-business";
+import { RecentV3 } from "@/v3/recent/recent";
 
 const PAGE_SIZE = 25;
 
@@ -80,7 +81,7 @@ function one<T>(rel: MaybeArray<T>): T | null {
   return Array.isArray(rel) ? rel[0] ?? null : rel;
 }
 
-export default function RecentPage() {
+function ClassicRecent() {
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
   const [rows, setRows] = useState<RecentRow[]>([]);
@@ -397,4 +398,8 @@ export default function RecentPage() {
       )}
     </div>
   );
+}
+
+export default function RecentPage() {
+  return process.env.NEXT_PUBLIC_RECENT_V3 === "off" ? <ClassicRecent /> : <RecentV3 />;
 }

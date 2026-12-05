@@ -1,0 +1,29 @@
+/* src/v3/health/health.css — classes start with hl3-. Shared parts: shared-v3.css */
+.hl3-seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.hl3-seg button{border:0;background:transparent;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-3);cursor:pointer}
+.hl3-seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.hl3-list{display:grid;gap:12px}
+.hl3-f{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--surface)}
+.hl3-f.critical{border-color:var(--rose-200);background:linear-gradient(90deg,var(--rose-50),var(--surface) 60%)}
+.hl3-f.warning{border-color:var(--amber-200);background:linear-gradient(90deg,var(--amber-50),var(--surface) 60%)}
+.hl3-f .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--ink-3)}
+.hl3-f.critical .ic{background:var(--rose-50);color:var(--rose);animation:hl3Pulse 1.8s infinite}
+.hl3-f.warning .ic{background:var(--amber-50);color:var(--amber)}
+@keyframes hl3Pulse{0%{box-shadow:0 0 0 0 rgba(194,54,43,.35)}100%{box-shadow:0 0 0 10px rgba(194,54,43,0)}}
+.hl3-f .bd{flex:1;min-width:0}
+.hl3-f .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hl3-f.critical .k{color:var(--rose)}
+.hl3-f.warning .k{color:var(--amber)}
+.hl3-f h3{font-size:15px;margin:2px 0 4px;font-family:var(--font-display)}
+.hl3-f p{font-size:13px;color:var(--ink-2);margin:0}
+.hl3-f .meta{font-size:12px;color:var(--ink-3);margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+.hl3-btn{flex:none;display:inline-flex;gap:6px;align-items:center;height:34px;padding:0 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.hl3-btn:hover:not(:disabled){background:var(--soft)}
+.hl3-ok{text-align:center;padding:60px 20px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.hl3-ok svg{width:64px;height:64px;color:var(--brand)}
+.hl3-ok svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:hl3Draw .7s .2s forwards}
+@keyframes hl3Draw{to{stroke-dashoffset:0}}
+.hl3-ok h2{font-family:var(--font-display);font-size:18px;margin:12px 0 0}
+.hl3-ok p{color:var(--ink-3);font-size:13px;max-width:400px;margin:6px auto 0}
+.hl3-foot{font-size:12px;color:var(--ink-3);margin-top:16px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){.hl3-f.critical .ic,.hl3-ok svg path{animation:none;stroke-dashoffset:0}}

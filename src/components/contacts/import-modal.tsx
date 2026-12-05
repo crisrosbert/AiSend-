@@ -286,10 +286,10 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bg-white border-[#e7ece9] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-white border-[var(--line)] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-[#0c1f17]">Import Contacts</DialogTitle>
-          <DialogDescription className="text-slate-500">
+          <DialogTitle className="text-[var(--ink)]">Import Contacts</DialogTitle>
+          <DialogDescription className="text-[var(--ink-3)]">
             Upload an Excel or CSV file, match your columns, and review before importing.
           </DialogDescription>
         </DialogHeader>
@@ -305,23 +305,23 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-10 transition-colors ${
-                dragging ? 'border-emerald-500 bg-emerald-50' : 'border-[#e7ece9] hover:border-emerald-400 hover:bg-emerald-50/40'
+                dragging ? 'border-[var(--brand)] bg-[var(--brand-50)]' : 'border-[var(--line)] hover:border-[var(--brand)] hover:bg-[var(--brand-50)]'
               }`}
             >
               {reading ? (
                 <>
-                  <Loader2 className="size-8 animate-spin text-emerald-500" />
-                  <p className="text-sm text-slate-500">Reading your file…</p>
+                  <Loader2 className="size-8 animate-spin text-[var(--brand)]" />
+                  <p className="text-sm text-[var(--ink-3)]">Reading your file…</p>
                 </>
               ) : (
                 <>
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-emerald-50">
-                    <Upload className="size-6 text-emerald-600" />
+                  <div className="flex size-12 items-center justify-center rounded-xl bg-[var(--brand-50)]">
+                    <Upload className="size-6 text-[var(--brand-deep)]" />
                   </div>
-                  <p className="text-sm font-semibold text-[#0c1f17]">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     Drop your file here, or click to browse
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--ink-3)]">
                     Excel (.xlsx) or CSV — up to 15 MB
                   </p>
                 </>
@@ -336,16 +336,16 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
               className="hidden"
             />
 
-            <div className="rounded-xl border border-[#e7ece9] bg-[#f7faf8] p-4">
-              <p className="text-xs font-semibold text-[#0c1f17]">Your column names don&apos;t need to match</p>
-              <p className="mt-1 text-xs text-slate-500">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
+              <p className="text-xs font-semibold text-[var(--ink)]">Your column names don&apos;t need to match</p>
+              <p className="mt-1 text-xs text-[var(--ink-3)]">
                 Headings like <code className="rounded bg-white px-1">Broker Name</code> or{' '}
                 <code className="rounded bg-white px-1">Email ID</code> are fine — you&apos;ll match
                 them to fields on the next step. Only a mobile number column is required.
               </p>
               <button
                 onClick={() => downloadCsv('aisend-sample-contacts.csv', SAMPLE_CSV)}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-deep)] hover:underline"
               >
                 <Download className="size-3.5" /> Download a sample file
               </button>
@@ -356,17 +356,17 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
         {/* ── STEP 2: MAP ── */}
         {step === 'map' && sheet && mapping && preparation && (
           <div className="space-y-5">
-            <div className="flex items-center gap-3 rounded-xl border border-[#e7ece9] bg-white px-4 py-3">
-              <FileSpreadsheet className="size-5 shrink-0 text-emerald-600" />
+            <div className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3">
+              <FileSpreadsheet className="size-5 shrink-0 text-[var(--brand-deep)]" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#0c1f17]">{file?.name}</p>
-                <p className="text-xs text-slate-500">
+                <p className="truncate text-sm font-semibold text-[var(--ink)]">{file?.name}</p>
+                <p className="text-xs text-[var(--ink-3)]">
                   {sheet.rows.length.toLocaleString()} rows · {sheet.headers.length} columns
                 </p>
               </div>
               <button
                 onClick={reset}
-                className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-1.5 text-[var(--ink-3)] transition-colors hover:bg-[var(--soft)] hover:text-[var(--ink)]"
                 title="Choose a different file"
               >
                 <X className="size-4" />
@@ -376,15 +376,15 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             {/* Multi-sheet workbooks: let the user pick which tab holds the data. */}
             {sheet.sheetNames && sheet.sheetNames.length > 1 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-slate-500">Sheet:</span>
+                <span className="text-xs font-semibold text-[var(--ink-3)]">Sheet:</span>
                 {sheet.sheetNames.map((name) => (
                   <button
                     key={name}
                     onClick={() => file && loadFile(file, name)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                       sheet.activeSheet === name
-                        ? 'bg-emerald-500 text-white'
-                        : 'border border-[#e7ece9] bg-white text-slate-500 hover:border-emerald-400'
+                        ? 'bg-[var(--brand)] text-white'
+                        : 'border border-[var(--line)] bg-white text-[var(--ink-3)] hover:border-[var(--brand)]'
                     }`}
                   >
                     {name}
@@ -394,23 +394,23 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             )}
 
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
                 Match your columns
               </p>
               <div className="space-y-2">
                 {CONTACT_FIELDS.map((spec) => (
                   <div key={spec.field} className="grid grid-cols-[140px_1fr] items-center gap-3">
-                    <label className="text-sm font-medium text-slate-700">
+                    <label className="text-sm font-medium text-[var(--ink-2)]">
                       {spec.label}
-                      {spec.required && <span className="ml-0.5 text-red-500">*</span>}
+                      {spec.required && <span className="ml-0.5 text-[var(--rose)]">*</span>}
                     </label>
                     <select
                       value={mapping[spec.field] ?? ''}
                       onChange={(e) => setField(spec.field, e.target.value)}
-                      className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#0c1f17] focus:outline-none ${
+                      className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-[var(--ink)] focus:outline-none ${
                         spec.required && mapping[spec.field] === null
-                          ? 'border-red-300 focus:border-red-500'
-                          : 'border-[#e7ece9] focus:border-emerald-500'
+                          ? 'border-[var(--rose-200)] focus:border-[var(--rose)]'
+                          : 'border-[var(--line)] focus:border-[var(--brand)]'
                       }`}
                     >
                       <option value="">
@@ -426,9 +426,9 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             </div>
 
             {!phoneMapped && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                <p className="text-xs text-amber-800">
+              <div className="flex items-start gap-2 rounded-xl border border-[var(--amber-200)] bg-[var(--amber-50)] px-4 py-3">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[var(--amber)]" />
+                <p className="text-xs text-[#6B4E00]">
                   Pick which column holds the mobile number to continue.
                 </p>
               </div>
@@ -446,31 +446,31 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             {/* Preview */}
             {previewRows.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
                   Preview
                 </p>
-                <div className="overflow-x-auto rounded-xl border border-[#e7ece9]">
+                <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
                   <table className="w-full text-xs">
-                    <thead className="bg-[#f7faf8]">
+                    <thead className="bg-[var(--surface-2)]">
                       <tr>
                         {['Mobile Number', 'Name', 'Email', 'Company'].map((h) => (
-                          <th key={h} className="px-3 py-2 text-left font-semibold text-slate-500">{h}</th>
+                          <th key={h} className="px-3 py-2 text-left font-semibold text-[var(--ink-3)]">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {previewRows.map((row, i) => (
-                        <tr key={i} className="border-t border-[#f0f4f2]">
-                          <td className="px-3 py-2 font-medium text-[#0c1f17]">{row.phone}</td>
-                          <td className="px-3 py-2 text-slate-600">{row.name ?? '—'}</td>
-                          <td className="px-3 py-2 text-slate-600">{row.email ?? '—'}</td>
-                          <td className="px-3 py-2 text-slate-600">{row.company ?? '—'}</td>
+                        <tr key={i} className="border-t border-[var(--line)]">
+                          <td className="px-3 py-2 font-medium text-[var(--ink)]">{row.phone}</td>
+                          <td className="px-3 py-2 text-[var(--ink-2)]">{row.name ?? '—'}</td>
+                          <td className="px-3 py-2 text-[var(--ink-2)]">{row.email ?? '—'}</td>
+                          <td className="px-3 py-2 text-[var(--ink-2)]">{row.company ?? '—'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-[var(--ink-3)]">
                   Numbers are saved in international format. 10-digit numbers get +91 added.
                 </p>
               </div>
@@ -479,7 +479,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             {preparation.rejected.length > 0 && (
               <button
                 onClick={downloadRejected}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-deep)] hover:underline"
               >
                 <Download className="size-3.5" />
                 Download {preparation.rejected.length} skipped row
@@ -490,7 +490,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             {/* Tags */}
             {allTags.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
                   Tag these contacts <span className="font-medium normal-case tracking-normal">(optional)</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -501,7 +501,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
                         key={tag.id}
                         onClick={() => toggleTag(tag.id)}
                         className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                          active ? 'border-transparent text-white' : 'border-[#e7ece9] bg-white text-slate-500 hover:border-emerald-400'
+                          active ? 'border-transparent text-white' : 'border-[var(--line)] bg-white text-[var(--ink-3)] hover:border-[var(--brand)]'
                         }`}
                         style={active ? { background: tag.color, borderColor: tag.color } : {}}
                       >
@@ -514,17 +514,17 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             )}
 
             {/* Consent attestation: required before import */}
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--amber-200)] bg-[var(--amber-50)] px-4 py-3">
               <input
                 type="checkbox"
                 checked={consentConfirmed}
                 onChange={(e) => setConsentConfirmed(e.target.checked)}
                 disabled={importing}
-                className="mt-0.5 size-4 shrink-0 accent-emerald-600"
+                className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
               />
-              <span className="text-xs text-amber-900">
+              <span className="text-xs text-[#6B4E00]">
                 <span className="font-semibold">{CONSENT_ATTESTATION_LABEL}.</span>{' '}
-                <span className="text-amber-800">
+                <span className="text-[#6B4E00]">
                   WhatsApp requires permission before you send business-initiated messages. Marketing
                   broadcasts only reach contacts recorded as opted in.
                 </span>
@@ -533,13 +533,13 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
 
             {importing && (
               <div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 overflow-hidden rounded-full bg-[var(--soft)]">
                   <div
-                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    className="h-full rounded-full bg-[var(--brand)] transition-all"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500">Importing… {progress}%</p>
+                <p className="mt-1.5 text-xs text-[var(--ink-3)]">Importing… {progress}%</p>
               </div>
             )}
           </div>
@@ -549,14 +549,14 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
         {step === 'done' && result && (
           <div className="space-y-4 py-2">
             <div className="flex flex-col items-center gap-2 py-4">
-              <div className="flex size-14 items-center justify-center rounded-full bg-emerald-50">
-                <CheckCircle2 className="size-7 text-emerald-600" />
+              <div className="flex size-14 items-center justify-center rounded-full bg-[var(--brand-50)]">
+                <CheckCircle2 className="size-7 text-[var(--brand-deep)]" />
               </div>
-              <p className="text-lg font-bold text-[#0c1f17]">
+              <p className="text-lg font-bold text-[var(--ink)]">
                 {result.imported.toLocaleString()} contact{result.imported !== 1 ? 's' : ''} imported
               </p>
               {preparation && (preparation.rejected.length > 0 || preparation.duplicatesInFile > 0 || result.failed > 0) && (
-                <p className="text-center text-sm text-slate-500">
+                <p className="text-center text-sm text-[var(--ink-3)]">
                   {[
                     preparation.duplicatesInFile > 0 && `${preparation.duplicatesInFile} duplicate${preparation.duplicatesInFile !== 1 ? 's' : ''} in file`,
                     preparation.rejected.length > 0 && `${preparation.rejected.length} skipped`,
@@ -569,7 +569,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             {preparation && preparation.rejected.length > 0 && (
               <button
                 onClick={downloadRejected}
-                className="mx-auto flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+                className="mx-auto flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-deep)] hover:underline"
               >
                 <Download className="size-3.5" /> Download skipped rows
               </button>
@@ -583,7 +583,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
               variant="outline"
               onClick={reset}
               disabled={importing}
-              className="border-[#e7ece9] text-slate-600 hover:bg-slate-50"
+              className="border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
             >
               <ArrowLeft className="size-4" /> Back
             </Button>
@@ -592,7 +592,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             <Button
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="border-[#e7ece9] text-slate-600 hover:bg-slate-50"
+              className="border-[var(--line)] text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
             >
               {step === 'done' ? 'Close' : 'Cancel'}
             </Button>
@@ -601,7 +601,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
             <Button
               onClick={handleImport}
               disabled={importing || !consentConfirmed || !preparation || preparation.valid.length === 0}
-              className="bg-emerald-500 text-white hover:bg-emerald-600"
+              className="bg-[var(--brand)] text-white hover:bg-[var(--brand-deep)]"
             >
               {importing ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
               Import {preparation && preparation.valid.length > 0 ? `${preparation.valid.length.toLocaleString()} contacts` : ''}
@@ -622,24 +622,24 @@ function Stepper({ step }: { step: Step }) {
   const activeIndex = steps.findIndex((s) => s.key === step);
 
   return (
-    <div className="flex items-center gap-2 border-y border-[#e7ece9] py-3">
+    <div className="flex items-center gap-2 border-y border-[var(--line)] py-3">
       {steps.map((s, i) => {
         const state = i < activeIndex ? 'complete' : i === activeIndex ? 'active' : 'upcoming';
         return (
           <div key={s.key} className="flex flex-1 items-center gap-2">
             <span
               className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                state === 'complete' ? 'bg-emerald-100 text-emerald-700'
-                  : state === 'active' ? 'bg-emerald-500 text-white'
-                  : 'bg-slate-100 text-slate-400'
+                state === 'complete' ? 'bg-[var(--brand-100)] text-[var(--brand-deep)]'
+                  : state === 'active' ? 'bg-[var(--brand)] text-white'
+                  : 'bg-[var(--soft)] text-[var(--ink-3)]'
               }`}
             >
               {state === 'complete' ? '✓' : i + 1}
             </span>
-            <span className={`text-xs font-semibold ${state === 'upcoming' ? 'text-slate-400' : 'text-[#0c1f17]'}`}>
+            <span className={`text-xs font-semibold ${state === 'upcoming' ? 'text-[var(--ink-3)]' : 'text-[var(--ink)]'}`}>
               {s.label}
             </span>
-            {i < steps.length - 1 && <span className="h-px flex-1 bg-[#e7ece9]" />}
+            {i < steps.length - 1 && <span className="h-px flex-1 bg-[var(--line)]" />}
           </div>
         );
       })}
@@ -649,9 +649,9 @@ function Stepper({ step }: { step: Step }) {
 
 function Stat({ label, value, tone }: { label: string; value: number; tone: 'emerald' | 'slate' | 'red' }) {
   const tones = {
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    slate: 'border-[#e7ece9] bg-white text-slate-600',
-    red: 'border-red-200 bg-red-50 text-red-700',
+    emerald: 'border-[var(--brand-200)] bg-[var(--brand-50)] text-[var(--brand-deep)]',
+    slate: 'border-[var(--line)] bg-white text-[var(--ink-2)]',
+    red: 'border-[var(--rose-200)] bg-[var(--rose-50)] text-[var(--rose)]',
   };
   return (
     <div className={`rounded-xl border px-3 py-2 ${tones[tone]}`}>

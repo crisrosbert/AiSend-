@@ -26,7 +26,7 @@ import {
 import {
   getOrgIdForUser,
   getTemplateCategory,
-  getOrgBalance,
+  getSpendableBalance,
   priceForCategory,
   deductCredits,
 } from '@/lib/billing/credits'
@@ -246,7 +246,7 @@ export async function POST(request: Request) {
           { status: 400 }
         )
       }
-      const balance = await getOrgBalance(supabase, orgId)
+      const balance = await getSpendableBalance(supabase, orgId)
       const estimatedTotal = unitPrice * recipients.length
       if (balance < unitPrice) {
         return NextResponse.json(

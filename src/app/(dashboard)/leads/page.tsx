@@ -45,6 +45,7 @@ import {
   Plug,
   Repeat,
 } from "lucide-react";
+import { AllLeadsV3 } from "@/v3/leads/all-leads";
 
 interface Lead {
   id: string;
@@ -102,7 +103,7 @@ function csvCell(v: unknown): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export default function AllLeadsPage() {
+function ClassicAllLeads() {
   const supabase = useMemo(() => createClient(), []);
   const { businessId, loading: businessLoading } = useBusiness();
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -477,4 +478,8 @@ function EmptyState({ hasAnyLeads }: { hasAnyLeads: boolean }) {
       )}
     </div>
   );
+}
+
+export default function AllLeadsPage() {
+  return process.env.NEXT_PUBLIC_LEADS_V3 === "off" ? <ClassicAllLeads /> : <AllLeadsV3 />;
 }

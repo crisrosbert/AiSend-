@@ -50,6 +50,7 @@ import {
   CalendarCheck,
   Sparkles,
 } from "lucide-react";
+import { WebsiteChatsV3 } from "@/v3/leads/website-chats";
 
 interface LeadConversation {
   id: string;
@@ -77,7 +78,7 @@ interface Appointment {
   status: string;
 }
 
-export default function LeadsPage() {
+function ClassicWebsiteChats() {
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
   const [leads, setLeads] = useState<LeadConversation[]>([]);
@@ -641,4 +642,8 @@ function ConversationDrawer({
       </div>
     </div>
   );
+}
+
+export default function LeadsPage() {
+  return process.env.NEXT_PUBLIC_LEADS_V3 === "off" ? <ClassicWebsiteChats /> : <WebsiteChatsV3 />;
 }

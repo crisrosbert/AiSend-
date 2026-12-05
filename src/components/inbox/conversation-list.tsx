@@ -47,7 +47,7 @@ interface ConversationListProps {
   onConversationsLoaded: (conversations: Conversation[]) => void;
 }
 
-type TabValue = "open" | "pending" | "resolved";
+type TabValue = "open" | "needs_agent" | "mine" | "resolved";
 type SortValue = "recent" | "unread" | "oldest";
 
 const PAGE_SIZE = 40;
@@ -60,11 +60,11 @@ const STATUS_DOT: Record<ConversationStatus, string> = {
   closed: "bg-slate-400",
 };
 
-const TAB_TO_STATUS: Record<TabValue, ConversationStatus> = {
-  open: "open",
-  pending: "pending",
-  resolved: "closed",
-};
+// open        = bot / team is handling it
+// needs_agent = handed to a human (status "pending") or flagged needs_attention
+// mine        = assigned to the signed-in user (and not closed)
+// resolved    = closed
+type TabCounts = Record<TabValue, number>;
 
 export function ConversationList({
   activeConversationId,
@@ -76,6 +76,8 @@ export function ConversationList({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [activeTab, setActiveTab] = useState<TabValue>("open");
+  const [myId, setMyId] = useState<string | null>(null);
+  const [tabCounts, setTabCounts] = useState<TabCounts>({ open: 0, needs_agent: 0, mine: 0, resolved: 0 });
   const [sort, setSort] = useState<SortValue>("unread");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -88,6 +90,12 @@ export function ConversationList({
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }: { data: { user: { id: string } | null } }) => setMyId(data.user?.id ?? null));
   }, []);
 
   const onLoadedRef = useRef(onConversationsLoaded);
@@ -106,6 +114,9 @@ export function ConversationList({
     return () => clearTimeout(t);
   }, [search]);
 
+  // Only let "mine" depend on the user id, so other tabs do not refetch when it resolves.
+  const mineId = activeTab === "mine" ? myId : null;
+
   // Build a keyset-paginated query for the current tab + search.
   const fetchPage = useCallback(
     (cursor: string | null) => {
@@ -113,7 +124,6 @@ export function ConversationList({
       let q = supabase
         .from("conversations")
         .select(`*, contact:contacts(*)`, { count: "exact" })
-        .eq("status", TAB_TO_STATUS[activeTab])
         // The inbox is the screen where a stray conversation is most
         // visible and most alarming — someone else's customer sitting in
         // your list. RLS already limits this to the account; this limits
@@ -125,6 +135,12 @@ export function ConversationList({
 
       if (businessId) q = q.eq("business_id", businessId);
 
+      if (activeTab === "open") q = q.eq("status", "open");
+      else if (activeTab === "resolved") q = q.eq("status", "closed");
+      else if (activeTab === "needs_agent")
+        q = q.neq("status", "closed").or("status.eq.pending,needs_attention.eq.true");
+      else q = q.neq("status", "closed").eq("assigned_agent_id", mineId ?? "00000000-0000-0000-0000-000000000000");
+
       if (cursor) q = q.lt("last_message_at", cursor);
 
       if (debouncedSearch) {
@@ -135,7 +151,7 @@ export function ConversationList({
       }
       return q;
     },
-    [activeTab, debouncedSearch, businessId]
+    [activeTab, debouncedSearch, businessId, mineId]
   );
 
   // Initial / tab / search load — replaces the list.
@@ -222,14 +238,35 @@ export function ConversationList({
     return rows;
   }, [conversations, sort]);
 
-  const counts = useMemo(
-    () => ({
-      open: conversations.filter((c) => c.status === "open").length,
-      pending: conversations.filter((c) => c.status === "pending").length,
-      resolved: conversations.filter((c) => c.status === "closed").length,
-    }),
-    [conversations]
-  );
+  // Real per-tab totals (head-only count queries), refreshed every 30s and when the tab changes.
+  useEffect(() => {
+    if (businessLoading || !businessId) return;
+    let cancelled = false;
+    const load = async () => {
+      const supabase = createClient();
+      const base = () =>
+        supabase
+          .from("conversations")
+          .select("id", { count: "exact", head: true })
+          .eq("business_id", businessId)
+          .or("channel.eq.whatsapp,channel.is.null");
+      const [o, n, m, c] = await Promise.all([
+        base().eq("status", "open"),
+        base().neq("status", "closed").or("status.eq.pending,needs_attention.eq.true"),
+        myId ? base().neq("status", "closed").eq("assigned_agent_id", myId) : Promise.resolve({ count: 0 }),
+        base().eq("status", "closed"),
+      ]);
+      if (cancelled) return;
+      setTabCounts({ open: o.count ?? 0, needs_agent: n.count ?? 0, mine: m.count ?? 0, resolved: c.count ?? 0 });
+    };
+    void load();
+    const t = setInterval(load, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, [businessId, businessLoading, myId, activeTab]);
+  const counts = tabCounts;
 
   // ---- Virtualization ----
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -334,25 +371,11 @@ export function ConversationList({
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--soft)] p-1">
-            <TabButton
-              active={activeTab === "open"}
-              onClick={() => setActiveTab("open")}
-              label="Open"
-              count={counts.open}
-            />
-            <TabButton
-              active={activeTab === "pending"}
-              onClick={() => setActiveTab("pending")}
-              label="Pending"
-              count={counts.pending}
-            />
-            <TabButton
-              active={activeTab === "resolved"}
-              onClick={() => setActiveTab("resolved")}
-              label="Resolved"
-              count={counts.resolved}
-            />
+          <div className="flex items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--soft)] p-1">
+            <TabButton active={activeTab === "open"} onClick={() => setActiveTab("open")} label="Active" count={counts.open} />
+            <TabButton active={activeTab === "needs_agent"} onClick={() => setActiveTab("needs_agent")} label="Needs agent" count={counts.needs_agent} />
+            <TabButton active={activeTab === "mine"} onClick={() => setActiveTab("mine")} label="Mine" count={counts.mine} />
+            <TabButton active={activeTab === "resolved"} onClick={() => setActiveTab("resolved")} label="Closed" count={counts.resolved} />
           </div>
           <button
             type="button"
@@ -419,14 +442,18 @@ export function ConversationList({
               <Search className="h-5 w-5" />
             </div>
             <p className="text-sm font-semibold text-[var(--ink-2)]">
-              {debouncedSearch ? "No matches" : `No ${activeTab} chats`}
+              {debouncedSearch ? "No matches" : activeTab === "needs_agent" ? "No chats need an agent" : activeTab === "mine" ? "No chats assigned to you" : `No ${activeTab === "resolved" ? "closed" : "active"} chats`}
             </p>
             <p className="mt-1 text-xs text-[var(--ink-3)]">
               {debouncedSearch
                 ? "Try a different name, number, or keyword."
                 : activeTab === "open"
                 ? "New chats from customers will appear here."
-                : `Mark conversations as ${activeTab} to see them here.`}
+                : activeTab === "needs_agent"
+                ? "Chats the AI hands to a human show up here."
+                : activeTab === "mine"
+                ? "Assign a chat to yourself to see it here."
+                : "Close a conversation to see it here."}
             </p>
           </div>
         ) : (
@@ -489,7 +516,7 @@ function TabButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
+        "flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[11.5px] font-semibold whitespace-nowrap transition-all",
         active
           ? "bg-[var(--surface)] text-[var(--ink)] shadow-sm"
           : "text-[var(--ink-3)] hover:text-[var(--ink-2)]"

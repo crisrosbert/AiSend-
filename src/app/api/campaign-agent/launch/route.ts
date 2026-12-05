@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { currentBusinessId } from '@/lib/business/server'
 import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
-import { getOrgBalance, getOrgIdForUser } from '@/lib/billing/credits'
+import { getSpendableBalance, getOrgIdForUser } from '@/lib/billing/credits'
 import { templateName, validatePlan } from '@/lib/campaign-agent/plan'
 import { cleanAudience, resolveAudience } from '@/lib/campaign-agent/audience'
 import { estimateCost } from '@/lib/campaign-agent/estimate'
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   const est = estimateCost(contacts.length, plan.followups.length)
   const orgId = await getOrgIdForUser(db, user.id)
   if (orgId) {
-    const balance = await getOrgBalance(db, orgId)
+    const balance = await getSpendableBalance(db, orgId)
     if (balance < est.firstMessage) {
       return NextResponse.json({ error: `Not enough credits for the first message: it needs about ₹${est.firstMessage.toFixed(2)} and your balance is ₹${balance.toFixed(2)}.` }, { status: 402 })
     }

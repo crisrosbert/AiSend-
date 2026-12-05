@@ -15,6 +15,7 @@ import {
   AlertTriangle, Clock, Users, ExternalLink,
 } from 'lucide-react'
 import { ChatThread } from './chat-thread'
+import { AiAgentConversationsV3 } from '@/v3/ai-agent/conversations'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -86,7 +87,7 @@ function getCartItemCount(cart: CartState | null): number {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default async function AiAgentConversationsPage({
+async function ClassicConversations({
   searchParams,
 }: {
   searchParams: Promise<{ filter?: string; search?: string }>
@@ -355,4 +356,12 @@ function ConversationCard({ session }: { session: Session }) {
       </div>
     </div>
   )
+}
+
+export default async function AiAgentConversationsPage(props: {
+  searchParams: Promise<{ filter?: string; search?: string }>
+}) {
+  return process.env.NEXT_PUBLIC_AI_AGENT_V3 === 'off'
+    ? <ClassicConversations searchParams={props.searchParams} />
+    : <AiAgentConversationsV3 searchParams={props.searchParams} />
 }

@@ -22,9 +22,9 @@ const SOURCE_META: Record<BrainSourceType, {
 };
 
 const STATUS_META: Record<BrainSourceStatus, { label: string; class: string; icon: typeof CheckCircle2 }> = {
-  ready:      { label: "Ready",      class: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle2 },
-  processing: { label: "Processing", class: "bg-amber-50 text-amber-700 border-amber-200",       icon: Loader2 },
-  failed:     { label: "Failed",     class: "bg-red-50 text-red-700 border-red-200",             icon: AlertCircle },
+  ready:      { label: "Ready",      class: "bg-[var(--brand-50)] text-[var(--brand-deep)] border-[var(--brand-200)]", icon: CheckCircle2 },
+  processing: { label: "Processing", class: "bg-[var(--amber-50)] text-[#6B4E00] border-[var(--amber-200)]",       icon: Loader2 },
+  failed:     { label: "Failed",     class: "bg-[var(--rose-50)] text-[var(--rose)] border-[var(--rose-200)]",             icon: AlertCircle },
 };
 
 export default function BrainPage() {
@@ -217,16 +217,16 @@ export default function BrainPage() {
   return (
     <div className="space-y-5">
       {/* Intro */}
-      <div className="rounded-2xl border border-[#d1fae5] bg-gradient-to-br from-white to-emerald-50 p-5">
+      <div className="rounded-2xl border border-[var(--brand-200)] bg-gradient-to-br from-white to-emerald-50 p-5">
         <div className="flex items-start gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md">
             <BookOpen className="size-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-[#0c1f17]" style={{ fontFamily: "var(--font-display)" }}>
+            <h2 className="text-base font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
               Knowledge sources
             </h2>
-            <p className="mt-1 text-xs text-slate-500 max-w-xl">
+            <p className="mt-1 text-xs text-[var(--ink-3)] max-w-xl">
               Add files, URLs, and FAQ pairs your AI agent can reference when replying.
               These ground the agent&apos;s answers in your actual business content.
             </p>
@@ -244,7 +244,7 @@ export default function BrainPage() {
               <button
                 key={type}
                 onClick={() => setAddType(type)}
-                className="group flex items-start gap-3 rounded-xl border border-[#e7ece9] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                className="group flex items-start gap-3 rounded-xl border border-[var(--line)] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-md"
               >
                 <div
                   className="flex size-10 items-center justify-center rounded-xl text-white shrink-0 transition-transform group-hover:scale-110"
@@ -257,10 +257,10 @@ export default function BrainPage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-bold text-[#0c1f17]">{meta.label}</h3>
-                    <Plus className="size-3 text-slate-300 group-hover:text-emerald-500" />
+                    <h3 className="text-sm font-bold text-[var(--ink)]">{meta.label}</h3>
+                    <Plus className="size-3 text-[var(--ink-3)] group-hover:text-[var(--brand)]" />
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">{meta.description}</p>
+                  <p className="mt-0.5 text-xs text-[var(--ink-3)]">{meta.description}</p>
                 </div>
               </button>
             );
@@ -270,12 +270,12 @@ export default function BrainPage() {
 
       {/* Add form */}
       {addType && (
-        <div className="rounded-2xl border border-[#e7ece9] bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0c1f17]" style={{ fontFamily: "var(--font-display)" }}>
+            <h3 className="text-sm font-bold text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
               Add {SOURCE_META[addType].label}
             </h3>
-            <button onClick={resetForm} className="rounded-md p-1 text-slate-400 hover:bg-slate-100">
+            <button onClick={resetForm} className="rounded-md p-1 text-[var(--ink-3)] hover:bg-[var(--soft)]">
               <X className="size-4" />
             </button>
           </div>
@@ -299,7 +299,7 @@ export default function BrainPage() {
                   className={inputCls}
                 />
               </Field>
-              <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+              <p className="text-[11px] text-[var(--ink-3)] flex items-center gap-1.5">
                 <Upload className="size-3" />
                 File upload (PDF, DOCX) parsing comes in the next iteration.
               </p>
@@ -324,7 +324,7 @@ export default function BrainPage() {
                   className={inputCls}
                 />
               </Field>
-              <p className="text-[11px] text-amber-600 flex items-center gap-1.5">
+              <p className="text-[11px] text-[var(--amber)] flex items-center gap-1.5">
                 <AlertCircle className="size-3" />
                 URL crawling happens in background — status will show &quot;Processing&quot; until ready.
               </p>
@@ -350,7 +350,7 @@ export default function BrainPage() {
                   className={inputCls}
                 />
               </Field>
-              <p className="text-[11px] text-emerald-600 flex items-center gap-1.5">
+              <p className="text-[11px] text-[var(--brand-deep)] flex items-center gap-1.5">
                 <CheckCircle2 className="size-3" />
                 Structured FAQ pairs give the most reliable AI answers.
               </p>
@@ -360,7 +360,7 @@ export default function BrainPage() {
           <div className="mt-4 flex justify-end gap-2">
             <button
               onClick={resetForm}
-              className="rounded-lg border border-[#e7ece9] bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
             >
               Cancel
             </button>
@@ -381,24 +381,24 @@ export default function BrainPage() {
       )}
 
       {/* Sources list */}
-      <div className="overflow-hidden rounded-2xl border border-[#e7ece9] bg-white shadow-sm">
-        <div className="border-b border-[#e7ece9] bg-[#f8faf9] px-5 py-3">
-          <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm">
+        <div className="border-b border-[var(--line)] bg-[var(--surface-2)] px-5 py-3">
+          <h3 className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
             Your sources ({sources.length})
           </h3>
         </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="size-5 animate-spin text-emerald-500" />
+            <Loader2 className="size-5 animate-spin text-[var(--brand)]" />
           </div>
         ) : sources.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
+            <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-[var(--brand-50)] text-[var(--brand)]">
               <BookOpen className="size-6" />
             </div>
-            <p className="text-sm font-semibold text-slate-700">No knowledge sources yet</p>
-            <p className="mt-1 text-xs text-slate-400 max-w-sm">
+            <p className="text-sm font-semibold text-[var(--ink-2)]">No knowledge sources yet</p>
+            <p className="mt-1 text-xs text-[var(--ink-3)] max-w-sm">
               Add your first source above — your AI will use it to ground answers in real business content.
             </p>
           </div>
@@ -406,16 +406,14 @@ export default function BrainPage() {
           <div>
             {sources.map((source) => {
               const meta = SOURCE_META[source.type];
-              // ingest can leave a source as 'error' or 'pending', which this
-              // table did not know; the page crashed on status.class. Show it as failed.
-              const status = STATUS_META[source.status] ?? STATUS_META.failed;
+              const status = STATUS_META[source.status];
               const Icon = meta.icon;
               const StatusIcon = status.icon;
 
               return (
                 <div
                   key={source.id}
-                  className="group flex items-center gap-3 border-b border-[#e7ece9] px-5 py-3.5 last:border-b-0 hover:bg-[#f8faf9]"
+                  className="group flex items-center gap-3 border-b border-[var(--line)] px-5 py-3.5 last:border-b-0 hover:bg-[#f8faf9]"
                 >
                   <div
                     className="flex size-9 items-center justify-center rounded-lg text-white shrink-0"
@@ -425,20 +423,20 @@ export default function BrainPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[#0c1f17] truncate">{source.title}</span>
+                      <span className="text-sm font-semibold text-[var(--ink)] truncate">{source.title}</span>
                       <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${status.class}`}>
                         <StatusIcon className={`size-2.5 ${source.status === "processing" ? "animate-spin" : ""}`} />
                         {status.label}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-[var(--ink-3)] mt-0.5">
                       {meta.label}
                       {source.source_url && ` · ${source.source_url}`}
                     </div>
                   </div>
                   <button
                     onClick={() => handleDelete(source)}
-                    className="rounded-md p-1.5 text-slate-400 opacity-0 group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 transition"
+                    className="rounded-md p-1.5 text-[var(--ink-3)] opacity-0 group-hover:opacity-100 hover:bg-[var(--rose-50)] hover:text-[var(--rose)] transition"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -453,12 +451,12 @@ export default function BrainPage() {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#e7ece9] bg-white p-2.5 text-sm text-[#0c1f17] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
+  "w-full rounded-lg border border-[var(--line)] bg-white p-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-200)]";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-bold text-slate-600">{label}</label>
+      <label className="text-xs font-bold text-[var(--ink-2)]">{label}</label>
       {children}
     </div>
   );

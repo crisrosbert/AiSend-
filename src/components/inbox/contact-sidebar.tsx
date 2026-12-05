@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import type { Contact, Deal, ContactNote, Tag } from "@/types";
+import type { Contact, Conversation, Deal, ContactNote, Tag } from "@/types";
 import {
   Phone,
   Mail,
@@ -21,9 +21,41 @@ import { format } from "date-fns";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  /** Optional — lets the panel show the conversation owner. */
+  conversation?: Conversation | null;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+interface ActivityItem {
+  at: string;
+  text: string;
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  meta_ads: "Meta ad",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  website: "Website",
+  widget: "Website chat",
+  whatsapp: "WhatsApp",
+  csv_import: "CSV import",
+  manual_add: "Added manually",
+  whatsapp_reply: "WhatsApp reply",
+  click_to_whatsapp: "Click to WhatsApp",
+};
+const prettySource = (s?: string | null) =>
+  s ? SOURCE_LABELS[s] ?? s.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : null;
+
+const OPT_IN: Record<string, { label: string; cls: string }> = {
+  opted_in: { label: "Opted in", cls: "bg-[var(--brand-50)] text-[var(--brand-deep)] ring-[var(--brand-200)]" },
+  opted_out: { label: "Opted out", cls: "bg-[var(--rose-50)] text-[var(--rose)] ring-[var(--rose-200)]" },
+  pending: { label: "Pending", cls: "bg-[var(--amber-50)] text-[var(--amber)] ring-[var(--amber-200)]" },
+  unknown: { label: "Unknown", cls: "bg-[var(--soft)] text-[var(--ink-3)] ring-[var(--line)]" },
+};
+
+export function ContactSidebar({ contact, conversation }: ContactSidebarProps) {
+  const [leadSource, setLeadSource] = useState<string | null>(null);
+  const [ownerName, setOwnerName] = useState<string | null>(null);
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [copied, setCopied] = useState(false);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [notes, setNotes] = useState<ContactNote[]>([]);
@@ -74,6 +106,73 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
     fetchContactData();
   }, [fetchContactData]);
 
+  // Source (latest lead for this phone), owner (conversation assignee) and activity timeline.
+  // Everything is best-effort: a failed query just leaves that part empty.
+  useEffect(() => {
+    if (!contact) return;
+    let cancelled = false;
+    const supabase = createClient();
+    (async () => {
+      const [leadRes, bcRes, dealRes, noteRes] = await Promise.all([
+        supabase.from("leads").select("source").eq("phone", contact.phone).order("created_at", { ascending: false }).limit(1),
+        supabase
+          .from("broadcast_recipients")
+          .select("sent_at, delivered_at, replied_at, broadcast:broadcasts(name)")
+          .eq("contact_id", contact.id)
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase.from("deals").select("title, created_at").eq("contact_id", contact.id).order("created_at", { ascending: false }).limit(3),
+        supabase.from("contact_notes").select("created_at").eq("contact_id", contact.id).order("created_at", { ascending: false }).limit(3),
+      ]);
+      if (cancelled) return;
+      setLeadSource((leadRes.data?.[0] as { source?: string } | undefined)?.source ?? null);
+
+      const items: ActivityItem[] = [];
+      for (const r of (bcRes.data ?? []) as unknown as {
+        sent_at?: string; delivered_at?: string; replied_at?: string;
+        broadcast?: { name?: string } | { name?: string }[] | null;
+      }[]) {
+        const b = Array.isArray(r.broadcast) ? r.broadcast[0] : r.broadcast;
+        const name = b?.name ? `“${b.name}”` : "a broadcast";
+        if (r.replied_at) items.push({ at: r.replied_at, text: `Replied to ${name}` });
+        if (r.delivered_at) items.push({ at: r.delivered_at, text: `Broadcast ${name} delivered` });
+        else if (r.sent_at) items.push({ at: r.sent_at, text: `Broadcast ${name} sent` });
+      }
+      for (const d of (dealRes.data ?? []) as { title: string; created_at: string }[])
+        items.push({ at: d.created_at, text: `Deal created: ${d.title}` });
+      for (const n of (noteRes.data ?? []) as { created_at: string }[])
+        items.push({ at: n.created_at, text: "Note added" });
+      if (contact.opt_in_at) items.push({ at: contact.opt_in_at, text: "Opted in" });
+      if (contact.opted_out_at) items.push({ at: contact.opted_out_at, text: "Opted out" });
+      items.push({
+        at: contact.created_at,
+        text: contact.opt_in_source ? `Added (${prettySource(contact.opt_in_source)})` : "Added to contacts",
+      });
+      items.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+      setActivity(items.slice(0, 8));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [contact]);
+
+  const assigneeId = conversation?.assigned_agent_id ?? null;
+  useEffect(() => {
+    if (!assigneeId) return;
+    let cancelled = false;
+    createClient()
+      .from("profiles")
+      .select("full_name")
+      .eq("user_id", assigneeId)
+      .maybeSingle()
+      .then(({ data }: { data: { full_name?: string } | null }) => {
+        if (!cancelled) setOwnerName(data?.full_name ?? "Assigned");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [assigneeId]);
+
   const handleCopyPhone = useCallback(async () => {
     if (!contact?.phone) return;
     await navigator.clipboard.writeText(contact.phone);
@@ -113,7 +212,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
   if (!contact) {
     return (
-      <div className="flex h-full w-[280px] items-center justify-center border-l border-[#e7ece9] bg-white">
+      <div className="flex h-full w-[280px] items-center justify-center border-l border-[var(--line)] bg-[var(--surface)]">
         <p className="text-sm text-slate-400">Select a conversation</p>
       </div>
     );
@@ -123,26 +222,25 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="flex h-full w-[280px] flex-col border-l border-[#e7ece9] bg-[#f8faf9]">
+    <div className="flex h-full w-[280px] flex-col border-l border-[var(--line)] bg-[var(--surface)]">
       <ScrollArea className="flex-1">
-        <div className="space-y-3 p-3">
+        <div>
           {/* Contact Info */}
-          <div className="flex flex-col items-center rounded-2xl border border-[#e7ece9] bg-white p-4 text-center shadow-sm">
+          <div className="flex flex-col items-center border-b border-[var(--line)] bg-[var(--surface)] px-4 pb-4 pt-5 text-center">
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-full text-lg font-bold text-white shadow-sm ring-4 ring-emerald-50"
-              style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-50)] text-lg font-bold text-[var(--brand-deep)] ring-1 ring-[var(--brand-200)]"
             >
               {contact.avatar_url ? (
                 <img
                   src={contact.avatar_url}
                   alt={displayName}
-                  className="h-16 w-16 rounded-full object-cover"
+                  className="h-14 w-14 rounded-full object-cover"
                 />
               ) : (
                 initials
               )}
             </div>
-            <h3 className="mt-3 text-sm font-bold text-[#0c1f17]">
+            <h3 className="mt-2.5 text-[14.5px] font-semibold text-[var(--ink)]">
               {displayName}
             </h3>
             {contact.company && (
@@ -150,7 +248,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             )}
 
             {/* Phone / email */}
-            <div className="mt-3 w-full space-y-1 border-t border-[#e7ece9] pt-3">
+            <div className="mt-3 w-full space-y-1 border-t border-[var(--line)] pt-3">
               <button
                 onClick={handleCopyPhone}
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-500 transition-colors hover:bg-[#f2f4f7]"
@@ -158,7 +256,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <span className="flex-1 truncate text-left">{contact.phone}</span>
                 {copied ? (
-                  <Check className="h-3 w-3 shrink-0 text-emerald-600" />
+                  <Check className="h-3 w-3 shrink-0 text-[var(--brand-deep)]" />
                 ) : (
                   <Copy className="h-3 w-3 shrink-0 text-slate-400" />
                 )}
@@ -173,15 +271,56 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             </div>
           </div>
 
+          {/* Details */}
+          <div className="border-b border-[var(--line)] bg-[var(--surface)] px-4 py-4">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[.07em] text-[var(--ink-3)]">Details</div>
+            <dl className="mt-2.5 space-y-2 text-[13px]">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[var(--ink-3)]">Source</dt>
+                <dd className="truncate text-right text-[var(--ink)]">
+                  {prettySource(leadSource) ?? prettySource(contact.opt_in_source) ?? "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[var(--ink-3)]">Stage</dt>
+                <dd>
+                  {deals[0]?.stage ? (
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                      style={{ backgroundColor: `${deals[0].stage.color}18`, color: deals[0].stage.color }}
+                    >
+                      {deals[0].stage.name}
+                    </span>
+                  ) : (
+                    <span className="text-[var(--ink-3)]">—</span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[var(--ink-3)]">Opt-in</dt>
+                <dd>
+                  {(() => {
+                    const o = OPT_IN[contact.opt_in_status ?? "unknown"] ?? OPT_IN.unknown;
+                    return <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1", o.cls)}>{o.label}</span>;
+                  })()}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[var(--ink-3)]">Owner</dt>
+                <dd className="truncate text-right text-[var(--ink)]">{assigneeId ? ownerName ?? "…" : "Unassigned"}</dd>
+              </div>
+            </dl>
+          </div>
+
           {/* Tags */}
-          <div className="rounded-2xl border border-[#e7ece9] bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="border-b border-[var(--line)] bg-[var(--surface)] px-4 py-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.07em] text-[var(--ink-3)]">
               <TagIcon className="h-3 w-3" />
               Tags
             </div>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {tags.length === 0 ? (
-                <div className="w-full rounded-lg border border-dashed border-[#e7ece9] py-2 text-center text-[11px] text-slate-400">
+                <div className="w-full rounded-lg border border-dashed border-[var(--line)] py-2 text-center text-[11px] text-slate-400">
                   No tags yet
                 </div>
               ) : (
@@ -202,27 +341,27 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
 
           {/* Active Deals */}
-          <div className="rounded-2xl border border-[#e7ece9] bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="border-b border-[var(--line)] bg-[var(--surface)] px-4 py-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.07em] text-[var(--ink-3)]">
               <DollarSign className="h-3 w-3" />
               Active Deals
             </div>
             <div className="mt-2.5 space-y-2">
               {deals.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[#e7ece9] py-2 text-center text-[11px] text-slate-400">
+                <div className="rounded-lg border border-dashed border-[var(--line)] py-2 text-center text-[11px] text-slate-400">
                   No deals yet
                 </div>
               ) : (
                 deals.map((deal) => (
                   <div
                     key={deal.id}
-                    className="rounded-xl bg-[#f8faf9] px-3 py-2.5"
+                    className="rounded-xl bg-[var(--surface-2)] px-3 py-2.5"
                   >
-                    <p className="text-sm font-semibold text-[#0c1f17]">
+                    <p className="text-sm font-semibold text-[var(--ink)]">
                       {deal.title}
                     </p>
                     <div className="mt-1 flex items-center justify-between text-xs text-slate-400">
-                      <span className="font-semibold text-emerald-700">
+                      <span className="font-semibold text-[var(--brand-deep)]">
                         {deal.currency ?? "$"}
                         {deal.value.toLocaleString()}
                       </span>
@@ -245,8 +384,8 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
 
           {/* Notes */}
-          <div className="rounded-2xl border border-[#e7ece9] bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="border-b border-[var(--line)] bg-[var(--surface)] px-4 py-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[.07em] text-[var(--ink-3)]">
               <StickyNote className="h-3 w-3" />
               Notes
             </div>
@@ -257,11 +396,11 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder="Add a note..."
                   rows={2}
-                  className="flex-1 resize-none rounded-lg border border-[#e7ece9] bg-[#f8faf9] px-3 py-2 text-xs text-[#0c1f17] placeholder-slate-400 outline-none transition-colors focus:border-emerald-500/60 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
+                  className="flex-1 resize-none rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--ink)] placeholder-slate-400 outline-none transition-colors focus:border-emerald-500/60 focus:bg-white focus:ring-2 focus:ring-emerald-500/10"
                 />
                 <Button
                   size="sm"
-                  className="h-auto self-stretch bg-emerald-600 px-2.5 hover:bg-emerald-500"
+                  className="h-auto self-stretch bg-[var(--brand)] px-2.5 hover:brightness-95"
                   onClick={handleAddNote}
                   disabled={!newNote.trim() || addingNote}
                 >
@@ -273,7 +412,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 {notes.map((note) => (
                   <div
                     key={note.id}
-                    className="rounded-xl border-l-2 border-emerald-300 bg-[#f8faf9] px-3 py-2.5"
+                    className="rounded-xl border-l-2 border-[var(--brand-200)] bg-[var(--surface-2)] px-3 py-2.5"
                   >
                     <p className="whitespace-pre-wrap text-xs text-slate-600">
                       {note.note_text}
@@ -284,6 +423,23 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Activity */}
+          <div className="bg-[var(--surface)] px-4 py-4">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[.07em] text-[var(--ink-3)]">Activity</div>
+            <div className="mt-2.5 space-y-2 text-[13px]">
+              {activity.length === 0 ? (
+                <p className="text-[12px] text-[var(--ink-3)]">No activity yet</p>
+              ) : (
+                activity.map((a, i) => (
+                  <div key={i} className="flex justify-between gap-3">
+                    <span className="shrink-0 text-[var(--ink-3)]">{format(new Date(a.at), "MMM dd")}</span>
+                    <span className="text-right text-[var(--ink)]">{a.text}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -1,0 +1,14 @@
+/* src/v3/campaign-agent/campaign.css — classes start with ca3-. Shared parts: shared-v3.css */
+.ca3-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,var(--brand-50),var(--violet-50));border:1px solid var(--brand-200);border-radius:20px;padding:18px 22px;margin-bottom:16px}
+.ca3-hero .ic{width:46px;height:46px;border-radius:14px;background:var(--surface);color:var(--brand-deep);display:grid;place-items:center;box-shadow:var(--shadow-sm);flex:none}
+.ca3-hero b{font-size:15px;font-family:var(--font-display)}
+.ca3-hero p{font-size:13px;color:var(--ink-2);margin:2px 0 0}
+.ca3-hero .go{margin-left:auto;flex:none}
+@media(max-width:700px){.ca3-hero{flex-wrap:wrap}.ca3-hero .go{margin-left:0}}
+.ca3-name{display:flex;gap:8px;align-items:center;flex-wrap:wrap;text-decoration:none;color:inherit}
+.ca3-name b{font-size:14px;font-weight:600}
+.ca3-name b:hover{text-decoration:underline}
+.ca3-name small{width:100%;color:var(--rose);font-size:12px}
+.ca3-live{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ca3Pulse 1.6s infinite;flex:none}
+@keyframes ca3Pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+@media(prefers-reduced-motion:reduce){.ca3-live{animation:none}}

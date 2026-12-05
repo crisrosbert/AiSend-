@@ -171,7 +171,7 @@ export default function FlowTestPage() {
   // ── Guard ──────────────────────────────────────────────────────
   if (!flow) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm text-slate-500">
+      <div className="flex h-96 items-center justify-center text-sm text-[var(--ink-3)]">
         Loading flow…
       </div>
     );
@@ -188,16 +188,16 @@ export default function FlowTestPage() {
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/flows-lab/${flow.id}/builder`}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-lg p-2 text-[var(--ink-3)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate text-xl font-bold text-slate-900">{flow.name}</h1>
-              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">BETA</span>
+              <h1 className="truncate text-xl font-bold text-[var(--ink)]">{flow.name}</h1>
+              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-[#6B4E00]">BETA</span>
             </div>
-            <p className="text-[11px] text-slate-500">Test console — nothing sent to WhatsApp</p>
+            <p className="text-[11px] text-[var(--ink-3)]">Test console — nothing sent to WhatsApp</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export default function FlowTestPage() {
           </Button>
           <Link
             href={`/flows-lab/${flow.id}/builder`}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[var(--line)] bg-white px-4 py-2 text-sm font-medium text-[var(--ink-2)] hover:bg-[var(--surface-2)]"
           >
             Edit flow
           </Link>
@@ -216,18 +216,18 @@ export default function FlowTestPage() {
 
       {/* ── Validation warning ───────────────────────────── */}
       {problems.length > 0 && (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-[var(--amber-200)] bg-[var(--amber-50)] p-3 text-xs text-[#6B4E00]">
+          <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--amber)]" />
           <div>
             <p className="font-bold">Flow has {problems.length} issue{problems.length === 1 ? "" : "s"}</p>
-            <p className="mt-0.5 text-amber-800">You can still test but fix these before publishing.</p>
+            <p className="mt-0.5 text-[#6B4E00]">You can still test but fix these before publishing.</p>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-12 gap-6">
         {/* Left: Phone preview */}
-        <div className="col-span-5 flex flex-col items-center rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-6">
+        <div className="col-span-5 flex flex-col items-center rounded-2xl border border-[var(--line)] bg-gradient-to-b from-slate-50 to-white p-6">
           {currentScreen && (
             <PhonePreview
               screen={currentScreen}
@@ -239,7 +239,7 @@ export default function FlowTestPage() {
             />
           )}
           {error && (
-            <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+            <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs text-[var(--rose)]">
               <X className="h-3.5 w-3.5" />
               {error}
             </div>
@@ -249,8 +249,8 @@ export default function FlowTestPage() {
         {/* Right: Response inspector & runs */}
         <div className="col-span-7 flex flex-col gap-4">
           {/* Screen progress */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-[var(--line)] bg-white p-4">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
               Screens ({runResponse?.screensSeen.length ?? 0} of {flow.screens.length})
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -263,10 +263,10 @@ export default function FlowTestPage() {
                     onClick={() => goToScreen(s.id)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                       isCurrent
-                        ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-500"
+                        ? "bg-[var(--brand-100)] text-[var(--brand-deep)] ring-1 ring-[var(--brand)]"
                         : seen
-                          ? "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                          : "bg-white text-slate-400 ring-1 ring-slate-200"
+                          ? "bg-[var(--soft)] text-[var(--ink-2)] hover:bg-[var(--soft)]"
+                          : "bg-white text-[var(--ink-3)] ring-1 ring-[var(--line)]"
                     }`}
                   >
                     {seen && !isCurrent && <Check className="h-3 w-3" />}
@@ -279,9 +279,9 @@ export default function FlowTestPage() {
           </div>
 
           {/* Live response payload */}
-          <div className="rounded-2xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-[var(--line)] bg-white">
+            <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
                 Response payload (live)
               </h3>
               <button
@@ -291,7 +291,7 @@ export default function FlowTestPage() {
                   );
                   toast.success("Copied to clipboard");
                 }}
-                className="flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-slate-200"
+                className="flex items-center gap-1 rounded-md bg-[var(--soft)] px-2 py-1 text-[10px] font-medium text-[var(--ink-2)] hover:bg-[var(--soft)]"
               >
                 <Copy className="h-3 w-3" />
                 Copy JSON
@@ -299,7 +299,7 @@ export default function FlowTestPage() {
             </div>
             <div className="p-4">
               {Object.keys(runResponse?.answers ?? {}).length === 0 ? (
-                <p className="text-xs italic text-slate-400">
+                <p className="text-xs italic text-[var(--ink-3)]">
                   No answers captured yet. Fill in fields and tap Continue to see them appear here.
                 </p>
               ) : (
@@ -311,14 +311,14 @@ export default function FlowTestPage() {
           </div>
 
           {/* Previous runs */}
-          <div className="rounded-2xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <div className="rounded-2xl border border-[var(--line)] bg-white">
+            <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
               <div className="flex items-center gap-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-3)]">
                   Test runs
                 </h3>
                 {totalStarted > 0 && (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700">
+                  <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-2)]">
                     {totalStarted} started · {totalCompleted} completed · {completionRate}%
                   </span>
                 )}
@@ -331,7 +331,7 @@ export default function FlowTestPage() {
                     setPreviousRuns([]);
                     toast.success("Runs cleared");
                   }}
-                  className="text-[10px] font-medium text-slate-500 hover:text-red-600"
+                  className="text-[10px] font-medium text-[var(--ink-3)] hover:text-[var(--rose)]"
                 >
                   Clear all
                 </button>
@@ -339,11 +339,11 @@ export default function FlowTestPage() {
             </div>
             <div className="max-h-72 overflow-y-auto">
               {previousRuns.length === 0 ? (
-                <p className="p-4 text-xs italic text-slate-400">
+                <p className="p-4 text-xs italic text-[var(--ink-3)]">
                   Complete the flow to see it appear here.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-[var(--line)]">
                   {previousRuns.map((r) => (
                     <RunRow key={r.id} run={r} isActive={r.id === runResponse?.id} />
                   ))}
@@ -365,27 +365,27 @@ function RunRow({ run, isActive }: { run: FlowResponse; isActive: boolean }) {
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-2 text-left"
       >
-        {open ? <ChevronDown className="h-3 w-3 text-slate-400" /> : <ChevronRight className="h-3 w-3 text-slate-400" />}
+        {open ? <ChevronDown className="h-3 w-3 text-[var(--ink-3)]" /> : <ChevronRight className="h-3 w-3 text-[var(--ink-3)]" />}
         <span
           className={`inline-flex h-4 items-center gap-1 rounded-full px-1.5 text-[9px] font-bold ${
             run.status === "completed"
-              ? "bg-emerald-100 text-emerald-800"
+              ? "bg-[var(--brand-100)] text-[var(--brand-deep)]"
               : run.status === "in_progress"
                 ? "bg-blue-100 text-blue-800"
-                : "bg-slate-100 text-slate-600"
+                : "bg-[var(--soft)] text-[var(--ink-2)]"
           }`}
         >
           {run.status === "completed" ? "Completed" : run.status === "in_progress" ? "In progress" : "Abandoned"}
         </span>
-        <span className="flex-1 text-xs text-slate-700">
+        <span className="flex-1 text-xs text-[var(--ink-2)]">
           {run.screensSeen.length} screen{run.screensSeen.length === 1 ? "" : "s"} · {Object.keys(run.answers).length} field{Object.keys(run.answers).length === 1 ? "" : "s"}
         </span>
-        <span className="text-[10px] text-slate-500">
+        <span className="text-[10px] text-[var(--ink-3)]">
           {new Date(run.startedAt).toLocaleTimeString()}
         </span>
       </button>
       {open && (
-        <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-slate-50 p-2 text-[10px] text-slate-700">
+        <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-slate-50 p-2 text-[10px] text-[var(--ink-2)]">
           {JSON.stringify(run.answers, null, 2)}
         </pre>
       )}

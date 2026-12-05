@@ -46,3 +46,33 @@
 .ai3-prod .pr{font-family:var(--font-display);font-weight:650;font-size:15px}
 .ai3-prod .row a{font-size:12px;color:var(--ink-3);text-decoration:underline}
 .ai3-prod .row a:hover{color:var(--brand-deep)}
+
+/* ── Orders ── */
+.v3-pills a.ai3-pill{border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;transition:background .15s,color .15s}
+.v3-pills a.ai3-pill:hover{background:var(--soft)}
+.v3-pills a.ai3-pill b{font-weight:500;color:var(--ink-3);margin-left:6px;font-size:12.5px}
+.v3-pills a.ai3-pill[aria-current=true]{background:var(--ink);color:#fff}
+.v3-pills a.ai3-pill[aria-current=true] b{color:#c9d3ce}
+.ai3-orders{display:grid;gap:14px;padding:4px 8px 8px}
+.ai3-order{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.ai3-order .oh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.ai3-order .oh b{font-size:14px}
+.ai3-order .oh small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.ai3-order .tot{text-align:right}
+.ai3-order .tot b{font-family:var(--font-display);font-size:18px}
+.ai3-order .ob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){.ai3-order .ob{grid-template-columns:1fr}}
+.ai3-order .ob>div{padding:14px 16px;border-right:1px solid var(--line)}
+.ai3-order .ob>div:last-child{border-right:0}
+@media(max-width:1000px){.ai3-order .ob>div{border-right:0;border-bottom:1px solid var(--line)}}
+.ai3-order h4{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;font-weight:700}
+.ai3-order .ob p{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 6px;color:var(--ink-2)}
+.ai3-order .ob p svg{margin-top:3px;color:var(--ink-3);flex:none}
+.ai3-order .ob a{color:var(--brand-deep);text-decoration:none}
+.ai3-order .ob a:hover{text-decoration:underline}
+.ai3-order .it{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.ai3-order .it b{display:block;font-size:13px}
+.ai3-order .it small{color:var(--ink-3);font-size:12px}
+.ai3-order .pid{margin-top:8px;background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.ai3-order .pid small{display:block;font-size:11px;color:var(--ink-3)}
+.ai3-order .pid code{font-family:var(--font-mono);font-size:11.5px;word-break:break-all}

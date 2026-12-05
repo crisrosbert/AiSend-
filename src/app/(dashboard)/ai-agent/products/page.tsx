@@ -7,9 +7,10 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Package, RefreshCw, CheckCircle2, XCircle } from 'lucide-react'
+import { AiAgentProductsV3 } from "@/v3/ai-agent/products"
 import { ProductThumbnail } from '@/components/media/product-thumbnail'
 
-export default async function AiAgentProductsPage() {
+async function ClassicProducts() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -144,4 +145,8 @@ export default async function AiAgentProductsPage() {
       )}
     </div>
   )
+}
+
+export default async function AiAgentProductsPage() {
+  return process.env.NEXT_PUBLIC_AI_AGENT_V3 === 'off' ? <ClassicProducts /> : <AiAgentProductsV3 />
 }

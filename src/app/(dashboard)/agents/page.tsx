@@ -49,6 +49,10 @@ import {
   type SiteReviewData,
   type AppliedFields,
 } from "@/components/agents/site-review-panel";
+import "@/v3/agents/agents.css";
+import { AgentSummary } from "@/v3/agents/agent-summary";
+import { AgentStatsBlock } from "@/v3/agents/agent-stats-block";
+import { useAgentStats } from "@/v3/agents/agents-data";
 
 /** Mirrors the columns of the `agents` table this page reads/writes. */
 interface Agent {
@@ -117,6 +121,11 @@ export default function AgentsPage() {
   // agent id → number of media items it owns. Drives the warning that
   // explains why an agent is refusing to send images.
   const [mediaCounts, setMediaCounts] = useState<Record<string, number>>({});
+
+  // v3: per-agent numbers for the summary banner + card stats
+  const { stats: agentStats, loading: statsLoading } = useAgentStats(
+    supabase, businessId, agents.map((a) => a.id), waAgentId,
+  );
 
   // "Train from your website" — the URL box in the drawer, plus what
   // came back from the last run so we can show the user what happened.
@@ -712,6 +721,15 @@ export default function AgentsPage() {
         </section>
       )}
 
+      {agents.length > 0 && (
+        <AgentSummary
+          total={agents.length}
+          live={agents.filter((a) => a.is_active).length}
+          stats={agentStats}
+          loading={statsLoading}
+        />
+      )}
+
       {/* ── Tabs ── */}
       <nav className="ag-tabs" role="tablist">
         <button
@@ -746,7 +764,10 @@ export default function AgentsPage() {
             {agents.map((agent) => (
               <article key={agent.id} className="ag-card">
                 <div className="ag-card-top">
-                  <span className="ag-ic"><Bot size={16} /></span>
+                  <span className={`ag-ic${agent.is_active ? " ag3-live" : ""}`}>
+                    <Bot size={16} />
+                    {agent.is_active && <i className="ag3-pulse" aria-hidden />}
+                  </span>
                   <div className="ag-card-body">
                     <div className="ag-card-title-row">
                       <h3>{agent.name}</h3>
@@ -768,6 +789,12 @@ export default function AgentsPage() {
                   {agent.payment_enabled && <span className="ag-chip">Payments</span>}
                   {agent.quick_replies_enabled && <span className="ag-chip">Quick replies</span>}
                 </div>
+
+                <AgentStatsBlock
+                  stats={agentStats[agent.id]}
+                  loading={statsLoading}
+                  isWhatsAppAgent={agent.id === waAgentId}
+                />
 
                 <div className="ag-card-actions">
                   <button

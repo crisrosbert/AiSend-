@@ -33,6 +33,7 @@ import type { FlowDefinition, FlowCategory } from "@/lib/flows-lab/types";
 import { FLOW_CATEGORIES } from "@/lib/flows-lab/types";
 import { listFlows, deleteFlow, duplicateFlow } from "@/lib/flows-lab/storage";
 import { FLOW_TEMPLATES, TEMPLATE_ORDER } from "@/lib/flows-lab/templates";
+import { FlowsLabV3 } from "@/v3/flows-lab/flows-lab";
 
 // ── Color system ─────────────────────────────────────────────────
 // Same palette approach as the builder: one CategoryColor per flow
@@ -112,7 +113,7 @@ function colorFor(category: FlowCategory): CategoryColor {
   return CATEGORY_COLOR[category] ?? "slate";
 }
 
-export default function FlowsLabPage() {
+function ClassicFlowsLab() {
   const router = useRouter();
   const { profile } = useAuth();
   const [flows, setFlows] = useState<FlowDefinition[]>([]);
@@ -654,4 +655,8 @@ function TutorialsSection() {
       </div>
     </div>
   );
+}
+
+export default function FlowsLabPage() {
+  return process.env.NEXT_PUBLIC_FLOWS_LAB_V3 === "off" ? <ClassicFlowsLab /> : <FlowsLabV3 />;
 }

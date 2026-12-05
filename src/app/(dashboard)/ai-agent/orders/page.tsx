@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { OrderStatusForm } from './status-form'
 import { ExportOrdersButton } from './export-button'
+import { AiAgentOrdersV3 } from "@/v3/ai-agent/orders"
 import { OrderItemThumbnail } from '@/components/media/order-item-thumbnail'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -99,7 +100,7 @@ function StatusBadge({ status }: { status: string }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default async function AiAgentOrdersPage({
+async function ClassicOrders({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; search?: string }>
@@ -409,4 +410,12 @@ function OrderCard({ order }: { order: AgentOrder }) {
       </div>
     </div>
   )
+}
+
+export default async function AiAgentOrdersPage(props: {
+  searchParams: Promise<{ status?: string; search?: string }>
+}) {
+  return process.env.NEXT_PUBLIC_AI_AGENT_V3 === 'off'
+    ? <ClassicOrders searchParams={props.searchParams} />
+    : <AiAgentOrdersV3 searchParams={props.searchParams} />
 }

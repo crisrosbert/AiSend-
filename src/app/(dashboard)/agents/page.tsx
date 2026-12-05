@@ -29,7 +29,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import {
   Bot, Loader2, Save, Plus, Image as ImageIcon, Brain, X, Sparkles,
-  Search, Check, Globe, MessageCircle, Clock, AlertCircle,
+  Search, Check, Copy, Globe, MessageCircle, Clock, AlertCircle, Power,
 } from "lucide-react";
 import { useBusiness } from "@/hooks/use-business";
 import {
@@ -49,8 +49,10 @@ import {
   type SiteReviewData,
   type AppliedFields,
 } from "@/components/agents/site-review-panel";
+// Agents v3 additions (summary tiles, live dot, per-card stats). Own folder + own CSS.
 import "@/v3/agents/agents.css";
 import { AgentSummary } from "@/v3/agents/agent-summary";
+import { AgentHero } from "@/v3/agents/agent-hero";
 import { AgentStatsBlock } from "@/v3/agents/agent-stats-block";
 import { useAgentStats } from "@/v3/agents/agents-data";
 
@@ -110,6 +112,7 @@ export default function AgentsPage() {
   // Holds the template id currently being turned into an agent, so only
   // that one card shows a spinner.
   const [applying, setApplying] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Which agent answers general WhatsApp messages. Stored on
   // whatsapp_config so it sits beside the ads-agent picker that already
@@ -122,10 +125,26 @@ export default function AgentsPage() {
   // explains why an agent is refusing to send images.
   const [mediaCounts, setMediaCounts] = useState<Record<string, number>>({});
 
-  // v3: per-agent numbers for the summary banner + card stats
+  // v3: chats + "solved alone" per agent (real for the WhatsApp agent only; see the hook).
   const { stats: agentStats, loading: statsLoading } = useAgentStats(
     supabase, businessId, agents.map((a) => a.id), waAgentId,
   );
+
+  // v3: one-click Live / Paused from the card (same column the drawer's "Agent is live" switch saves)
+  const toggleLive = async (agent: { id: string; name: string; is_active: boolean }) => {
+    const next = !agent.is_active;
+    setAgents((prev) => prev.map((a) => (a.id === agent.id ? { ...a, is_active: next } : a)));
+    const { error } = await supabase
+      .from("agents")
+      .update({ is_active: next, updated_at: new Date().toISOString() })
+      .eq("id", agent.id);
+    if (error) {
+      setAgents((prev) => prev.map((a) => (a.id === agent.id ? { ...a, is_active: !next } : a)));
+      toast.error(error.message);
+      return;
+    }
+    toast.success(`${agent.name} is ${next ? "live" : "paused"}`);
+  };
 
   // "Train from your website" — the URL box in the drawer, plus what
   // came back from the last run so we can show the user what happened.
@@ -592,30 +611,13 @@ export default function AgentsPage() {
     }
   }
 
-  /**
-   * Open this agent's knowledge (FAQs, pages, files).
-   *
-   * An agent that has never been trained has no knowledge space yet, and the
-   * old button then opened the Chat Flows list: owners added FAQs to some
-   * other journey and the agent never saw them. This creates the agent's own
-   * space first (idempotent on the server), then opens it.
-   *
-   * The embed code is no longer copied from here. There is ONE place for it:
-   * the Website Chat Widget page (/widget), which has an agent picker.
-   */
-  async function openKnowledge(agent: Agent) {
-    try {
-      const res = await fetch("/api/agent/knowledge-space", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agent_id: agent.id }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.journey_id) { toast.error(data.error || "Could not open knowledge"); return; }
-      window.location.href = `/journeys/${data.journey_id}/brain?from=agent`;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not open knowledge");
-    }
+  /** Copy the embed snippet for a specific agent. */
+  function copyEmbed(agent: Agent) {
+    const snippet = `<script src="${window.location.origin}/widget.js" data-org="${userId}" data-agent="${agent.id}"></script>`;
+    navigator.clipboard.writeText(snippet);
+    setCopiedId(agent.id);
+    toast.success("Embed code copied");
+    setTimeout(() => setCopiedId(null), 2000);
   }
 
   /** Delete an agent and all its associated data. */
@@ -721,6 +723,7 @@ export default function AgentsPage() {
         </section>
       )}
 
+      {/* ── v3: summary tiles ── */}
       {agents.length > 0 && (
         <AgentSummary
           total={agents.length}
@@ -728,6 +731,10 @@ export default function AgentsPage() {
           stats={agentStats}
           loading={statsLoading}
         />
+      )}
+
+      {agents.length > 0 && (
+        <AgentHero agents={agents} stats={agentStats} loading={statsLoading} />
       )}
 
       {/* ── Tabs ── */}
@@ -790,6 +797,7 @@ export default function AgentsPage() {
                   {agent.quick_replies_enabled && <span className="ag-chip">Quick replies</span>}
                 </div>
 
+                {/* v3: Chats · 30 days / Solved alone */}
                 <AgentStatsBlock
                   stats={agentStats[agent.id]}
                   loading={statsLoading}
@@ -804,30 +812,24 @@ export default function AgentsPage() {
                     Configure
                   </button>
                   <a className="ag-icon-btn" href="/media" title="Media library"><ImageIcon size={15} /></a>
-                  {agent.journey_id ? (
-                    <a
-                      className="ag-icon-btn"
-                      href={`/journeys/${agent.journey_id}/brain?from=agent`}
-                      title="Knowledge: this agent's FAQs, pages and files"
-                    >
-                      <Brain size={15} />
-                    </a>
-                  ) : (
-                    <button
-                      className="ag-icon-btn"
-                      onClick={() => openKnowledge(agent)}
-                      title="Knowledge: this agent's FAQs, pages and files"
-                    >
-                      <Brain size={15} />
-                    </button>
-                  )}
                   <a
                     className="ag-icon-btn"
-                    href={`/widget?agent=${agent.id}`}
-                    title="Install on website: the embed code is on the Website Chat Widget page"
+                    href={agent.journey_id ? `/journeys/${agent.journey_id}/brain` : "/journeys"}
+                    title="Knowledge"
                   >
-                    <Globe size={15} />
+                    <Brain size={15} />
                   </a>
+                  <button
+                    className={`ag-icon-btn ag3-power${agent.is_active ? " on" : ""}`}
+                    onClick={() => toggleLive(agent)}
+                    title={agent.is_active ? "Pause this agent" : "Turn this agent on"}
+                    aria-label={agent.is_active ? `Pause ${agent.name}` : `Turn on ${agent.name}`}
+                  >
+                    <Power size={15} />
+                  </button>
+                  <button className="ag-icon-btn" onClick={() => copyEmbed(agent)} title="Copy embed code">
+                    {copiedId === agent.id ? <Check size={15} /> : <Copy size={15} />}
+                  </button>
                 </div>
               </article>
             ))}

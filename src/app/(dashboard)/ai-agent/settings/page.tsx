@@ -7,10 +7,11 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { PageHead } from '@/components/ui/page-head'
 import { ShopTabsV3 } from '@/v3/ai-agent/shop-tabs'
 import '@/v3/shared/shared-v3.css'
 import '@/v3/ai-agent/ai-agent.css'
-import { Bot, Save, RefreshCw, ToggleLeft, ToggleRight, AlertCircle, CheckCircle2, Loader2, Timer } from 'lucide-react'
+import { Save, RefreshCw, AlertCircle, CheckCircle2, Loader2, Timer } from 'lucide-react'
 
 // Stable singleton supabase client (avoids recreating on every render)
 const supabase = createClient()
@@ -294,159 +295,91 @@ export default function AiAgentSettingsPage() {
   const syncSt = config
     ? statusLabel(config.scrape_status, config.embed_status)
     : { text: 'Not synced', color: 'text-gray-500' }
+  const syncTone = syncSt.color.includes('green') ? 'ok' : syncSt.color.includes('red') ? 'bad' : syncSt.color.includes('blue') ? 'info' : 'draft'
 
   return (
-    <>
-    {process.env.NEXT_PUBLIC_AI_AGENT_V3 !== 'off' && (
-      <div className="mx-auto max-w-2xl px-6 pt-5">
-        <ShopTabsV3 active="settings" />
-      </div>
-    )}
-    <div className="mx-auto max-w-2xl space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-indigo-50 p-2.5 dark:bg-indigo-900/30">
-          <Bot className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white">AI Agent Settings</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Configure how the agent talks to your customers</p>
-        </div>
-      </div>
-
-      {/* Banners */}
-      {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          {error}
-        </div>
-      )}
-      {saveMsg && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
-          <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
-          {saveMsg}
-        </div>
-      )}
-
-      {/* Store Info */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Store Info</h2>
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Store Name</label>
-            <input
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              placeholder="My Store"
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Store URL</label>
-            <input
-              value={storeUrl}
-              onChange={(e) => setStoreUrl(e.target.value)}
-              placeholder="https://yourstore.myshopify.com"
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
-            <p className="mt-1 text-xs text-gray-400">Shopify, WooCommerce or any product catalog URL</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Agent Personality */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Agent Personality</h2>
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Brand Voice</label>
-            <textarea
-              value={brandVoice}
-              onChange={(e) => setBrandVoice(e.target.value)}
-              rows={3}
-              placeholder="Be friendly, helpful and professional. Always offer alternatives if a product is out of stock."
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Reply Language</label>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-            >
-              {LANGUAGE_OPTIONS.map((l) => <option key={l} value={l}>{l}</option>)}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Enable / disable */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-medium text-gray-900 dark:text-white">AI Agent</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isEnabled ? 'Agent is replying to customers on WhatsApp' : 'Agent is paused — messages go to manual inbox'}
-            </p>
-          </div>
-          <button onClick={() => setIsEnabled((v) => !v)} className="flex-shrink-0" aria-label="Toggle agent">
-            {isEnabled
-              ? <ToggleRight className="h-9 w-9 text-indigo-600" />
-              : <ToggleLeft  className="h-9 w-9 text-gray-400" />}
+    <div className="w-full px-5 pb-20 pt-5 sm:px-7 lg:px-10 lg:pb-10">
+      <PageHead
+        title="Settings"
+        subtitle="Configure how the agent talks to your customers"
+        actions={
+          <button onClick={handleSave} disabled={saving || isSyncRunning} className="ai3-save">
+            {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+            {saving ? 'Saving…' : 'Save settings'}
           </button>
+        }
+      />
+      <ShopTabsV3 active="settings" />
+
+      {error && <div className="ai3-msg bad" role="alert"><AlertCircle size={16} /> {error}</div>}
+      {saveMsg && <div className="ai3-msg ok" role="status"><CheckCircle2 size={16} /> {saveMsg}</div>}
+
+      <section className="v3-card ai3-sw" style={{ marginBottom: 16 }}>
+        <div>
+          <b>AI Agent is {isEnabled ? 'on' : 'off'}</b>
+          <small>{isEnabled ? 'Agent is replying to customers on WhatsApp' : 'Agent is paused — messages go to manual inbox'}</small>
         </div>
+        <button type="button" role="switch" aria-checked={isEnabled} aria-label="Toggle agent"
+          onClick={() => setIsEnabled((v) => !v)} className="ai3-switch"><i /></button>
+      </section>
+
+      <div className="ai3-two">
+        <section className="v3-card">
+          <div className="v3-hd"><h2>Store info</h2></div>
+          <div className="ai3-pad ai3-form">
+            <label>
+              <span>Store name</span>
+              <input value={storeName} onChange={(e) => setStoreName(e.target.value)} placeholder="My Store" />
+            </label>
+            <label>
+              <span>Store URL</span>
+              <input value={storeUrl} onChange={(e) => setStoreUrl(e.target.value)} placeholder="https://yourstore.myshopify.com" />
+              <small>Shopify, WooCommerce or any product catalog URL</small>
+            </label>
+          </div>
+        </section>
+
+        <section className="v3-card">
+          <div className="v3-hd"><h2>Agent personality</h2></div>
+          <div className="ai3-pad ai3-form">
+            <label>
+              <span>Brand voice</span>
+              <textarea value={brandVoice} onChange={(e) => setBrandVoice(e.target.value)} rows={3}
+                placeholder="Be friendly, helpful and professional. Always offer alternatives if a product is out of stock." />
+            </label>
+            <label>
+              <span>Reply language</span>
+              <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                {LANGUAGE_OPTIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </label>
+          </div>
+        </section>
       </div>
 
-      {/* Product sync */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <p className="font-medium text-gray-900 dark:text-white">Product Catalog</p>
-            <p className={`mt-0.5 text-sm ${syncSt.color}`}>{syncSt.text}</p>
-            {config?.last_synced_at && (
-              <p className="mt-0.5 text-xs text-gray-400">
-                Last synced: {new Date(config.last_synced_at).toLocaleString()}
-              </p>
-            )}
-
-            {/* ── Stopwatch ── */}
+      <section className="v3-card" style={{ marginTop: 16 }}>
+        <div className="v3-hd">
+          <h2>Product catalog</h2>
+          <span className={`v3-chip ${syncTone}`}>{syncSt.text}</span>
+        </div>
+        <div className="ai3-pad ai3-sync">
+          <div>
+            <p>Sync pulls products from your store URL and builds the AI search index so the agent can answer product questions.</p>
+            {config?.last_synced_at && <small>Last synced: {new Date(config.last_synced_at).toLocaleString()}</small>}
             {isSyncRunning && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 dark:bg-indigo-900/20">
-                <Timer className="h-4 w-4 text-indigo-500 animate-pulse" />
-                <span className="text-sm font-mono font-medium text-indigo-700 dark:text-indigo-300">
-                  {formatElapsed(elapsed)}
-                </span>
-                <span className="text-xs text-indigo-500">
-                  {config?.scrape_status === 'running'
-                    ? '— fetching products from store…'
-                    : '— building AI search index…'}
-                </span>
+              <div className="ai3-timer">
+                <Timer size={16} className="animate-pulse" />
+                <b>{formatElapsed(elapsed)}</b>
+                <span>{config?.scrape_status === 'running' ? 'fetching products from store…' : 'building AI search index…'}</span>
               </div>
             )}
           </div>
-
-          <button
-            onClick={handleSync}
-            disabled={isSyncRunning || !storeUrl.trim()}
-            className="inline-flex flex-shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${isSyncRunning ? 'animate-spin' : ''}`} />
-            {isSyncRunning ? 'Syncing…' : 'Sync Products'}
+          <button onClick={handleSync} disabled={isSyncRunning || !storeUrl.trim()} className="ai3-save">
+            <RefreshCw size={15} className={isSyncRunning ? 'animate-spin' : ''} />
+            {isSyncRunning ? 'Syncing…' : 'Sync products'}
           </button>
         </div>
-      </div>
-
-      {/* Save */}
-      <button
-        onClick={handleSave}
-        disabled={saving || isSyncRunning}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-      >
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-        {saving ? 'Saving…' : 'Save Settings'}
-      </button>
+      </section>
     </div>
-    </>
   )
 }

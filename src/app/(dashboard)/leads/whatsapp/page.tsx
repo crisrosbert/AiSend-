@@ -40,6 +40,7 @@ import {
   MessageCircle,
   Send,
 } from "lucide-react";
+import { WhatsAppLeadsV3 } from "@/v3/leads/whatsapp-leads";
 
 interface Lead {
   id: string;
@@ -96,7 +97,7 @@ function csvCell(v: unknown): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export default function WhatsAppMarketingLeadsPage() {
+function ClassicWhatsAppLeads() {
   const supabase = useMemo(() => createClient(), []);
   const { businessId, loading: businessLoading } = useBusiness();
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -462,4 +463,8 @@ function EmptyState({ hasAnyLeads }: { hasAnyLeads: boolean }) {
       )}
     </div>
   );
+}
+
+export default function WhatsAppMarketingLeadsPage() {
+  return process.env.NEXT_PUBLIC_LEADS_V3 === "off" ? <ClassicWhatsAppLeads /> : <WhatsAppLeadsV3 />;
 }

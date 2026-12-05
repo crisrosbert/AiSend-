@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { useBusiness } from "@/hooks/use-business";
+import { BookingsV3 } from "@/v3/bookings/bookings";
 
 interface Appointment {
   id: string;
@@ -35,7 +36,7 @@ const STATUS_META: Record<string, { label: string; class: string }> = {
   no_show:   { label: "No Show",     class: "bg-slate-100 text-slate-600 border-slate-200" },
 };
 
-export default function BookingsPage() {
+function ClassicBookings() {
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -256,4 +257,8 @@ export default function BookingsPage() {
       </div>
     </div>
   );
+}
+
+export default function BookingsPage() {
+  return process.env.NEXT_PUBLIC_BOOKINGS_V3 === "off" ? <ClassicBookings /> : <BookingsV3 />;
 }

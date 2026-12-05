@@ -62,7 +62,7 @@ function TriggerNode({ data }: NodeProps) {
           </div>
         </div>
       </div>
-      <Handle type="source" position={Position.Bottom} className="!h-2 !w-2 !border-2 !border-white !bg-emerald-600" />
+      <Handle type="source" position={Position.Bottom} className="!h-2 !w-2 !border-2 !border-white !bg-[var(--brand)]" />
     </div>
   );
 }
@@ -94,19 +94,19 @@ function StepNode({ data }: NodeProps) {
             <Icon className="size-3" />
           </div>
           <div className="min-w-0">
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-3)]">
               {meta?.group ?? "Step"}
             </div>
-            <div className="text-xs font-bold text-[#0c1f17] truncate">{meta?.label ?? "Node"}</div>
+            <div className="text-xs font-bold text-[var(--ink)] truncate">{meta?.label ?? "Node"}</div>
           </div>
         </div>
         {hasData && (
-          <div className="mt-2 truncate rounded border border-slate-100 bg-slate-50 px-1.5 py-1 text-[11px] font-medium text-slate-500">
+          <div className="mt-2 truncate rounded border border-[var(--line)] bg-[var(--surface-2)] px-1.5 py-1 text-[11px] font-medium text-[var(--ink-3)]">
             {(data.text as string) || (data.caption as string) || (data.tagName as string) || (data.endpoint as string) || "Configured"}
           </div>
         )}
         {!hasData && (
-          <p className="mt-1.5 text-[11px] font-medium text-amber-600">Click to configure →</p>
+          <p className="mt-1.5 text-[11px] font-medium text-[var(--amber)]">Click to configure →</p>
         )}
       </div>
       <Handle type="source" position={Position.Bottom} className="!h-2 !w-2 !border-2 !border-white" style={{ background: accent }} />
@@ -422,15 +422,15 @@ function CanvasInner() {
   const doNodes = NODE_CATALOG.filter((n) => n.group === "Do");
 
   if (loading || !journey) {
-    return <div className="flex h-[calc(100vh-3.5rem)] items-center justify-center bg-white"><Loader2 className="size-6 animate-spin text-emerald-500" /></div>;
+    return <div className="flex h-[calc(100vh-3.5rem)] items-center justify-center bg-white"><Loader2 className="size-6 animate-spin text-[var(--brand)]" /></div>;
   }
 
   return (
-    <div className="-m-4 sm:-m-6 flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden bg-[#f8faf9]">
+    <div className="-m-4 sm:-m-6 flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden bg-[var(--surface-2)]">
       {/* Top Bar Header Area Layout controls */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#e7ece9] bg-white px-5 py-3 z-10 shadow-xs">
+      <div className="flex shrink-0 items-center justify-between border-b border-[var(--line)] bg-white px-5 py-3 z-10 shadow-xs">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href="/journeys" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+          <Link href="/journeys" className="rounded-lg p-1.5 text-[var(--ink-3)] hover:bg-[var(--soft)] hover:text-[var(--ink)] transition-colors">
             <ArrowLeft className="size-4" strokeWidth={2.5} />
           </Link>
           <div className="min-w-0">
@@ -438,14 +438,14 @@ function CanvasInner() {
               value={journey?.name ?? ""}
               onChange={(e) => { if (journey) setJourney({ ...journey, name: e.target.value }); }}
               title="Click to rename this journey"
-              className="block w-full max-w-xs rounded-md border border-transparent bg-transparent px-1.5 py-0.5 -mx-1.5 text-sm font-bold text-[#0c1f17] transition-colors hover:border-[#d1fae5] hover:bg-emerald-50/60 focus:border-emerald-400 focus:bg-emerald-50 focus:outline-none"
+              className="block w-full max-w-xs rounded-md border border-transparent bg-transparent px-1.5 py-0.5 -mx-1.5 text-sm font-bold text-[var(--ink)] transition-colors hover:border-[var(--brand-200)] hover:bg-[var(--brand-50)] focus:border-[var(--brand)] focus:bg-[var(--brand-50)] focus:outline-none"
             />
-            <div className="text-[10px] font-semibold text-slate-400 mt-0.5">{isLive ? "🟢 Running on WhatsApp" : "Draft Mode Active"}</div>
+            <div className="text-[10px] font-semibold text-[var(--ink-3)] mt-0.5">{isLive ? "🟢 Running on WhatsApp" : "Draft Mode Active"}</div>
           </div>
         </div>
 
         {/* Dynamic Navigation Tabs */}
-        <div className="hidden md:flex items-center gap-1 rounded-xl border border-[#e7ece9] bg-[#f8faf9] p-1">
+        <div className="hidden md:flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1">
           {CANVAS_TABS.map((t) => {
             const active = t.slug === "canvas";
             return (
@@ -453,7 +453,7 @@ function CanvasInner() {
                 key={t.slug}
                 href={`/journeys/${journeyId}/${t.slug}`}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                  active ? "bg-emerald-500 text-white shadow-xs" : "text-slate-500 hover:text-slate-700"
+                  active ? "bg-[var(--brand)] text-white shadow-xs" : "text-[var(--ink-3)] hover:text-[var(--ink)]"
                 }`}
               >
                 <t.icon className="size-3.5" />
@@ -470,7 +470,7 @@ function CanvasInner() {
               so this button is hidden there. */}
           <button
             onClick={() => setPaletteOpen(true)}
-            className="flex md:hidden items-center gap-1.5 rounded-xl border border-[#e7ece9] bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-slate-300 transition-all shadow-xs"
+            className="flex md:hidden items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--ink-2)] hover:border-[var(--line-strong)] transition-all shadow-xs"
           >
             <Layers className="size-3.5" /> Steps
           </button>
@@ -480,7 +480,7 @@ function CanvasInner() {
           <button
             onClick={toggleStatus}
             className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
-              isLive ? "bg-emerald-600 text-white shadow-sm" : "border border-[#e7ece9] bg-white text-slate-600 hover:border-slate-300"
+              isLive ? "bg-[var(--brand)] text-white shadow-sm" : "border border-[var(--line)] bg-white text-[var(--ink-2)] hover:border-[var(--line-strong)]"
             }`}
           >
             {isLive ? <Power className="size-3.5" /> : <PowerOff className="size-3.5" />}
@@ -514,13 +514,13 @@ function CanvasInner() {
             before), a slide-in overlay drawer below md, closed by default
             so it doesn't eat the whole screen on a phone. */}
         <aside
-          className={`${paletteOpen ? "flex" : "hidden"} md:flex fixed md:static inset-y-0 left-0 z-30 w-72 md:w-60 border-r border-[#e7ece9] bg-white flex-col shrink-0`}
+          className={`${paletteOpen ? "flex" : "hidden"} md:flex fixed md:static inset-y-0 left-0 z-30 w-72 md:w-60 border-r border-[var(--line)] bg-white flex-col shrink-0`}
         >
-          <div className="flex items-center justify-between p-3 border-b border-slate-50 bg-slate-50/50">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Automation Steps</h3>
+          <div className="flex items-center justify-between p-3 border-b border-[var(--line)] bg-[var(--surface-2)]">
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">Automation Steps</h3>
             <button
               onClick={() => setPaletteOpen(false)}
-              className="md:hidden rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="md:hidden rounded-md p-1 text-[var(--ink-3)] hover:bg-[var(--soft)] hover:text-[var(--ink)]"
               aria-label="Close panel"
             >
               <X className="size-4" />
@@ -540,7 +540,7 @@ function CanvasInner() {
             its right edge got pushed past the viewport and clipped by
             the parent's overflow-hidden — the "right side is cutting"
             symptom. */}
-        <div className="min-w-0 flex-1 relative bg-[#fcfdfe]">
+        <div className="min-w-0 flex-1 relative bg-[var(--surface-2)]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -556,20 +556,20 @@ function CanvasInner() {
             defaultEdgeOptions={{ animated: true, style: { stroke: "#cbd5d1", strokeWidth: 2 } }}
           >
             <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#cbd5d1" />
-            <Controls className="!bottom-4 !right-4 !left-auto !shadow-md !rounded-xl !border !border-[#e7ece9] !bg-white" showInteractive={false} />
+            <Controls className="!bottom-4 !right-4 !left-auto !shadow-md !rounded-xl !border !border-[var(--line)] !bg-white" showInteractive={false} />
             <MiniMap
               nodeColor={(n) => (n.type === "trigger" ? "#10b981" : "#e2e8f0")}
               maskColor="rgba(252,253,254,0.7)"
-              className="!bg-white !border !border-[#e7ece9] !rounded-xl"
+              className="!bg-white !border !border-[var(--line)] !rounded-xl"
               pannable zoomable
             />
           </ReactFlow>
 
           {nodes.length <= 1 && (
             <div className="pointer-events-none absolute bottom-5 left-5 z-10 max-w-xs">
-              <div className="rounded-xl border border-dashed border-emerald-300 bg-white/90 backdrop-blur-md p-4 shadow-md">
-                <p className="text-xs font-bold text-slate-800">Cognitive Smart Flows</p>
-                <p className="mt-1 text-[11px] text-slate-400 leading-normal">
+              <div className="rounded-xl border border-dashed border-[var(--brand-200)] bg-white/90 backdrop-blur-md p-4 shadow-md">
+                <p className="text-xs font-bold text-[var(--ink)]">Cognitive Smart Flows</p>
+                <p className="mt-1 text-[11px] text-[var(--ink-3)] leading-normal">
                   Your sandbox now parses spelling typos automatically and routes signals directly through Webhook nodes live.
                 </p>
               </div>
@@ -589,37 +589,37 @@ function CanvasInner() {
               className="fixed inset-0 z-20 bg-black/30 md:hidden"
               onClick={() => setAiPanelOpen(false)}
             />
-            <aside className="fixed md:static inset-y-0 right-0 z-30 w-full max-w-sm md:max-w-none md:w-80 shrink-0 overflow-y-auto border-l border-[#e7ece9] bg-white flex flex-col justify-between">
-            <div className="border-b border-[#e7ece9] p-4 bg-slate-50/50">
+            <aside className="fixed md:static inset-y-0 right-0 z-30 w-full max-w-sm md:max-w-none md:w-80 shrink-0 overflow-y-auto border-l border-[var(--line)] bg-white flex flex-col justify-between">
+            <div className="border-b border-[var(--line)] p-4 bg-[var(--surface-2)]">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="size-4 text-purple-600" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#0c1f17]">Dry-Run Sandbox</h3>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink)]">Dry-Run Sandbox</h3>
                 </div>
-                <button onClick={() => setAiPanelOpen(false)} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 transition-colors">
+                <button onClick={() => setAiPanelOpen(false)} className="rounded-md p-1 text-[var(--ink-3)] hover:bg-[var(--soft)] transition-colors">
                   <X className="size-4" />
                 </button>
               </div>
 
               {/* Previous Options Dynamic Prompt Selector */}
               <div className="mt-3 flex items-center justify-between gap-2 relative">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Simulator Terminal</label>
+                <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)]">Simulator Terminal</label>
                 
                 <div className="relative">
                   <button 
                     onClick={() => setShowHistoryDropdown(!showHistoryDropdown)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition-all shadow-xs"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--ink-2)] hover:bg-[var(--surface-2)] transition-all shadow-xs"
                   >
-                    <History className="size-3 text-slate-400" />
+                    <History className="size-3 text-[var(--ink-3)]" />
                     Previous Prompts
-                    <ChevronDown className="size-3 text-slate-400" />
+                    <ChevronDown className="size-3 text-[var(--ink-3)]" />
                   </button>
 
                   {/* Dropdown prompt items renderer */}
                   {showHistoryDropdown && (
-                    <div className="absolute right-0 mt-1 w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-lg z-50">
+                    <div className="absolute right-0 mt-1 w-48 rounded-xl border border-[var(--line)] bg-white p-1 shadow-lg z-50">
                       {simulatedPrompts.length === 0 ? (
-                        <p className="text-[11px] text-slate-400 p-2 text-center">No input logs available</p>
+                        <p className="text-[11px] text-[var(--ink-3)] p-2 text-center">No input logs available</p>
                       ) : (
                         <div className="max-h-36 overflow-y-auto">
                           {simulatedPrompts.map((pText, idx) => (
@@ -629,7 +629,7 @@ function CanvasInner() {
                                 setAiPrompt(pText);
                                 setShowHistoryDropdown(false);
                               }}
-                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 truncate block font-medium"
+                              className="w-full text-left rounded-lg px-2.5 py-1.5 text-xs text-[var(--ink-2)] hover:bg-[var(--surface-2)] truncate block font-medium"
                             >
                               &quot;{pText}&quot;
                             </button>
@@ -644,7 +644,7 @@ function CanvasInner() {
 
             {/* Sandbox Mobile Conversation Simulator Thread Window */}
             <div className="flex-1 bg-[#efeae2] p-3 overflow-y-auto flex flex-col gap-2 shadow-inner min-h-0" id="sandbox-chat-flow">
-              <div className="mx-auto bg-white/80 border border-slate-200/40 rounded-lg px-2 py-1 text-[10px] font-medium text-slate-500 text-center max-w-[240px]">
+              <div className="mx-auto bg-white/80 border border-slate-200/40 rounded-lg px-2 py-1 text-[10px] font-medium text-[var(--ink-3)] text-center max-w-[240px]">
                 🔒 Intelligent Fuzzy-Matching Mode Active
               </div>
 
@@ -655,12 +655,12 @@ function CanvasInner() {
                     chat.isSystem
                       ? "self-center bg-slate-800 text-slate-100 font-mono tracking-tight text-[10px] w-full text-center p-1.5 rounded border-none shadow-none"
                       : chat.sender === "user" 
-                      ? "self-end bg-emerald-600 text-white rounded-tr-none" 
-                      : "self-start bg-white text-slate-800 rounded-tl-none border border-slate-200/50"
+                      ? "self-end bg-[var(--brand)] text-white rounded-tr-none" 
+                      : "self-start bg-white text-[var(--ink)] rounded-tl-none border border-slate-200/50"
                   }`}
                 >
                   {!chat.isSystem && chat.sender === "bot" && (
-                    <span className="block text-[9px] font-bold text-amber-500 uppercase tracking-wide mb-0.5">🤖 Live Engine Match</span>
+                    <span className="block text-[9px] font-bold text-[var(--amber)] uppercase tracking-wide mb-0.5">🤖 Live Engine Match</span>
                   )}
                   {chat.text}
                 </div>
@@ -668,19 +668,19 @@ function CanvasInner() {
             </div>
 
             {/* Simulated Composer input bar */}
-            <div className="p-3 border-t border-[#e7ece9] bg-slate-50 flex items-center gap-1.5 shrink-0">
+            <div className="p-3 border-t border-[var(--line)] bg-[var(--surface-2)] flex items-center gap-1.5 shrink-0">
               <input
                 type="text"
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") handleSimulateMessage(); }}
                 placeholder="Type 'proce' or any setup keyword..."
-                className="flex-1 min-w-0 rounded-xl border border-[#e7ece9] bg-white px-3 py-2 text-xs text-[#0c1f17] placeholder:text-slate-400 outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 transition-all"
+                className="flex-1 min-w-0 rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-3)] outline-none focus:border-[var(--brand)] focus:bg-white focus:ring-1 focus:ring-[var(--brand)] transition-all"
               />
               <button
                 onClick={handleSimulateMessage}
                 disabled={!aiPrompt.trim()}
-                className="h-8 w-8 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition-all shadow-xs disabled:opacity-40"
+                className="h-8 w-8 shrink-0 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-deep)] text-white flex items-center justify-center transition-all shadow-xs disabled:opacity-40"
               >
                 <Zap className="size-3.5" />
               </button>
@@ -712,7 +712,7 @@ function PaletteGroup({
     <div className="mb-2">
       <button
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between gap-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:bg-slate-50"
+        className="flex w-full items-center justify-between gap-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] hover:bg-[var(--surface-2)]"
       >
         <span>{label}</span>
         {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
@@ -725,7 +725,7 @@ function PaletteGroup({
               <button
                 key={n.type}
                 onClick={() => onAdd(n.type)}
-                className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-2.5 py-1.5 text-left text-xs font-semibold text-slate-600 hover:border-[#e7ece9] hover:bg-[#f8faf9] hover:text-[#0c1f17] transition-all"
+                className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-2.5 py-1.5 text-left text-xs font-semibold text-[var(--ink-2)] hover:border-[var(--line)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] transition-all"
               >
                 <span
                   className="flex size-6.5 items-center justify-center rounded-lg text-white shrink-0 shadow-xs"
@@ -734,7 +734,7 @@ function PaletteGroup({
                   <Icon className="size-3.5" />
                 </span>
                 <span className="truncate flex-1 text-xs">{n.label}</span>
-                <Plus className="size-3 text-slate-300 group-hover:text-emerald-500 transition-colors" />
+                <Plus className="size-3 text-[var(--ink-3)] group-hover:text-[var(--brand)] transition-colors" />
               </button>
             );
           })}
@@ -764,29 +764,29 @@ function TriggerConfigDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end" onClick={onClose}>
       <div className="absolute inset-0 bg-black/20 backdrop-blur-xs" />
-      <aside className="relative w-full max-w-md overflow-y-auto bg-white border-l border-[#e7ece9] shadow-2xl flex flex-col justify-between" onClick={(e) => e.stopPropagation()}>
+      <aside className="relative w-full max-w-md overflow-y-auto bg-white border-l border-[var(--line)] shadow-2xl flex flex-col justify-between" onClick={(e) => e.stopPropagation()}>
         <div>
-          <div className="border-b border-[#e7ece9] px-6 py-4 flex items-center justify-between bg-slate-50/50">
+          <div className="border-b border-[var(--line)] px-6 py-4 flex items-center justify-between bg-[var(--surface-2)]">
             <div className="flex items-center gap-3">
               <div className="flex size-9 items-center justify-center rounded-xl text-white" style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}>
                 <Zap className="size-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0c1f17]">Configure Trigger Entry</h3>
-                <p className="text-[11px] text-slate-400">Determine how this flow session initiates</p>
+                <h3 className="text-sm font-bold text-[var(--ink)]">Configure Trigger Entry</h3>
+                <p className="text-[11px] text-[var(--ink-3)]">Determine how this flow session initiates</p>
               </div>
             </div>
-            <button onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100"><X className="size-4" /></button>
+            <button onClick={onClose} className="rounded-md p-1 text-[var(--ink-3)] hover:bg-[var(--soft)]"><X className="size-4" /></button>
           </div>
 
           <div className="p-6 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Trigger Type Rule</label>
+              <label className="text-xs font-bold text-[var(--ink-2)]">Trigger Type Rule</label>
               <Select
                 value={draft.type}
                 onValueChange={(v) => v && setDraft({ ...draft, type: v as Trigger["type"] })}
               >
-                <UiSelectTrigger className="w-full rounded-xl border border-[#e7ece9] bg-white p-2.5 h-auto text-xs text-slate-800 focus:border-emerald-500">
+                <UiSelectTrigger className="w-full rounded-xl border border-[var(--line)] bg-white p-2.5 h-auto text-xs text-[var(--ink)] focus:border-[var(--brand)]">
                   <SelectValue />
                 </UiSelectTrigger>
                 <SelectContent>
@@ -800,11 +800,11 @@ function TriggerConfigDrawer({
 
             {draft.type === "keyword" && (
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-600">Target Keywords</label>
+                <label className="text-xs font-bold text-[var(--ink-2)]">Target Keywords</label>
                 {(draft.keywords?.length ?? 0) > 0 && (
-                  <div className="flex flex-wrap gap-1.5 p-2 border border-slate-100 bg-slate-50/50 rounded-xl">
+                  <div className="flex flex-wrap gap-1.5 p-2 border border-[var(--line)] bg-[var(--surface-2)] rounded-xl">
                     {draft.keywords?.map((kw, i) => (
-                      <span key={i} className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                      <span key={i} className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-200)] bg-[var(--brand-50)] px-2 py-0.5 text-xs font-semibold text-[var(--brand-deep)]">
                         {kw}
                         <button onClick={() => setDraft({ ...draft, keywords: draft.keywords?.filter((_, idx) => idx !== i) })}><X className="size-3 opacity-60 hover:opacity-100" /></button>
                       </span>
@@ -817,42 +817,42 @@ function TriggerConfigDrawer({
                     onChange={(e) => setKwInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addKw(); } }}
                     placeholder="e.g. support, catalogue"
-                    className="flex-1 rounded-xl border border-[#e7ece9] bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+                    className="flex-1 rounded-xl border border-[var(--line)] bg-white px-3 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--brand)] focus:outline-none"
                   />
-                  <button onClick={addKw} className="h-8 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100">Add</button>
+                  <button onClick={addKw} className="h-8 rounded-xl border border-[var(--brand-200)] bg-[var(--brand-50)] px-3 text-xs font-bold text-[var(--brand-deep)] hover:bg-[var(--brand-50)]">Add</button>
                 </div>
               </div>
             )}
 
             {draft.type === "regex" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600">Regex Expression String</label>
+                <label className="text-xs font-bold text-[var(--ink-2)]">Regex Expression String</label>
                 <input
                   value={draft.regex?.pattern ?? ""}
                   onChange={(e) => setDraft({ ...draft, regex: { pattern: e.target.value, caseSensitive: draft.regex?.caseSensitive ?? false } })}
                   placeholder="book.+now"
-                  className="w-full rounded-xl border border-[#e7ece9] bg-white p-2.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-white p-2.5 font-mono text-xs focus:border-[var(--brand)] focus:outline-none"
                 />
               </div>
             )}
 
             {draft.type === "template_start" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600">Meta Template Identity</label>
+                <label className="text-xs font-bold text-[var(--ink-2)]">Meta Template Identity</label>
                 <input
                   value={draft.templateId ?? ""}
                   onChange={(e) => setDraft({ ...draft, templateId: e.target.value })}
                   placeholder="welcome_broadcast_coupon"
-                  className="w-full rounded-xl border border-[#e7ece9] bg-white p-2.5 font-mono text-xs focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--line)] bg-white p-2.5 font-mono text-xs focus:border-[var(--brand)] focus:outline-none"
                 />
               </div>
             )}
           </div>
         </div>
 
-        <div className="border-t border-[#e7ece9] bg-white px-6 py-3.5 flex justify-end gap-2 shrink-0">
-          <button onClick={onClose} className="rounded-xl border border-[#e7ece9] bg-white px-3.5 h-9 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-          <button onClick={() => onSave(draft)} className="flex items-center gap-1.5 rounded-xl h-9 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm">Save Trigger Profile</button>
+        <div className="border-t border-[var(--line)] bg-white px-6 py-3.5 flex justify-end gap-2 shrink-0">
+          <button onClick={onClose} className="rounded-xl border border-[var(--line)] bg-white px-3.5 h-9 text-xs font-bold text-[var(--ink-2)] hover:bg-[var(--surface-2)]">Cancel</button>
+          <button onClick={() => onSave(draft)} className="flex items-center gap-1.5 rounded-xl h-9 px-4 text-xs font-bold text-white bg-[var(--brand)] hover:bg-[var(--brand-deep)] shadow-sm">Save Trigger Profile</button>
         </div>
       </aside>
     </div>

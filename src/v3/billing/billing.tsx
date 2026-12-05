@@ -516,7 +516,7 @@ export function BillingV3() {
             <div><h2>Free tools</h2><div className="sb">No login needed. Use them as much as you like.</div></div>
             <span className="bl3-tot">{FREE_TOOLS.length} tools, all free</span>
           </div>
-          <div className="bl3-add bl3-tools">
+          <div className="bl3-add bl3-tl">
             {FREE_TOOLS.map((t) => (
               <div key={t.slug} className="bl3-ad">
                 <div className="d"><b>{t.name}</b><small>{t.blurb}</small></div>

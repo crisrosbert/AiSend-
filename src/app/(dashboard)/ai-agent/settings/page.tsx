@@ -7,6 +7,9 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { ShopTabsV3 } from '@/v3/ai-agent/shop-tabs'
+import '@/v3/shared/shared-v3.css'
+import '@/v3/ai-agent/ai-agent.css'
 import { Bot, Save, RefreshCw, ToggleLeft, ToggleRight, AlertCircle, CheckCircle2, Loader2, Timer } from 'lucide-react'
 
 // Stable singleton supabase client (avoids recreating on every render)
@@ -293,6 +296,12 @@ export default function AiAgentSettingsPage() {
     : { text: 'Not synced', color: 'text-gray-500' }
 
   return (
+    <>
+    {process.env.NEXT_PUBLIC_AI_AGENT_V3 !== 'off' && (
+      <div className="mx-auto max-w-2xl px-6 pt-5">
+        <ShopTabsV3 active="settings" />
+      </div>
+    )}
     <div className="mx-auto max-w-2xl space-y-6 p-6">
       {/* Header */}
       <div className="flex items-center gap-3">
@@ -438,5 +447,6 @@ export default function AiAgentSettingsPage() {
         {saving ? 'Saving…' : 'Save Settings'}
       </button>
     </div>
+    </>
   )
 }

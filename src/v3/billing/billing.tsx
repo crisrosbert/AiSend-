@@ -23,7 +23,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { ArrowUpRight, Download, Loader2, ShieldCheck } from "lucide-react";
-import { PageHead } from "@/components/ui/page-head";
 import { PLANS, CREDIT_PACKS, getPlan } from "@/lib/billing/plans";
 import { MESSAGE_PRICE_INR, type MessageCategory } from "@/lib/billing/credits";
 import {
@@ -470,26 +469,26 @@ export function BillingV3() {
     <div className="bl3">
       <canvas id="bl3-conf" ref={confettiRef} aria-hidden="true" />
 
-      <PageHead
-        title="Billing"
-        subtitle={walletMode
-          ? "Your plan, wallet credits, usage and invoices in one place."
-          : "Your plan, usage and invoices. WhatsApp message charges are billed by Meta to your own payment method."}
-        actions={
-          <div className="bl3-tgl">
-            <span className="bl3-save">2 months free on yearly</span>
-            <div className="bl3-seg" role="group" aria-label="Billing period">
-              <button type="button" aria-pressed={cycle === "monthly"} onClick={() => setCycle("monthly")}>Monthly</button>
-              <button type="button" aria-pressed={cycle === "yearly"} onClick={() => setCycle("yearly")}>Yearly</button>
-            </div>
-          </div>
-        }
-      />
 
       {/* ── glass stage: plan, plans, usage, invoices, free tools, add-ons ── */}
       <div className="bl3-glass">
         <i className="bl3-blob b1" /><i className="bl3-blob b2" /><i className="bl3-blob b3" />
         <div className="bl3-gin">
+          <header className="bl3-gl bl3-head">
+            <div>
+              <h1>Billing</h1>
+              <p>{walletMode
+                ? "Your plan, wallet credits, usage and invoices in one place."
+                : "Your plan, usage and invoices. WhatsApp message charges are billed by Meta to your own payment method."}</p>
+            </div>
+            <div className="bl3-tgl">
+              <span className="bl3-save">2 months free on yearly</span>
+              <div className="bl3-seg" role="group" aria-label="Billing period">
+                <button type="button" aria-pressed={cycle === "monthly"} onClick={() => setCycle("monthly")}>Monthly</button>
+                <button type="button" aria-pressed={cycle === "yearly"} onClick={() => setCycle("yearly")}>Yearly</button>
+              </div>
+            </div>
+          </header>
       {/* ── hero + billing explainer / wallet ── */}
       <div className="bl3-top v3-rise">
         <section className="bl3-hero" aria-label="Current plan">

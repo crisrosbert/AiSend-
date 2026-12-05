@@ -35,7 +35,7 @@ function StatusIcon({ status, reason }: { status: Message["status"]; reason?: st
     case "delivered":
       return <CheckCheck className="h-3 w-3 text-slate-400" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-[#53BDEB]" />;
     case "failed":
       return (
         <span className="inline-flex items-center gap-1" title={reason ? `Failed: ${reason}` : "Failed"}>
@@ -247,15 +247,15 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative px-2.5 pb-1 pt-1.5 text-[14.2px] leading-[1.45] text-[#111B21] shadow-[0_1px_1px_rgba(17,27,33,.14)]",
           // A light tint, not a solid fill — WhatsApp's own outgoing
           // bubble is light green with dark text, not a dark bubble
           // with light text. bg-violet-600 read as a medium-dark green
           // here (this file's globals.css remap), which put dark ink
           // text on a background too close to it in value.
           isAgent
-            ? "rounded-br-md bg-[var(--brand-100,#C8F5D6)] text-[#0c1f17]"
-            : "rounded-bl-md bg-[#f2f4f7] text-slate-100",
+            ? "rounded-[10px] rounded-tr-[2px] bg-[var(--wa-out,#D9FDD3)]"
+            : "rounded-[10px] rounded-tl-[2px] bg-[var(--wa-in,#FFFFFF)]",
         )}
       >
         {reply && (
@@ -268,7 +268,7 @@ export function MessageBubble({
             isAgent ? "justify-end" : "justify-start",
           )}
         >
-          <span className="text-[10px] text-[#0c1f17]/60">{time}</span>
+          <span className="text-[11px] text-[#667781]">{time}</span>
           {isAgent && <StatusIcon status={message.status} reason={message.error_title} />}
         </div>
       </div>

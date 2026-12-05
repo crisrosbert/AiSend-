@@ -216,7 +216,7 @@ export function MessageComposer({
   };
 
   return (
-    <div className="border-t border-[#e7ece9] bg-[#f8faf9] p-3">
+    <div className="border-t border-[var(--line)] bg-[#F0F2F5] p-3">
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote
@@ -228,8 +228,8 @@ export function MessageComposer({
       )}
 
       {sessionExpired && (
-        <div className="mb-2 flex items-center justify-between rounded-lg bg-amber-50 px-3 py-2">
-          <p className="text-xs text-amber-600">24-hour session expired. Use a template to re-engage.</p>
+        <div className="mb-2 flex items-center justify-between rounded-lg bg-[var(--amber-50)] px-3 py-2">
+          <p className="text-xs text-[#6B4E00]">24-hour session expired. Use a template to re-engage.</p>
           <Button
             variant="ghost"
             size="sm"
@@ -246,14 +246,14 @@ export function MessageComposer({
       {showPicker && pickerResults.length > 0 && (
         <div
           ref={pickerRef}
-          className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-[#e7ece9] bg-white shadow-lg"
+          className="mb-2 max-h-56 overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-lg"
         >
           {/* Header */}
           <div className="flex items-center gap-1.5 border-b border-[#f0f4f2] px-3 py-2">
-            <Zap className="size-3.5 text-emerald-500" />
+            <Zap className="size-3.5 text-[var(--brand)]" />
             <span className="text-xs font-semibold text-slate-500">
               Quick replies
-              {pickerQuery && <span className="ml-1 text-emerald-600">/{pickerQuery}</span>}
+              {pickerQuery && <span className="ml-1 text-[var(--brand-deep)]">/{pickerQuery}</span>}
             </span>
             <span className="ml-auto text-[10px] text-slate-400">↑↓ navigate · Enter insert · Esc close</span>
           </div>
@@ -269,7 +269,7 @@ export function MessageComposer({
                 i === pickerIndex ? "bg-emerald-50" : "hover:bg-slate-50",
               )}
             >
-              <span className="mt-0.5 shrink-0 font-mono text-xs font-bold text-emerald-600">
+              <span className="mt-0.5 shrink-0 font-mono text-xs font-bold text-[var(--brand-deep)]">
                 /{r.shortcode}
               </span>
               <div className="min-w-0 flex-1">
@@ -288,9 +288,9 @@ export function MessageComposer({
       {showPicker && pickerResults.length === 0 && pickerQuery && (
         <div className="mb-2 rounded-xl border border-[#e7ece9] bg-white px-3 py-3 text-center">
           <p className="text-xs text-slate-400">
-            No reply matches <span className="font-mono font-semibold text-emerald-600">/{pickerQuery}</span>
+            No reply matches <span className="font-mono font-semibold text-[var(--brand-deep)]">/{pickerQuery}</span>
             {" — "}
-            <a href="/settings/canned-replies" className="text-emerald-600 underline">
+            <a href="/settings/canned-replies" className="text-[var(--brand-deep)] underline">
               add one in Settings
             </a>
           </p>
@@ -311,17 +311,17 @@ export function MessageComposer({
           variant="ghost"
           size="sm"
           disabled={uploading}
-          className="h-9 w-9 shrink-0 p-0 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl"
+          className="h-10 w-10 shrink-0 p-0 text-[var(--ink-3)] hover:text-[var(--brand-deep)] hover:bg-[var(--brand-50)] rounded-xl"
           onClick={() => fileInputRef.current?.click()}
           title="Attach file or media"
         >
-          {uploading ? <Loader2 className="h-4 w-4 animate-spin text-emerald-500" /> : <Paperclip className="h-4 w-4" />}
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" /> : <Paperclip className="h-4 w-4" />}
         </Button>
 
         <Button
           variant="ghost"
           size="sm"
-          className="h-9 w-9 shrink-0 p-0 text-slate-400 hover:text-[#0c1f17] rounded-xl"
+          className="h-10 w-10 shrink-0 p-0 text-[var(--ink-3)] hover:text-[var(--ink)] rounded-xl"
           onClick={onOpenTemplates}
           title="Send template"
         >
@@ -338,7 +338,7 @@ export function MessageComposer({
             disabled={sessionExpired}
             rows={1}
             className={cn(
-              "w-full resize-none rounded-xl border border-[#e7ece9] bg-white pl-4 pr-10 py-2.5 text-sm text-[#0c1f17] placeholder-slate-400 outline-none transition-all focus:border-emerald-500",
+              "w-full resize-none rounded-[10px] border border-transparent bg-white pl-4 pr-10 py-2.5 text-sm text-[var(--ink)] placeholder-[var(--ink-3)] outline-none transition-all focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-200)]",
               sessionExpired && "cursor-not-allowed opacity-50",
             )}
           />
@@ -358,7 +358,7 @@ export function MessageComposer({
 
         <Button
           size="sm"
-          className="h-9 w-9 shrink-0 bg-emerald-600 p-0 hover:bg-emerald-500 disabled:opacity-40 rounded-xl shadow-sm"
+          className="h-10 w-10 shrink-0 bg-[var(--brand)] p-0 hover:brightness-95 disabled:opacity-40 rounded-xl shadow-sm"
           disabled={!text.trim() || sessionExpired || sending || uploading}
           onClick={handleSend}
         >
@@ -367,7 +367,7 @@ export function MessageComposer({
       </div>
 
       <p className="mt-1 pl-[88px] text-[10px] text-slate-400 selection:bg-transparent">
-        Type <span className="font-semibold text-emerald-600">/</span> for quick replies · Shift+Enter for new line
+        Type <span className="font-semibold text-[var(--brand-deep)]">/</span> for quick replies · Shift+Enter for new line
       </p>
     </div>
   );

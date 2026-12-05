@@ -22,7 +22,7 @@ export default function PricingPage() {
       <p>
         PerfChat has two parts to its cost: a monthly platform subscription (the plans below) and WhatsApp message
         charges. WhatsApp message charges are set by Meta, depend on message category and country, and are billed
-        through your prepaid credit wallet, separate from the subscription.
+        by Meta directly to the payment method on your WhatsApp Business account, separate from the subscription.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14, margin: '24px 0' }}>
@@ -76,7 +76,7 @@ export default function PricingPage() {
       <p>
         WhatsApp charges for some message types. Rates depend on the message category (marketing, utility,
         authentication) and the recipient&apos;s country, and Meta can change them. See Meta&apos;s current WhatsApp
-        Business pricing for exact rates. PerfChat shows your credit balance and usage inside the app.
+        Business pricing for exact rates. PerfChat shows your usage inside the app.
       </p>
 
       <h2>Questions</h2>

@@ -40,8 +40,9 @@ import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
 import { WifiOff, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { InboxV3 } from "@/v3/inbox/inbox";
 
-export default function InboxPage() {
+function ClassicInbox() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const deepLinkConvId = searchParams.get("c");
@@ -131,7 +132,7 @@ export default function InboxPage() {
   const handleConversationEvent = useCallback(
     (event: { eventType: string; new: Conversation; old: Partial<Conversation> }) => {
       const conv = event.new;
-           if (event.eventType === "INSERT") {
+      if (event.eventType === "INSERT") {
         setConversations((prev) => {
           // Strict Guard: If the conversation is already sitting inside our sidebar array, completely block duplication rows!
           if (prev.some((c) => c.id === conv.id)) return prev;
@@ -491,4 +492,8 @@ function EmptyState({ whatsappConnected }: { whatsappConnected: boolean | null }
       )}
     </div>
   );
+}
+
+export default function InboxPage() {
+  return process.env.NEXT_PUBLIC_INBOX_V3 === "off" ? <ClassicInbox /> : <InboxV3 />;
 }

@@ -53,6 +53,7 @@ import { Button } from "@/components/ui/button"
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { triggerMeta, formatRelative } from "@/lib/automations/trigger-meta"
 import { useBusiness } from "@/hooks/use-business";
+import { AutomationsV3 } from "@/v3/automations/automations"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
@@ -68,7 +69,7 @@ const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   follow_up_reminder: PhoneCall,
 }
 
-export default function AutomationsPage() {
+function ClassicAutomations() {
   const router = useRouter()
   const { businessId, loading: businessLoading } = useBusiness();
   const [automations, setAutomations] = useState<Automation[] | null>(null)
@@ -539,3 +540,7 @@ const css = `
 
 @media(prefers-reduced-motion:reduce){.au-rules *{transition:none!important;animation:none!important}}
 `
+
+export default function AutomationsPage() {
+  return process.env.NEXT_PUBLIC_AUTOMATIONS_V3 === "off" ? <ClassicAutomations /> : <AutomationsV3 />
+}

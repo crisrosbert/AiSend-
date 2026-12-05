@@ -20,8 +20,9 @@ import type {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { formatRelative } from "@/lib/automations/trigger-meta"
+import { AutomationLogsV3 } from "@/v3/automations/logs"
 
-export default function AutomationLogsPage({
+function ClassicLogs({
   params,
 }: {
   params: Promise<{ id: string }>
@@ -202,4 +203,10 @@ function StepRow({ result }: { result: AutomationLogStepResult }) {
       )}
     </li>
   )
+}
+
+export default function AutomationLogsPage(props: { params: Promise<{ id: string }> }) {
+  return process.env.NEXT_PUBLIC_AUTOMATIONS_V3 === "off"
+    ? <ClassicLogs params={props.params} />
+    : <AutomationLogsV3 params={props.params} />
 }

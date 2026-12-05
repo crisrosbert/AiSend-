@@ -75,8 +75,8 @@ function CreateFlowContent() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
       <div className="text-center">
-        <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-emerald-600" />
-        <p className="text-sm text-slate-600">Setting up your flow…</p>
+        <Loader2 className="mx-auto mb-3 h-8 w-8 animate-spin text-[var(--brand-deep)]" />
+        <p className="text-sm text-[var(--ink-2)]">Setting up your flow…</p>
       </div>
     </div>
   );
@@ -87,7 +87,7 @@ export default function NewFlowPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-[var(--brand-deep)]" />
         </div>
       }
     >

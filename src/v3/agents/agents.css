@@ -1,0 +1,32 @@
+/* src/v3/agents/agents.css
+   Styles for the 3 additions on the AI Agents page. Every class starts with ag3-
+   so nothing here can touch another page or the existing ag- classes.
+   Colours come only from globals.css variables. */
+
+/* ── 1. Summary tiles (top of the page) ── */
+.ag3-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ag3-box{border:1px solid transparent;border-radius:var(--radius-lg,14px);padding:14px 16px}
+.ag3-box.violet{background:var(--violet-50);border-color:var(--violet-200)}
+.ag3-box.green{background:var(--brand-50);border-color:var(--brand-200)}
+.ag3-box.blue{background:var(--blue-50);border-color:var(--blue-200)}
+.ag3-box.amber{background:var(--amber-50);border-color:var(--amber-200)}
+.ag3-box .k{font-size:12.5px;color:var(--ink-2)}
+.ag3-box .v{font-family:var(--font-display);font-size:26px;font-weight:650;letter-spacing:-.03em;margin:3px 0;font-variant-numeric:tabular-nums}
+.ag3-box .s{font-size:12px;color:var(--ink-2)}
+@media(max-width:1000px){.ag3-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ag3-sum{grid-template-columns:1fr}}
+
+/* ── 2. Green "live" dot on the agent icon ── */
+.ag-ic.ag3-live{position:relative}
+.ag3-pulse{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;
+  background:var(--mint);border:2px solid var(--surface);animation:ag3Pulse 1.8s ease-out infinite}
+@keyframes ag3Pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+@media(prefers-reduced-motion:reduce){.ag3-pulse{animation:none}}
+
+/* ── 3. Chats / Solved alone block on each card ── */
+.ag3-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;padding:10px 12px;
+  border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.ag3-stats small{display:block;font-size:11.5px;color:var(--ink-3)}
+.ag3-stats b{display:block;font-family:var(--font-display);font-size:17px;font-variant-numeric:tabular-nums}
+.ag3-stats.none b{color:var(--ink-4)}
+.ag3-note{grid-column:1/-1;font-size:11.5px;color:var(--ink-3);margin:0}

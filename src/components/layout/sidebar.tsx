@@ -312,14 +312,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 onClick={() => { onClose?.(); router.push("/billing"); }}
                 className="cursor-pointer !text-white !opacity-100 focus:bg-white/10 focus:!text-white" style={{ color: "#fff", opacity: 1 }}
               >
-                <Wallet className="size-4 text-white" />
+              <Wallet className="size-4" style={{ color: "#fff", stroke: "#fff", opacity: 1 }} />
                 <span style={{ color: "#fff" }}>Billing</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => { onClose?.(); router.push(`${slugPrefix}/settings?tab=profile`); }}
                 className="cursor-pointer !text-white !opacity-100 focus:bg-white/10 focus:!text-white" style={{ color: "#fff", opacity: 1 }}
               >
-                <Settings className="size-4 text-white" />
+               <Settings className="size-4" style={{ color: "#fff", stroke: "#fff", opacity: 1 }} />
                 <span style={{ color: "#fff" }}>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/5" />

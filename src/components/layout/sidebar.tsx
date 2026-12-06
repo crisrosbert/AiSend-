@@ -310,17 +310,17 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                   came out dim, because the link kept its own colour over the item's. */}
               <DropdownMenuItem
                 onClick={() => { onClose?.(); router.push("/billing"); }}
-                className="cursor-pointer text-white focus:bg-white/10 focus:text-white"
+                className="cursor-pointer !text-white !opacity-100 focus:bg-white/10 focus:!text-white" style={{ color: "#fff", opacity: 1 }}
               >
                 <Wallet className="size-4 text-white" />
-                <span className="text-white">Billing</span>
+                <span style={{ color: "#fff" }}>Billing</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => { onClose?.(); router.push(`${slugPrefix}/settings?tab=profile`); }}
-                className="cursor-pointer text-white focus:bg-white/10 focus:text-white"
+                className="cursor-pointer !text-white !opacity-100 focus:bg-white/10 focus:!text-white" style={{ color: "#fff", opacity: 1 }}
               >
                 <Settings className="size-4 text-white" />
-                <span className="text-white">Settings</span>
+                <span style={{ color: "#fff" }}>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/5" />
               <DropdownMenuItem

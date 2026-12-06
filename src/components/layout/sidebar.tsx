@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/brand/logo";
@@ -74,6 +74,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
+  const router = useRouter();
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const totalUnread = useTotalUnread();
@@ -305,31 +306,21 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 <p className="text-[11px] text-white/70 truncate">{profile?.email ?? ""}</p>
               </div>
 
+              {/* Plain onClick items (like Sign out). The old render={<Link/>} version
+                  came out dim, because the link kept its own colour over the item's. */}
               <DropdownMenuItem
-                render={
-                  <Link
-                    href="/billing"
-                    onClick={onClose}
-                    className="text-white focus:bg-white/10 focus:text-white"
-                  />
-                }
-                className="text-white focus:text-white"
+                onClick={() => { onClose?.(); router.push("/billing"); }}
+                className="cursor-pointer text-white focus:bg-white/10 focus:text-white"
               >
                 <Wallet className="size-4 text-white" />
-                Billing
+                <span className="text-white">Billing</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                render={
-                  <Link
-                    href={`${slugPrefix}/settings?tab=profile`}
-                    onClick={onClose}
-                    className="text-white focus:bg-white/10 focus:text-white"
-                  />
-                }
-                className="text-white focus:text-white"
+                onClick={() => { onClose?.(); router.push(`${slugPrefix}/settings?tab=profile`); }}
+                className="cursor-pointer text-white focus:bg-white/10 focus:text-white"
               >
                 <Settings className="size-4 text-white" />
-                Settings
+                <span className="text-white">Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/5" />
               <DropdownMenuItem

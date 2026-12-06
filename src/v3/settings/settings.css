@@ -3,7 +3,7 @@
    The frame classes start with st3-. The rules under ".st3-glass" restyle what the
    existing settings components already render (cards, inputs, buttons), so those
    components needed no edits. Dialogs open in a portal outside .st3-glass and keep
-   their normal white look on purpose. */
+   their normal white look on purpose. */ 
 
 .st3-loading{display:flex;align-items:center;justify-content:center;height:16rem;font-size:14px;color:var(--ink-3)}
 

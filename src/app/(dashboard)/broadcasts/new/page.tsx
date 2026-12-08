@@ -12,6 +12,12 @@ import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { AgentSelection } from '@/components/broadcasts/agent-picker';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import { Check, Save, Loader2 } from 'lucide-react';
+import {
+  headerMediaFromAudienceFilter,
+  parseHeaderMedia,
+  templateNeedsHeaderMedia,
+  type HeaderMedia,
+} from '@/lib/broadcasts/header-media';
 import { Button } from '@/components/ui/button';
 
 const steps = [
@@ -51,8 +57,20 @@ function NewBroadcastWizard() {
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
   const [audience, setAudience] = useState<AudienceState>({ type: 'all' });
   const [variables, setVariables] = useState<VariableState>({});
+  // Image / video for templates with a media header. `null` means "not chosen";
+  // for templates made in this app, the sample media they were approved with is
+  // offered as the default (see effectiveHeaderMedia).
+  const [headerMediaChoice, setHeaderMediaChoice] = useState<HeaderMedia | null>(null);
   const [name, setName] = useState('');
   const [agentSelection, setAgentSelection] = useState<AgentSelection>({ agentType: null, agentId: null });
+
+  const mediaKind = templateNeedsHeaderMedia(template?.header_type);
+  const templateSample = mediaKind
+    ? parseHeaderMedia({ type: mediaKind, url: template?.header_content })
+    : null;
+  const effectiveHeaderMedia: HeaderMedia | null = mediaKind
+    ? (headerMediaChoice && headerMediaChoice.type === mediaKind ? headerMediaChoice : templateSample)
+    : null;
 
   const [draftId, setDraftId] = useState<string | null>(null);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
@@ -106,6 +124,7 @@ function NewBroadcastWizard() {
           lastSeenWithin: af.lastSeenWithin as AudienceState['lastSeenWithin'],
         });
         setVariables((data.template_variables as VariableState) ?? {});
+        setHeaderMediaChoice(headerMediaFromAudienceFilter(af));
         setCurrentStep(storedStep);
         setAgentSelection({
           agentType: (data.agent_type as string | null) ?? null,
@@ -137,6 +156,7 @@ function NewBroadcastWizard() {
             current_step: currentStep,
             agent_type: agentSelection.agentType,
             agent_id: agentSelection.agentId,
+            headerMedia: effectiveHeaderMedia,
           }),
         });
         const data = await res.json();
@@ -159,7 +179,7 @@ function NewBroadcastWizard() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draftId, name, template, audience, variables, currentStep, agentSelection],
+    [draftId, name, template, audience, variables, currentStep, agentSelection, effectiveHeaderMedia],
   );
 
   // Auto-save on state change
@@ -169,7 +189,7 @@ function NewBroadcastWizard() {
     autoSaveTimer.current = setTimeout(() => { saveDraft(); }, AUTO_SAVE_DELAY);
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, template, audience, variables, currentStep, agentSelection]);
+  }, [name, template, audience, variables, currentStep, agentSelection, effectiveHeaderMedia]);
 
   async function goToStep(next: number) {
     if (name.trim()) await saveDraft();
@@ -178,6 +198,10 @@ function NewBroadcastWizard() {
 
   async function handleSend(scheduledAt?: Date) {
     if (!template) return;
+    if (mediaKind && !effectiveHeaderMedia) {
+      toast.error(`This template needs a header ${mediaKind}. Go back to Personalize and add one.`);
+      return;
+    }
     try {
       if (scheduledAt) {
         // Save as 'scheduled' status with a scheduled_at timestamp
@@ -201,6 +225,7 @@ function NewBroadcastWizard() {
             agentType: agentSelection.agentType,
             agentId: agentSelection.agentId,
             scheduledAt: scheduledAt.toISOString(),
+            headerMedia: effectiveHeaderMedia,
           }),
         });
         const data = await res.json();
@@ -225,6 +250,7 @@ function NewBroadcastWizard() {
           variables,
           agentType: agentSelection.agentType,
           agentId: agentSelection.agentId,
+          headerMedia: effectiveHeaderMedia,
         });
         if (draftId) {
           await fetch(`/api/broadcasts/draft?id=${draftId}`, { method: 'DELETE' });
@@ -250,36 +276,30 @@ function NewBroadcastWizard() {
   if (isLoadingDraft) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
-        <span className="ml-3 text-sm text-slate-400">Loading draft…</span>
+        <Loader2 className="h-6 w-6 animate-spin text-[var(--brand)]" />
+        <span className="ml-3 text-sm text-[color:var(--ink-2)]">Loading draft…</span>
       </div>
     );
   }
 
   return (
-    <div
-      className={
-        currentStep === 0
-          ? 'mx-auto w-full max-w-[1320px] space-y-8 px-4 pb-10 sm:px-6 lg:px-10'
-          : 'mx-auto max-w-3xl space-y-8'
-      }
-    >
+    <div className="mx-auto w-full max-w-[1320px] space-y-8 px-4 pb-10 sm:px-6 lg:px-10">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">
-            {draftId ? 'Resume Broadcast' : 'New Broadcast'}
+          <h1 className="text-2xl font-semibold tracking-tight text-[color:var(--ink)]">
+            {draftId ? 'Resume broadcast' : 'New broadcast'}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-[color:var(--ink-2)]">
             {draftId
-              ? 'Your draft has been restored — continue from where you left off.'
+              ? 'Your draft has been restored. Continue from where you left off.'
               : 'Create and send a broadcast message to your contacts.'}
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
           {lastSaved && (
-            <span className="hidden text-xs text-slate-500 sm:block">
+            <span className="hidden text-xs text-[color:var(--ink-3)] sm:block">
               Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
@@ -288,7 +308,7 @@ function NewBroadcastWizard() {
             size="sm"
             onClick={handleSaveAndExit}
             disabled={isSavingDraft || !name.trim()}
-            className="border-slate-700 bg-transparent text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+            className="disabled:opacity-40"
           >
             {isSavingDraft ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -300,42 +320,48 @@ function NewBroadcastWizard() {
         </div>
       </div>
 
-      {/* Step Indicator */}
-      <div className="flex items-center justify-between">
+      {/* Step indicator */}
+      <nav aria-label="Broadcast steps" className="flex items-center justify-between">
         {steps.map((step, index) => {
           const isActive = index === currentStep;
           const isCompleted = index < currentStep;
           return (
-            <div key={step.key} className="flex flex-1 items-center">
-              <div className="flex items-center gap-2">
+            <div key={step.key} className="flex flex-1 items-center last:flex-none">
+              <div className="flex items-center gap-2.5">
                 <button
+                  type="button"
                   onClick={() => { if (isCompleted) goToStep(index); }}
                   disabled={!isCompleted}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all ${
+                  aria-current={isActive ? 'step' : undefined}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
                     isCompleted
-                      ? 'cursor-pointer bg-violet-500 text-white hover:bg-violet-600'
+                      ? 'cursor-pointer bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)]'
                       : isActive
-                        ? 'border-2 border-violet-500 bg-violet-500/10 text-violet-400'
-                        : 'border border-slate-700 bg-slate-800 text-slate-500'
+                        ? 'border-2 border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)]'
+                        : 'border border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-3)]'
                   }`}
                 >
                   {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
                 </button>
                 <span
                   className={`hidden text-sm font-medium sm:block ${
-                    isActive ? 'text-white' : isCompleted ? 'text-violet-400' : 'text-slate-500'
+                    isActive
+                      ? 'text-[color:var(--ink)]'
+                      : isCompleted
+                        ? 'text-[color:var(--brand-deep)]'
+                        : 'text-[color:var(--ink-3)]'
                   }`}
                 >
                   {step.label}
                 </span>
               </div>
               {index < steps.length - 1 && (
-                <div className={`mx-3 h-px flex-1 ${index < currentStep ? 'bg-violet-500' : 'bg-slate-800'}`} />
+                <div className={`mx-4 h-px flex-1 ${index < currentStep ? 'bg-[var(--brand)]' : 'bg-[var(--line-strong)]'}`} />
               )}
             </div>
           );
         })}
-      </div>
+      </nav>
 
       {/* Step Content */}
       <div
@@ -364,6 +390,8 @@ function NewBroadcastWizard() {
             template={template}
             variables={variables}
             onUpdate={setVariables}
+            headerMedia={effectiveHeaderMedia}
+            onHeaderMediaChange={setHeaderMediaChoice}
             onNext={() => goToStep(3)}
             onBack={() => goToStep(1)}
           />
@@ -373,6 +401,8 @@ function NewBroadcastWizard() {
             name={name}
             onNameChange={setName}
             template={template}
+            variables={variables}
+            headerMedia={effectiveHeaderMedia}
             audience={audience}
             agentSelection={agentSelection}
             onAgentSelectionChange={setAgentSelection}
@@ -395,7 +425,7 @@ export default function NewBroadcastPage() {
     <Suspense
       fallback={
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-violet-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--brand)]" />
         </div>
       }
     >

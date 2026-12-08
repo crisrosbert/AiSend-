@@ -155,4 +155,36 @@ describe('safeFetch', () => {
     vi.stubGlobal('fetch', vi.fn(async () => loop))
     await expect(safeFetch('https://example.com/start')).rejects.toBeInstanceOf(UnsafeUrlError)
   })
+
+  it('sends method and body for a POST to a public address', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ status: 200, ok: true, headers: new Headers() })
+    vi.stubGlobal('fetch', fetchMock)
+    await safeFetch('https://example.com/hook', { method: 'POST', body: '{"a":1}', httpsOnly: true })
+    const init = fetchMock.mock.calls[0][1]
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe('{"a":1}')
+    expect(init.redirect).toBe('manual')
+  })
+
+  it('refuses a POST to a private address without fetching', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      safeFetch('https://169.254.169.254/latest/meta-data', { method: 'POST', body: '{}', httpsOnly: true }),
+    ).rejects.toBeInstanceOf(UnsafeUrlError)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('does not follow a redirect for a POST', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 307,
+      ok: false,
+      headers: new Headers({ location: 'https://other.example.com/x' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      safeFetch('https://example.com/hook', { method: 'POST', body: '{}', httpsOnly: true }),
+    ).rejects.toBeInstanceOf(UnsafeUrlError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
 })

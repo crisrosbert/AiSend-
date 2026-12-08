@@ -105,6 +105,9 @@ export interface SafeFetchOptions {
   /** Refuse plain http. */
   httpsOnly?: boolean
   maxRedirects?: number
+  /** HTTP method (default GET). Redirects are refused for anything but GET/HEAD. */
+  method?: string
+  body?: string
 }
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
@@ -118,7 +121,8 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
  * throw as `fetch` does.
  */
 export async function safeFetch(rawUrl: string, options: SafeFetchOptions = {}): Promise<Response> {
-  const { headers, httpsOnly = false, maxRedirects = 3 } = options
+  const { headers, httpsOnly = false, maxRedirects = 3, method = 'GET', body } = options
+  const isRead = method === 'GET' || method === 'HEAD'
   const signal = options.signal ?? AbortSignal.timeout(options.timeoutMs ?? 10_000)
 
   let current: URL
@@ -140,12 +144,19 @@ export async function safeFetch(rawUrl: string, options: SafeFetchOptions = {}):
     }
     await assertPublicHost(current.hostname)
 
-    const res = await fetch(current.toString(), { headers, signal, redirect: 'manual' })
+    const res = await fetch(current.toString(), {
+      method,
+      headers,
+      body: isRead ? undefined : body,
+      signal,
+      redirect: 'manual',
+    })
 
     // Defensive about the response shape: tests stub fetch with plain objects.
     const status = typeof res.status === 'number' ? res.status : 200
     const location = res.headers?.get?.('location') ?? null
     if (REDIRECT_STATUSES.has(status) && location) {
+      if (!isRead) throw new UnsafeUrlError('Redirects are not allowed for this request')
       if (hop >= maxRedirects) throw new UnsafeUrlError('Too many redirects')
       try {
         current = new URL(location, current)

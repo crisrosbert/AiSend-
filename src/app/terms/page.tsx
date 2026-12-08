@@ -1,4 +1,5 @@
 import LegalShell from '../(marketing)/legal-shell'
+import { isWalletMode } from '@/lib/billing/mode'
 
 export const metadata = {
   title: 'Terms & Conditions — PerfChat',
@@ -13,6 +14,9 @@ export const metadata = {
  * advice; have a lawyer review and fill bracketed details.
  */
 export default function TermsPage() {
+  // Default: customers pay Meta directly (Tech Provider model). Wallet wording
+  // only appears when the app is explicitly switched to wallet billing.
+  const wallet = isWalletMode()
   return (
     <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: November 2026">
       <p>
@@ -36,20 +40,32 @@ export default function TermsPage() {
         <li>You must be at least 18 and able to enter into a binding contract.</li>
       </ul>
 
-      <h2>3. Plans, message credits &amp; billing</h2>
+      <h2>{wallet ? '3. Plans, message credits & billing' : '3. Plans & billing'}</h2>
       <ul>
         <li>
           We offer a Free plan and paid plans: Starter ₹500 per month, Growth ₹1,000 per month and
           Scale ₹1,500 per month, billed in advance. Yearly billing is 10 times the monthly price.
           All prices are in Indian rupees and exclusive of tax.
         </li>
-        <li>
-          WhatsApp message charges apply per message in addition to your plan. They consist of
-          Meta&apos;s per-message rates for the message category and the recipient&apos;s country,
-          plus PerfChat platform charges. Rates set by Meta may change. See the{' '}
-          <a href="/pricing">Pricing page</a> for the current details.
-        </li>
-        <li>Message credits are prepaid and deducted from your wallet as messages are sent.</li>
+        {wallet ? (
+          <>
+            <li>
+              WhatsApp message charges apply per message in addition to your plan. They consist of
+              Meta&apos;s per-message rates for the message category and the recipient&apos;s country,
+              plus PerfChat platform charges. Rates set by Meta may change. See the{' '}
+              <a href="/pricing">Pricing page</a> for the current details.
+            </li>
+            <li>Message credits are prepaid and deducted from your wallet as messages are sent.</li>
+          </>
+        ) : (
+          <li>
+            WhatsApp message charges are separate from your plan. Meta bills them directly to the
+            payment method you add to your WhatsApp Business account, at Meta&apos;s per-message rates
+            for the message category and the recipient&apos;s country. PerfChat does not collect or
+            resell message charges. Rates set by Meta may change. See the{' '}
+            <a href="/pricing">Pricing page</a> for details.
+          </li>
+        )}
         <li>Applicable taxes (e.g. GST) are added to the prices above where they apply.</li>
       </ul>
 
@@ -61,10 +77,12 @@ export default function TermsPage() {
           where required by law. If you believe you were charged in error, contact us within 7 days
           and we will review the request in good faith.
         </li>
-        <li>
-          Prepaid message credits are non-refundable once purchased, but unused credits remain
-          available in your wallet while your account is active.
-        </li>
+        {wallet && (
+          <li>
+            Prepaid message credits are non-refundable once purchased, but unused credits remain
+            available in your wallet while your account is active.
+          </li>
+        )}
         <li>Refunds, where approved, are processed to the original payment method via our payment partner.</li>
       </ul>
 

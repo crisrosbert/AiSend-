@@ -35,6 +35,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 // ─── Supabase Admin Client (bypasses RLS) ────────────────────────────────────
 // We use service role key because this runs server-side and needs to write
@@ -268,9 +269,10 @@ async function scrapeShopify(storeUrl: string): Promise<ScrapedProduct[]> {
   const maxPages = 5  // Safety limit: 5 pages × 250 = max 1250 products
 
   while (page <= maxPages) {
-    const res = await fetch(`${base}/products.json?limit=250&page=${page}`, {
+    // storeUrl comes from the tenant: public addresses only (SSRF guard).
+    const res = await safeFetch(`${base}/products.json?limit=250&page=${page}`, {
       headers: { 'User-Agent': 'PerfChat-Agent/1.0' },
-      signal: AbortSignal.timeout(8_000),  // 8s timeout per page
+      timeoutMs: 8_000,  // 8s timeout per page
     })
 
     if (!res.ok) {

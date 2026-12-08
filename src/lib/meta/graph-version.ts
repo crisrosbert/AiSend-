@@ -3,7 +3,7 @@
 // The ONE place the Meta Graph API version is chosen.
 //
 // Meta retires each Graph version roughly two years after release (v21.0
-// stops working on 21 Jan 2027). Every Graph/Facebook URL in the app is built
+// stops working on 21 Jan 2027; v20.0 was removed 24 Sep 2026). Every Graph/Facebook URL in the app is built
 // from these exports, so moving to a newer version is a single env change:
 //
 //     NEXT_PUBLIC_META_GRAPH_VERSION=v26.0
@@ -14,11 +14,12 @@
 
 /**
  * Used when the env var is unset or malformed. Bump this when it nears retirement.
- * VERIFY: confirm the newest stable version on https://developers.facebook.com/docs/graph-api/changelog
- * and set NEXT_PUBLIC_META_GRAPH_VERSION explicitly in the host env (that always wins over this
- * fallback). v24.0 is a conservative, widely-available choice at the time of writing.
+ * v26.0 is the current Graph API release (announced 29 Jul 2026). Re-check
+ * https://developers.facebook.com/docs/graph-api/changelog before bumping again.
+ * NEXT_PUBLIC_META_GRAPH_VERSION in the host env always wins over this fallback,
+ * so a rollback is a single env change.
  */
-const FALLBACK_GRAPH_VERSION = 'v24.0'
+const FALLBACK_GRAPH_VERSION = 'v26.0'
 
 const VERSION_PATTERN = /^v\d+\.\d+$/
 

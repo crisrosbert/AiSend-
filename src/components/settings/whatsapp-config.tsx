@@ -61,14 +61,15 @@ export function WhatsAppConfig() {
     try {
       const { data, error } = await supabase
         .from('whatsapp_config')
-        .select('*')
+        // Explicit columns: never pull access_token / verify_token / two_step_pin into the browser.
+        .select('id, user_id, phone_number_id, waba_id, status, connected_at')
         .eq('user_id', userId)
         .maybeSingle();
 
       if (error) console.error('Failed to load config:', error);
 
       if (data) {
-        setConfig(data);
+        setConfig({ ...data, access_token: '' } as WhatsAppConfigType);
         setPhoneNumberId(data.phone_number_id || '');
         setWabaId(data.waba_id || '');
         setAccessToken(MASKED_TOKEN);

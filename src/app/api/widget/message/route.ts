@@ -137,7 +137,11 @@ export async function POST(req: Request) {
       .select('*')
       .eq('is_active', true)
     if (agent_id) {
-      cfgQuery = cfgQuery.eq('agent_id', agent_id)
+      // The agent's config must belong to the SAME tenant the request
+      // names. Without this, a caller could pair another tenant's agent_id
+      // with their own org_id and have every write below land in the
+      // wrong tenant's inbox (cross-tenant injection).
+      cfgQuery = cfgQuery.eq('agent_id', agent_id).eq('org_user_id', org_id)
     } else {
       cfgQuery = cfgQuery.eq('org_user_id', org_id).is('agent_id', null)
     }
@@ -165,6 +169,14 @@ export async function POST(req: Request) {
         config = orgConfig
         usedSharedConfig = true
       }
+    }
+
+    // Defence in depth: whatever path produced `config`, it must belong to
+    // the tenant the request claims. Anything else is treated as "no such
+    // widget" so nothing about another tenant is revealed.
+    if (config && String(config.org_user_id) !== String(org_id)) {
+      console.warn('[widget/message] tenant mismatch between request and widget config')
+      config = null
     }
 
     if (!config) {

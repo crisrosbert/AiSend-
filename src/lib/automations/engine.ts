@@ -15,6 +15,7 @@ import type {
   AssignConversationStepConfig,
 } from '@/types'
 import { supabaseAdmin } from './admin-client'
+import { safeFetch, UnsafeUrlError } from '@/lib/security/safe-fetch'
 import { engineSendText, engineSendTemplate } from './meta-send'
 
 // ------------------------------------------------------------
@@ -466,11 +467,21 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       const cfg = step.step_config as SendWebhookStepConfig
       if (!cfg.url) throw new Error('send_webhook needs url')
       const body = cfg.body_template ? interpolate(cfg.body_template, args) : JSON.stringify(args.context)
-      const res = await fetch(cfg.url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', ...(cfg.headers ?? {}) },
-        body,
-      })
+      // The URL is typed by the tenant: only public https addresses are allowed
+      // (blocks internal addresses and cloud metadata).
+      let res: Response
+      try {
+        res = await safeFetch(cfg.url, {
+          method: 'POST',
+          httpsOnly: true,
+          timeoutMs: 10_000,
+          headers: { 'content-type': 'application/json', ...(cfg.headers ?? {}) },
+          body,
+        })
+      } catch (err) {
+        if (err instanceof UnsafeUrlError) throw new Error(`webhook blocked: ${err.message}`)
+        throw err
+      }
       if (!res.ok) throw new Error(`webhook returned ${res.status}`)
       return `webhook ${res.status}`
     }

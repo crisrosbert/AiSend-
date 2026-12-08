@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         <li><strong>Account data:</strong> name, email, phone number, business name, and password.</li>
         <li><strong>Business profile:</strong> your WhatsApp Business Account details, phone number IDs, and message templates you create.</li>
         <li><strong>Contacts you upload:</strong> the phone numbers and contact details of the customers you choose to message.</li>
-        <li><strong>Payment data:</strong> when you purchase a plan or credits, payment is processed by our payment partner (Razorpay). We do not store full card numbers.</li>
+        <li><strong>Payment data:</strong> when you purchase a plan, payment is processed by our payment partner (Razorpay). We do not store full card numbers.</li>
       </ul>
       <h3>Information collected automatically</h3>
       <ul>
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
       <ul>
         <li>To provide, operate, and maintain the Service.</li>
         <li>To send and receive WhatsApp messages on your behalf, as you direct.</li>
-        <li>To process payments and manage your subscription and message credits.</li>
+        <li>To process payments and manage your subscription.</li>
         <li>To provide customer support and respond to your requests.</li>
         <li>To improve the Service, prevent fraud, and ensure security.</li>
         <li>To comply with legal obligations.</li>
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         <li><strong>OpenAI and Google (Gemini):</strong> AI providers that process customer message text and conversation context when a business enables AI agents, to generate replies.</li>
         <li><strong>Supabase:</strong> our database and authentication provider, which stores account data, contacts, conversations and messages.</li>
         <li><strong>Our hosting provider:</strong> which runs the application and processes requests and logs on our behalf.</li>
-        <li><strong>Razorpay:</strong> our payment processor, for subscriptions and message-credit purchases.</li>
+        <li><strong>Razorpay:</strong> our payment processor, for subscription payments.</li>
         <li><strong>Google (only if you enable the Google Sheets integration):</strong> to write lead rows to your spreadsheet.</li>
         <li><strong>Authorities</strong> when required by law or to protect rights and safety.</li>
       </ul>

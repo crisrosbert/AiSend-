@@ -44,6 +44,7 @@ import {
   MESSAGE_PRICE_INR,
 } from '@/lib/billing/credits'
 import { callLLM, hasProviderKey } from '@/lib/agent/llm-provider'
+import { safeFetch } from '@/lib/security/safe-fetch'
 
 // Lazy admin client — same pattern as the webhook to avoid build-time
 // crashes when env vars are missing.
@@ -885,8 +886,11 @@ async function callWebhook(
   args: RunJourneysArgs,
 ): Promise<void> {
   try {
-    await fetch(endpoint, {
+    // Endpoint is tenant-supplied: public https only, no redirects for POST.
+    await safeFetch(endpoint, {
       method,
+      httpsOnly: true,
+      timeoutMs: 10_000,
       headers: { 'Content-Type': 'application/json' },
       body: method === 'GET' ? undefined : JSON.stringify({
         phone: args.customerPhone,

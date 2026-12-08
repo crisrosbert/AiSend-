@@ -13,7 +13,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 
 type PillState = "loading" | "live" | "not_connected" | "reconnect" | "unavailable";
 
@@ -58,29 +57,26 @@ export function WhatsAppStatusPill() {
     let cancelled = false;
     (async () => {
       try {
-        const supabase = createClient();
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const user = session?.user;
-        if (!user) return;
-
-        const { data, error } = await supabase
-          .from("whatsapp_config")
-          .select("status, phone_number_id, access_token")
-          .eq("user_id", user.id)
-          .maybeSingle();
+        // Read through the server so the access token never reaches the browser.
+        const res = await fetch("/api/whatsapp/connection", { cache: "no-store" });
         if (cancelled) return;
-        if (error) {
+        if (res.status === 401) return;
+        if (!res.ok) {
           setState("unavailable");
           return;
         }
-        if (!data || !data.phone_number_id) {
+        const data = (await res.json()) as {
+          exists: boolean;
+          status: string | null;
+          phone_number_id: string | null;
+          has_token: boolean;
+        };
+        if (!data.exists || !data.phone_number_id) {
           setState("not_connected");
         } else if (data.status === "disconnected") {
           // Disconnected by the owner, or flagged after Meta rejected the token.
-          setState(data.access_token ? "reconnect" : "not_connected");
-        } else if (!data.access_token) {
+          setState(data.has_token ? "reconnect" : "not_connected");
+        } else if (!data.has_token) {
           setState("not_connected");
         } else {
           setState("live");

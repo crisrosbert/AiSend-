@@ -9,6 +9,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { embedBatch, hasEmbeddingKey } from './embed'
+import { safeFetch, readCapped } from '@/lib/security/safe-fetch'
 
 // Untyped admin client (cast to any) — same pattern as runner.ts.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,12 +198,13 @@ export async function ingestSource(
  */
 async function fetchUrlText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, {
+    // `url` is typed by the tenant: public addresses only (SSRF guard).
+    const res = await safeFetch(url, {
       headers: {
         'User-Agent': 'PerfChat-Bot/1.0 (knowledge base indexer)',
         'Accept': 'text/html,text/plain',
       },
-      signal: AbortSignal.timeout(10_000),
+      timeoutMs: 10_000,
     })
 
     if (!res.ok) {
@@ -210,8 +212,12 @@ async function fetchUrlText(url: string): Promise<string | null> {
       return null
     }
 
-    const html = await res.text()
-    return extractTextFromHtml(html)
+    const buf = await readCapped(res, 3 * 1024 * 1024)
+    if (!buf) {
+      console.warn('[rag/ingest] URL too large, skipped')
+      return null
+    }
+    return extractTextFromHtml(new TextDecoder().decode(buf))
   } catch (err) {
     console.error('[rag/ingest] fetchUrlText error:', err)
     return null

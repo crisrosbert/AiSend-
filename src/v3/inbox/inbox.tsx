@@ -32,19 +32,21 @@ export function InboxV3() {
 
   useEffect(() => {
     const checkConnection = async () => {
-      const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
-      const user = session?.user;
-      if (!user) return;
-      const { data } = await supabase
-        .from("whatsapp_config")
-        .select("status, phone_number_id, access_token")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const isConnected =
-        data?.status === "connected" ||
-        (!!data?.phone_number_id && !!data?.access_token);
-      setWhatsappConnected(isConnected);
+      // Read through the server so the access token never reaches the browser.
+      try {
+        const res = await fetch("/api/whatsapp/connection", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          status: string | null;
+          phone_number_id: string | null;
+          has_token: boolean;
+        };
+        const isConnected =
+          data.status === "connected" || (!!data.phone_number_id && data.has_token);
+        setWhatsappConnected(isConnected);
+      } catch {
+        /* leave state unknown */
+      }
     };
     checkConnection();
   }, []);

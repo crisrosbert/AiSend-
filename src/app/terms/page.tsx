@@ -18,7 +18,7 @@ export default function TermsPage() {
   // only appears when the app is explicitly switched to wallet billing.
   const wallet = isWalletMode()
   return (
-    <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: November 2026">
+    <LegalShell title="Terms &amp; Conditions" subtitle="Last updated: December 2026">
       <p>
         These Terms &amp; Conditions (&quot;Terms&quot;) govern your access to and use of the
         <strong> PerfChat</strong> platform (the &quot;Service&quot;), operated by <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg). By creating an account or
@@ -86,8 +86,10 @@ export default function TermsPage() {
         <li>Refunds, where approved, are processed to the original payment method via our payment partner.</li>
       </ul>
 
+      <p>The full rules are in our <a href="/refund-policy">Refund &amp; Cancellation Policy</a>.</p>
+
       <h2>5. Acceptable use</h2>
-      <p>You agree not to use the Service to:</p>
+      <p>The detailed rules are in our <a href="/acceptable-use">Acceptable Use Policy</a>. You agree not to use the Service to:</p>
       <ul>
         <li>Send spam, unsolicited, or unlawful messages, or message people without required consent.</li>
         <li>Violate WhatsApp&apos;s or Meta&apos;s policies, or any applicable law.</li>
@@ -148,7 +150,40 @@ export default function TermsPage() {
         jurisdiction of the courts at Kanpur, Uttar Pradesh, India.
       </p>
 
-      <h2>12. Contact</h2>
+      <h2>12. Intellectual property</h2>
+      <p>
+        PerfChat, its software, design and documentation belong to us. We give you a limited, non-exclusive,
+        non-transferable right to use the Service while your account is active. WhatsApp and Meta names and logos belong to
+        Meta Platforms, Inc.
+      </p>
+
+      <h2>13. Indemnity</h2>
+      <p>
+        You will cover our reasonable losses and legal costs arising from a third-party claim that your content, your messages,
+        or your lack of consent to message a contact broke the law or someone&apos;s rights, or from your breach of these Terms.
+      </p>
+
+      <h2>14. Data protection</h2>
+      <p>
+        Our <a href="/privacy">Privacy Policy</a> explains how we handle personal data. For your contacts&apos; data, our{' '}
+        <a href="/data-processing-agreement">Data Processing Agreement</a> applies.
+      </p>
+
+      <h2>15. Changes to these Terms</h2>
+      <p>
+        We may update these Terms. For material changes we will notify you in the app or by email before they apply. If you keep
+        using the Service after the change date, the new Terms apply; if you disagree, you can cancel before then.
+      </p>
+
+      <h2>16. General</h2>
+      <p>
+        If a part of these Terms is found invalid, the rest stays in force. These Terms, the Privacy Policy, the
+        Acceptable Use Policy, the Refund &amp; Cancellation Policy and the Data Processing Agreement are the whole agreement
+        between you and us. We are not liable for delay caused by events outside our reasonable control, including outages at
+        Meta, WhatsApp, payment or hosting providers.
+      </p>
+
+      <h2>17. Contact</h2>
       <p>
         Questions about these Terms? Email{' '}
         <a href="mailto:admin@performancemktg.net">admin@performancemktg.net</a>.

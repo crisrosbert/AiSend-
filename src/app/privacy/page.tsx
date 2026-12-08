@@ -17,7 +17,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" subtitle="Last updated: November 2026">
+    <LegalShell title="Privacy Policy" subtitle="Last updated: December 2026">
       <p>
         This Privacy Policy explains how <strong>PerfChat</strong> (&quot;PerfChat&quot;,
         &quot;we&quot;, &quot;us&quot;), a product of <strong>WE3 MEDIA, 138 A Block 1st, 138 Teachers Housing Society, Kanpur, Uttar Pradesh 208013, India (Udyam Reg. No. UDYAM-UP-43-0099102)</strong> (brand: PerformanceMktg), collects, uses, shares, and protects information when you use our
@@ -155,12 +155,27 @@ export default function PrivacyPage() {
         must keep to comply with legal obligations such as tax and accounting rules.
       </p>
 
+      <h2>5A. Cookies and similar technologies</h2>
+      <p>
+        We use only the cookies and browser storage that the Service needs to work: a sign-in session so you stay logged in,
+        and small settings such as remembered filters. We do not use advertising cookies and we do not run third-party
+        advertising trackers on the app. The website chat widget that a business installs on its own site stores an anonymous
+        visitor ID in the visitor&apos;s browser so a conversation can continue; that business is responsible for telling its
+        visitors. You can clear or block cookies in your browser, but the app will not work without the sign-in session.
+      </p>
+
       <h2>6. Security</h2>
       <p>
         We use industry-standard measures to protect your data, including encryption of sensitive
         credentials (such as access tokens) and access controls. No method of transmission or
         storage is completely secure, but we work to protect your information and notify you of
         material incidents as required by law.
+      </p>
+
+      <p>
+        If we learn of a personal data breach that affects your account, we will tell you without undue delay and explain
+        what happened and what you should do. Our agreement for customers who are controllers of their contacts&apos; data is the{' '}
+        <a href="/data-processing-agreement">Data Processing Agreement</a>.
       </p>
 
       <h2>7. Your rights</h2>

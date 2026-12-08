@@ -117,6 +117,9 @@ export function SiteFooter() {
               <li><Link className={LINK} href="/contact">Contact us</Link></li>
               <li><Link className={LINK} href="/privacy">Privacy Policy</Link></li>
               <li><Link className={LINK} href="/terms">Terms of Service</Link></li>
+              <li><Link className={LINK} href="/refund-policy">Refund Policy</Link></li>
+              <li><Link className={LINK} href="/acceptable-use">Acceptable Use</Link></li>
+              <li><Link className={LINK} href="/data-processing-agreement">Data Processing Agreement</Link></li>
               <li><Link className={LINK} href="/disclaimer">Disclaimer</Link></li>
               <li><Link className={LINK} href="/data-deletion">Data deletion</Link></li>
               <li><a className={LINK} href={LEGAL.agencySite}>PerformanceMktg agency</a></li>

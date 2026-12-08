@@ -1,3 +1,4 @@
+import { parseHeaderMedia, HEADER_MEDIA_KEY } from '@/lib/broadcasts/header-media'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { id, name, template, audience, variables, agentType, agentId, scheduledAt } = body
+    const { id, name, template, audience, variables, agentType, agentId, scheduledAt, headerMedia } = body
 
     if (!name?.trim()) {
       return NextResponse.json({ error: 'name is required' }, { status: 400 })
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
         ...(audience ?? {}),
         _template: template ?? null,
         _current_step: 3,
+        ...(parseHeaderMedia(headerMedia) ? { [HEADER_MEDIA_KEY]: parseHeaderMedia(headerMedia) } : {}),
       },
       agent_type: agentType ?? null,
       agent_id: agentType === 'ecommerce' ? null : (agentId ?? null),

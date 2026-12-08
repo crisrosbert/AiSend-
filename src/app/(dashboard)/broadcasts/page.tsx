@@ -25,6 +25,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import type { Broadcast } from "@/types";
 import { useBusiness } from "@/hooks/use-business";
+import { BroadcastsV3 } from "@/v3/broadcasts/broadcasts";
 
 // ── Shared design-system components ──
 import { PageHead } from "@/components/ui/page-head";
@@ -46,7 +47,7 @@ import {
 
 type StatusFilter = "all" | "running" | "scheduled" | "sent" | "failed";
 
-export default function BroadcastsPage() {
+function ClassicBroadcastsPage() {
   const router = useRouter();
   const supabase = createClient();
   const { businessId, loading: businessLoading } = useBusiness();
@@ -767,3 +768,9 @@ function computeAggregates(broadcasts: Broadcast[]) {
 // used before this rebuild are no longer imported here. They're not removed
 // from the codebase — the broadcast detail page and other consumers still
 // reference them — this file just doesn't need them anymore.
+
+// Same switch the Leads page uses: the new look is the default; set
+// NEXT_PUBLIC_BROADCASTS_V3=off to go back to the previous look.
+export default function BroadcastsPage() {
+  return process.env.NEXT_PUBLIC_BROADCASTS_V3 === "off" ? <ClassicBroadcastsPage /> : <BroadcastsV3 />;
+}

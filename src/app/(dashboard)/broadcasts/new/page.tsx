@@ -19,6 +19,9 @@ import {
   type HeaderMedia,
 } from '@/lib/broadcasts/header-media';
 import { Button } from '@/components/ui/button';
+import { PageHead } from '@/components/ui/page-head';
+import '@/v3/shared/shared-v3.css';
+import '@/v3/broadcasts/new-wizard.css';
 
 const steps = [
   { label: 'Template', key: 'template' },
@@ -26,6 +29,13 @@ const steps = [
   { label: 'Personalize', key: 'personalize' },
   { label: 'Send', key: 'send' },
 ] as const;
+
+const STEP_HINTS: Record<string, string> = {
+  template: 'Pick an approved template',
+  audience: 'Who gets it',
+  personalize: 'Fill variables and media',
+  send: 'Review and send',
+};
 
 type RecencyFilterState = { preset?: '24h' | '7d' | '30d'; from?: string; to?: string };
 
@@ -283,82 +293,54 @@ function NewBroadcastWizard() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1320px] space-y-8 px-4 pb-10 sm:px-6 lg:px-10">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[color:var(--ink)]">
-            {draftId ? 'Resume broadcast' : 'New broadcast'}
-          </h1>
-          <p className="mt-1 text-sm text-[color:var(--ink-2)]">
-            {draftId
-              ? 'Your draft has been restored. Continue from where you left off.'
-              : 'Create and send a broadcast message to your contacts.'}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-3">
-          {lastSaved && (
-            <span className="hidden text-xs text-[color:var(--ink-3)] sm:block">
-              Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSaveAndExit}
-            disabled={isSavingDraft || !name.trim()}
-            className="disabled:opacity-40"
-          >
-            {isSavingDraft ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Save className="h-3.5 w-3.5" />
+    <div className="w-full px-5 pb-20 pt-5 sm:px-7 lg:px-10 lg:pb-10">
+      <PageHead
+        title={draftId ? 'Resume campaign' : 'New campaign'}
+        subtitle={
+          draftId
+            ? 'Your draft has been restored. Continue from where you left off.'
+            : 'Choose a template, pick who gets it, personalise and send.'
+        }
+        actions={
+          <>
+            {lastSaved && (
+              <span className="bn3-saved hidden sm:inline">
+                Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
             )}
-            Save draft
-          </Button>
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              onClick={handleSaveAndExit}
+              disabled={isSavingDraft || !name.trim()}
+              className="disabled:opacity-40"
+            >
+              {isSavingDraft ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              Save draft
+            </Button>
+          </>
+        }
+      />
 
-      {/* Step indicator */}
-      <nav aria-label="Broadcast steps" className="flex items-center justify-between">
+      {/* Step bar: same pill look as the Leads tabs */}
+      <nav aria-label="Campaign steps" className="bn3-bar">
         {steps.map((step, index) => {
-          const isActive = index === currentStep;
-          const isCompleted = index < currentStep;
+          const state = index === currentStep ? 'active' : index < currentStep ? 'done' : 'todo';
           return (
-            <div key={step.key} className="flex flex-1 items-center last:flex-none">
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => { if (isCompleted) goToStep(index); }}
-                  disabled={!isCompleted}
-                  aria-current={isActive ? 'step' : undefined}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
-                    isCompleted
-                      ? 'cursor-pointer bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)]'
-                      : isActive
-                        ? 'border-2 border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)]'
-                        : 'border border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-3)]'
-                  }`}
-                >
-                  {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
-                </button>
-                <span
-                  className={`hidden text-sm font-medium sm:block ${
-                    isActive
-                      ? 'text-[color:var(--ink)]'
-                      : isCompleted
-                        ? 'text-[color:var(--brand-deep)]'
-                        : 'text-[color:var(--ink-3)]'
-                  }`}
-                >
-                  {step.label}
-                </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div className={`mx-4 h-px flex-1 ${index < currentStep ? 'bg-[var(--brand)]' : 'bg-[var(--line-strong)]'}`} />
-              )}
-            </div>
+            <button
+              key={step.key}
+              type="button"
+              data-state={state}
+              onClick={() => { if (state === 'done') goToStep(index); }}
+              disabled={state !== 'done'}
+              aria-current={state === 'active' ? 'step' : undefined}
+              className="bn3-s"
+            >
+              <span className="bn3-n">{state === 'done' ? <Check className="h-3.5 w-3.5" /> : index + 1}</span>
+              <span className="bn3-t">
+                <b>{step.label}</b>
+                <small>{STEP_HINTS[step.key] ?? ''}</small>
+              </span>
+            </button>
           );
         })}
       </nav>

@@ -1,0 +1,41 @@
+/* src/v3/broadcasts/broadcasts.css — only what is special to the Campaigns list. Classes start with bc3- */
+.bc3-prog{display:flex;align-items:center;gap:8px;min-width:120px}
+.bc3-prog i{display:block;flex:1;min-width:56px;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bc3-prog b{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.bc3-prog b.v{background:var(--violet)}
+.bc3-prog span{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.bc3-dash{color:var(--ink-4)}
+.bc3-click{cursor:pointer}
+.bc3-click:focus-visible td{background:var(--surface-2);outline:0}
+.bc3-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--brand-50);color:var(--brand-deep)}
+.bc3-ico.sched{background:var(--amber-50);color:var(--amber)}
+.bc3-ico.bad{background:var(--rose-50);color:var(--rose)}
+.bc3-ico.live{background:var(--blue-50);color:var(--blue)}
+.bc3-tpl{display:block;color:var(--ink-3);font-size:12.5px;font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.bc3-num{font-variant-numeric:tabular-nums;font-weight:600}
+.bc3-primary{display:inline-flex;gap:6px;align-items:center;height:36px;padding:0 16px;border-radius:10px;background:var(--brand);color:#fff!important;font-size:13px;font-weight:600;text-decoration:none;transition:background .15s}
+.bc3-primary:hover{background:var(--brand-deep)}
+
+/* ── drafts ── */
+.bc3-drafts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 8px 6px}
+@media(max-width:1000px){.bc3-drafts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.bc3-drafts{grid-template-columns:1fr}}
+.bc3-draft{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);transition:box-shadow .15s,border-color .15s}
+.bc3-draft:hover{box-shadow:var(--shadow-sm);border-color:var(--line-strong)}
+.bc3-draft h3{font-family:var(--font-display);font-size:15px;font-weight:600;margin:0;letter-spacing:-.02em}
+.bc3-draft dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0;font-size:12.5px}
+.bc3-draft dt{color:var(--ink-3)}
+.bc3-draft dd{margin:0;color:var(--ink-2);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc3-steps{display:flex;gap:4px;margin-top:10px}
+.bc3-steps i{flex:1;height:4px;border-radius:99px;background:var(--soft)}
+.bc3-steps i.on{background:var(--brand)}
+.bc3-act{display:flex;gap:8px;align-items:center;margin-top:auto}
+.bc3-btn{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;flex:1}
+.bc3-btn:hover{background:var(--ink-2)}
+.bc3-ib{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-3);cursor:pointer}
+.bc3-ib:hover{background:var(--rose-50);color:var(--rose);border-color:var(--rose-200)}
+.bc3-sure{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--rose);background:var(--rose-50);border:1px solid var(--rose-200);border-radius:10px;padding:0 10px;height:34px}
+.bc3-sure button{border:0;background:transparent;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
+.bc3-sure button.no{color:var(--ink-3);font-weight:500}
+.bc3-drafthd{display:flex;align-items:center;gap:10px}
+.bc3-drafthd h2{font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:-.025em;margin:0 auto 0 0}

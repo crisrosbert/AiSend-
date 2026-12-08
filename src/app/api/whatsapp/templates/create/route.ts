@@ -137,7 +137,7 @@ export async function POST(request: Request) {
         if (!value.startsWith('+') || !isValidE164(value)) {
           return NextResponse.json(
             {
-              error: `"${text}" button needs the country code too, e.g. +919876543210 — not just 9876543210.`,
+              error: `"${text}" button needs the country code too, e.g. +91XXXXXXXXXX — not just 9876543210.`,
             },
             { status: 400 },
           )

@@ -1,3 +1,4 @@
+import { headerMediaFromAudienceFilter, HEADER_MEDIA_KEY } from '@/lib/broadcasts/header-media'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { canMessage } from '@/lib/optin/can-message'
@@ -108,6 +109,10 @@ export async function POST(request: Request) {
         audience_filter: {
           type: 'resend_unread',
           source_broadcast_id: broadcast_id,
+          // Keep the original's header image/video so the resend is accepted.
+          ...(headerMediaFromAudienceFilter(original.audience_filter)
+            ? { [HEADER_MEDIA_KEY]: headerMediaFromAudienceFilter(original.audience_filter) }
+            : {}),
         },
         status: 'sending',
         total_recipients: finalContactIds.length,

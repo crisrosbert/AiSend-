@@ -34,6 +34,7 @@ import { filterBroadcastPhones } from '@/lib/optin/manager'
 import { mapMetaError, markDisconnectedOnAuthError } from '@/lib/whatsapp/meta-errors'
 import { verifyCron } from '@/lib/cron/auth'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { parseHeaderMedia } from '@/lib/broadcasts/header-media'
 
 /**
  * Retrying other number formats re-addresses a message to a number the user
@@ -76,7 +77,11 @@ export async function POST(request: Request) {
       // is why no send was recorded against its campaign.
       broadcast_id,
       internal_user_id,
+      header_media,
     } = body
+    // Image / video header for templates that have one. Meta rejects every
+    // send of such a template when this is missing.
+    const headerMedia = parseHeaderMedia(header_media) ?? undefined
 
     // ── Who is asking ────────────────────────────────────────────────
     //
@@ -313,6 +318,7 @@ export async function POST(request: Request) {
             templateName: template_name,
             language: template_language || 'en_US',
             params: recipient.params ?? [],
+            headerMedia,
           })
           sentMessageId = result.messageId
           lastError = null

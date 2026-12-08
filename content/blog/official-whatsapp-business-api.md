@@ -1,5 +1,5 @@
 ---
-title: "Official WhatsApp Business API: How It Works and What It Costs"
+title: "Official WhatsApp Business API: How It Works and Costs"
 description: "Get the official WhatsApp Business API: how it differs from the Business App, what you can do with it and how each industry uses it."
 date: 2026-10-13
 author: Team PerfChat

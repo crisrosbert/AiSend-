@@ -574,15 +574,22 @@ describe('crawlSite', () => {
   })
 
   it('will not follow a redirect that lands on a private address', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => htmlResponse('<p>internal</p>', 'http://169.254.169.254/')),
-    )
+    // The page answers 302 -> the cloud metadata address. The private target
+    // must never be requested: only the first (public) URL may be fetched.
+    const fetchSpy = vi.fn(async () => ({
+      ok: false,
+      status: 302,
+      url: 'https://example.com/',
+      headers: { get: (h: string) => (h.toLowerCase() === 'location' ? 'http://169.254.169.254/latest/meta-data/' : null) },
+      arrayBuffer: async () => new ArrayBuffer(0),
+    }))
+    vi.stubGlobal('fetch', fetchSpy)
 
     const result = await crawlSite('https://example.com/')
 
     expect(result.pages).toEqual([])
     expect(result.skipped[0].reason).toMatch(/private address/i)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 
   it('reports a JavaScript-rendered site in words a merchant can act on', async () => {

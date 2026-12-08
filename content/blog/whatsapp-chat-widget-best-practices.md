@@ -1,6 +1,6 @@
 ---
-title: "How to Add a WhatsApp Chat Button to Your Website"
-description: "A step-by-step guide to adding a floating WhatsApp chat button to WordPress, Shopify, Wix and any HTML website, with no plugin needed."
+title: "WhatsApp Chat Button Best Practices: Placement and Copy"
+description: "Where to place your WhatsApp chat button, whether to use an icon or words, and how to write the welcome popup and first message so visitors reply."
 date: 2026-10-11
 author: Team PerfChat
 category: Guides

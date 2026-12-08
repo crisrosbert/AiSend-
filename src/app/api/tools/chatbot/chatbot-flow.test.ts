@@ -2,6 +2,12 @@
 // phone number lives only in the footer, then ask how to contact them, and
 // check that the model was actually given that number.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// The crawler resolves each hostname before fetching it (SSRF guard); the tests
+// must not depend on real DNS, so every name resolves to a public address.
+vi.mock('node:dns/promises', () => ({
+  lookup: async () => [{ address: '93.184.216.34', family: 4 }],
+}))
+
 import { POST as scan } from './scan/route'
 import { POST as chat } from './chat/route'
 

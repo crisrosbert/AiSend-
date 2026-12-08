@@ -30,6 +30,105 @@
     }
   })();
 
+  // WA-HELPERS-START
+  // Plain-JavaScript copy of the checks in src/lib/widget/whatsapp-strip.ts.
+  // whatsapp-strip.test.ts cuts this block out and runs it against the server copy.
+  var WA_TEXT_DEFAULT = 'Talk to the clinic team directly';
+  var WA_TEXT_MAX = 50;
+
+  function waClean(s) {
+    if (typeof s !== 'string') return '';
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c < 32 || (c >= 127 && c <= 159) || c === 0x2028 || c === 0x2029) ? ' ' : s.charAt(i);
+    }
+    return out.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Cut to `max` characters without leaving half of an emoji at the end.
+  function waCut(s, max, dots) {
+    if (s.length <= max) return s;
+    var keep = dots ? max - 3 : max;
+    var t = s.slice(0, keep);
+    var last = t.charCodeAt(t.length - 1);
+    if (last >= 0xd800 && last <= 0xdbff) t = t.slice(0, -1);
+    t = t.trim();
+    return dots ? t + '...' : t;
+  }
+
+  function waStripText(raw) {
+    return waCut(waClean(raw), WA_TEXT_MAX) || WA_TEXT_DEFAULT;
+  }
+
+  // Any normal way of writing a number -> digits with country code, or null.
+  function waDigits(raw) {
+    if (typeof raw !== 'string') return null;
+    var d = raw.replace(/\D/g, '');
+    if (!d) return null;
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    else if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+    if (d.length === 10 && /^[6-9]/.test(d)) return '91' + d;
+    if (d.length >= 11 && d.length <= 15 && d.charAt(0) !== '0') return d;
+    return null;
+  }
+
+  // The message that is pre-filled in WhatsApp: page title + address, no ?query / #hash.
+  function waPrefill(title, url) {
+    var t = typeof title === 'string' ? title.replace(/\s+/g, ' ').replace(/"/g, "'").trim() : '';
+    t = waCut(t, 60, true);
+    var u = '';
+    if (typeof url === 'string' && url) {
+      try {
+        var parsed = new URL(url);
+        u = parsed.origin + parsed.pathname;
+        if (u.length > 150) u = parsed.origin;
+      } catch (e) { u = ''; }
+    }
+    var where = '';
+    if (t && u) where = '"' + t + '" ' + u;
+    else if (t) where = '"' + t + '"';
+    else if (u) where = u;
+    return where
+      ? "Hi, I'm on " + where + " and I'd like to talk to the team."
+      : "Hi, I'd like to talk to the team.";
+  }
+
+  function waLink(digits, title, url) {
+    if (!digits) return '';
+    return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(waPrefill(title, url));
+  }
+  // WA-HELPERS-END
+
+  // AUTO-OPEN-HELPERS-START
+  // Plain-JavaScript copy of the matcher in src/lib/widget/auto-open.ts.
+  function parseExcludeList(value) {
+    if (typeof value !== 'string') return [];
+    var out = [];
+    var parts = value.split(/[\n,]+/);
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].trim().toLowerCase().slice(0, 100);
+      if (s && out.indexOf(s) === -1) out.push(s);
+      if (out.length >= 20) break;
+    }
+    return out;
+  }
+
+  function isPathExcluded(pathname, list) {
+    var path = (pathname || '/').toLowerCase();
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i].replace(/\*+$/, '');
+      if (!p) continue;
+      if (p.charAt(0) === '/') {
+        if (path.indexOf(p) === 0) return true;
+      } else if (path.indexOf(p) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+  // AUTO-OPEN-HELPERS-END
+
   // ── Visitor ID (persistent across sessions, per agent) ──
   var VISITOR_KEY = 'aisend_visitor_' + ORG_ID + (AGENT_ID ? '_' + AGENT_ID : '');
   var visitorId = localStorage.getItem(VISITOR_KEY);
@@ -52,7 +151,15 @@
     // Up to three questions shown as tappable chips under the greeting.
     // These are what turn an open panel into a conversation: a visitor
     // who has to think of a question usually closes the window instead.
-    suggested_questions: []
+    suggested_questions: [],
+    // Optional extras, all OFF unless the server says exactly true.
+    whatsapp_button_enabled: false,
+    whatsapp_button_text: null,
+    auto_open_enabled: false,
+    auto_open_seconds: 5,
+    auto_open_exclude: '',
+    wa_redirect_enabled: false,
+    wa_redirect_number: ''
   };
   var isOpen = false;
   var messages = []; // {role:'user'|'bot', text}
@@ -119,6 +226,7 @@
           '<div class="aisend-close" id="aisend-close">&times;</div>' +
         '</div>' +
       '</div>' +
+      waStripHtml() +
       '<div class="aisend-messages" id="aisend-messages"></div>' +
       '<div class="aisend-input-row">' +
         '<input type="text" class="aisend-input" id="aisend-input" placeholder="Type your message..." />' +
@@ -131,6 +239,40 @@
       if (e.key === 'Enter') sendMessage();
     });
     document.documentElement.style.setProperty('--aisend-primary', config.primary_color);
+    var waStrip = document.getElementById('aisend-wa-strip');
+    if (waStrip) {
+      // Rebuild the link at click time so it names the page the visitor is on now.
+      waStrip.addEventListener('click', function () {
+        waStrip.href = waLink(waDigits(config.business_phone), document.title, window.location.href);
+      });
+    }
+    maybeAutoOpen();
+  }
+
+  // Slim "talk to the team" line under the header. Built only from escaped text.
+  function waStripHtml() {
+    var on = config.whatsapp_button_enabled === true && !!waDigits(config.business_phone);
+    if (!on) return '';
+    var link = waLink(waDigits(config.business_phone), document.title, window.location.href);
+    return '<a class="aisend-wa-chat" id="aisend-wa-strip" target="_blank" rel="noopener noreferrer" href="' + esc(link) + '">' +
+      esc(waStripText(config.whatsapp_button_text)) + '</a>';
+  }
+
+  // Optional: open the chat once after N seconds, unless this page is excluded,
+  // the visitor already opened it, or it already auto-opened in this tab.
+  function maybeAutoOpen() {
+    if (config.auto_open_enabled !== true) return;
+    if (isPathExcluded(window.location.pathname, parseExcludeList(config.auto_open_exclude))) return;
+    var key = VISITOR_KEY + '_autoopen';
+    try { if (sessionStorage.getItem(key) === '1') return; } catch (e) { /* storage blocked: still fine */ }
+    var secs = Number(config.auto_open_seconds);
+    if (!isFinite(secs)) secs = 5;
+    secs = Math.min(120, Math.max(1, Math.round(secs)));
+    setTimeout(function () {
+      if (isOpen) return;
+      try { sessionStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
+      togglePanel();
+    }, secs * 1000);
   }
 
   /**
@@ -230,6 +372,12 @@
    * rendering images or lead forms one day.
    */
   function deliver(text) {
+    // Direct-to-WhatsApp mode: the owner chose to send chats to their own
+    // WhatsApp instead of the AI, so no AI call is made here.
+    if (config.wa_redirect_enabled === true && waDigits(config.wa_redirect_number)) {
+      redirectToWhatsapp(text);
+      return;
+    }
     showTyping();
     fetch(API_BASE + '/api/widget/message', {
       method: 'POST',
@@ -430,6 +578,14 @@
     container.scrollTop = container.scrollHeight;
   }
 
+  function redirectToWhatsapp(text) {
+    var digits = waDigits(config.wa_redirect_number);
+    if (!digits) return;
+    var url = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
+    addMessage('bot', 'Opening WhatsApp so you can continue with our team…');
+    window.open(url, '_blank', 'noopener');
+  }
+
   function addWhatsAppButton(phone, context) {
     var container = document.getElementById('aisend-messages');
     var wrap = el('div', 'aisend-msg aisend-msg-bot');
@@ -552,6 +708,8 @@
       '.aisend-input{flex:1;border:1px solid #dde2e8;border-radius:22px;padding:10px 16px;font-size:14px;outline:none;font-family:inherit}' +
       '.aisend-input:focus{border-color:var(--aisend-primary)}' +
       '.aisend-send{width:42px;height:42px;border:none;border-radius:50%;background:var(--aisend-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
+      '.aisend-wa-chat{display:block;padding:8px 14px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:600;text-decoration:none;border-bottom:1px solid #dcfce7;text-align:center}' +
+      '.aisend-wa-chat:hover{background:#dcfce7}' +
       '.aisend-wa-btn{display:inline-block;background:#25D366;color:#fff;padding:10px 18px;border-radius:22px;text-decoration:none;font-size:14px;font-weight:600}' +
       '.aisend-typing{display:flex;gap:4px;align-items:center}' +
       '.aisend-typing span{width:7px;height:7px;border-radius:50%;background:#bbb;animation:aisendBlink 1.4s infinite both}' +

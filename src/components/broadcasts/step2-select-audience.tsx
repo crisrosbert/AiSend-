@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { readBroadcastAudience } from '@/lib/contacts/broadcast-audience';
 import { createClient } from '@/lib/supabase/client';
 import { CustomField, Tag, MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -131,94 +132,43 @@ export function Step2SelectAudience({
   const [csvFileName, setCsvFileName] = useState<string | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [csvSkipped, setCsvSkipped] = useState(0);
+  const [csvInfo, setCsvInfo] = useState<{
+    phoneColumn: string;
+    nameColumn: string | null;
+    duplicates: number;
+    skippedRows: { rowNumber: number; reason: string }[];
+  } | null>(null);
 
-  // Parse an uploaded CSV/TSV into { phone, name } rows.
-  // - Accepts comma, semicolon, or tab delimiters.
-  // - Detects a header row and locates phone/name columns by name;
-  //   falls back to first column = phone, second = name.
-  // - Normalizes phones to digits (keeps a leading +), de-dupes, and
-  //   reports how many rows were skipped as invalid.
-  function handleCsvFile(file: File) {
+  // Read an uploaded CSV / TSV / Excel (.xlsx) file into { phone, name } rows.
+  // The phone column is found from the data itself (so "name, number" sheets
+  // work), 10-digit Indian numbers get +91, and every skipped row is explained.
+  async function handleCsvFile(file: File) {
     setCsvError(null);
     setCsvSkipped(0);
+    setCsvInfo(null);
     setCsvFileName(file.name);
 
-    const reader = new FileReader();
-    reader.onerror = () => setCsvError('Could not read that file. Try re-saving it as CSV.');
-    reader.onload = () => {
-      try {
-        const text = String(reader.result ?? '');
-        const lines = text
-          .split(/\r\n|\r|\n/)
-          .map((l) => l.trim())
-          .filter((l) => l.length > 0);
-
-        if (lines.length === 0) {
-          setCsvError('That file looks empty.');
-          onUpdate({ ...audience, csvContacts: [] });
-          return;
-        }
-
-        const delimiter = lines[0].includes('\t')
-          ? '\t'
-          : lines[0].includes(';')
-          ? ';'
-          : ',';
-
-        const splitRow = (row: string) =>
-          row.split(delimiter).map((c) => c.replace(/^["']|["']$/g, '').trim());
-
-        // Header detection: if the first row has no digits in any cell,
-        // treat it as a header and map columns by name.
-        const first = splitRow(lines[0]);
-        const headerLooksLikeData = first.some((c) => /\d/.test(c));
-        let phoneIdx = 0;
-        let nameIdx = 1;
-        let startRow = 0;
-
-        if (!headerLooksLikeData) {
-          startRow = 1;
-          const lower = first.map((c) => c.toLowerCase());
-          const findCol = (keys: string[]) =>
-            lower.findIndex((c) => keys.some((k) => c.includes(k)));
-          const p = findCol(['phone', 'mobile', 'number', 'whatsapp', 'contact']);
-          const n = findCol(['name', 'first', 'customer']);
-          if (p !== -1) phoneIdx = p;
-          if (n !== -1) nameIdx = n;
-        }
-
-        const seen = new Set<string>();
-        const contacts: { phone: string; name?: string }[] = [];
-        let skipped = 0;
-
-        for (let i = startRow; i < lines.length; i++) {
-          const cols = splitRow(lines[i]);
-          const rawPhone = cols[phoneIdx] ?? '';
-          // Keep a leading + then strip everything non-digit.
-          const hasPlus = rawPhone.trim().startsWith('+');
-          const digits = rawPhone.replace(/[^\d]/g, '');
-          if (digits.length < 8 || digits.length > 15) {
-            skipped++;
-            continue;
-          }
-          const phone = hasPlus ? `+${digits}` : digits;
-          if (seen.has(phone)) continue;
-          seen.add(phone);
-          const name = nameIdx >= 0 ? (cols[nameIdx] || '').trim() : '';
-          contacts.push(name ? { phone, name } : { phone });
-        }
-
-        setCsvSkipped(skipped);
-        if (contacts.length === 0) {
-          setCsvError('No valid phone numbers found. Check the column has 8–15 digit numbers.');
-        }
-        onUpdate({ ...audience, type: 'csv', csvContacts: contacts });
-      } catch {
-        setCsvError('Could not parse that file. Make sure it is a plain CSV.');
-        onUpdate({ ...audience, csvContacts: [] });
+    try {
+      const result = await readBroadcastAudience(file);
+      setCsvSkipped(result.skipped.length);
+      setCsvInfo({
+        phoneColumn: result.phoneColumn,
+        nameColumn: result.nameColumn,
+        duplicates: result.duplicates,
+        skippedRows: result.skipped.slice(0, 5),
+      });
+      if (result.contacts.length === 0) {
+        setCsvError('No valid phone numbers found in this file. Check that one column has mobile numbers.');
       }
-    };
-    reader.readAsText(file);
+      onUpdate({ ...audience, type: 'csv', csvContacts: result.contacts });
+    } catch (err) {
+      setCsvError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not read that file. Try saving it as .xlsx or CSV.',
+      );
+      onUpdate({ ...audience, csvContacts: [] });
+    }
   }
 
   // Tags are used both by the primary "Filter by Tags" audience type
@@ -597,11 +547,11 @@ export function Step2SelectAudience({
 
       {audience.type === 'csv' && (
         <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-sm font-medium text-white">Upload contacts (CSV)</p>
+          <p className="text-sm font-medium text-white">Upload contacts (Excel or CSV)</p>
           <p className="text-xs text-slate-400">
-            CSV with a phone column (with country code, e.g. 919876543210). An
-            optional name column is used for personalization. First row can be a
-            header.
+            Excel (.xlsx) or CSV with a mobile number column. Numbers without a
+            country code are treated as India (+91). An optional name column is
+            used for personalization. A header row is optional.
           </p>
 
           <label
@@ -610,13 +560,13 @@ export function Step2SelectAudience({
           >
             <Upload className="h-6 w-6 text-slate-400" />
             <span className="text-sm text-slate-300">
-              {csvFileName ? 'Choose a different file' : 'Click to upload a CSV file'}
+              {csvFileName ? 'Choose a different file' : 'Click to upload an Excel or CSV file'}
             </span>
-            <span className="text-xs text-slate-500">.csv or .txt · comma, semicolon, or tab</span>
+            <span className="text-xs text-slate-500">.xlsx · .csv · .txt</span>
             <input
               id="csv-upload"
               type="file"
-              accept=".csv,.txt,text/csv"
+              accept=".xlsx,.xlsm,.csv,.txt,text/csv"
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -638,7 +588,30 @@ export function Step2SelectAudience({
                   {csvSkipped > 0 && (
                     <span className="text-slate-500"> · {csvSkipped} row{csvSkipped === 1 ? '' : 's'} skipped</span>
                   )}
+                  {csvInfo && csvInfo.duplicates > 0 && (
+                    <span className="text-slate-500"> · {csvInfo.duplicates} duplicate{csvInfo.duplicates === 1 ? '' : 's'} removed</span>
+                  )}
                 </p>
+              )}
+              {csvInfo && (
+                <p className="mt-1 text-slate-500">
+                  Numbers read from <span className="text-slate-300">{csvInfo.phoneColumn}</span>
+                  {csvInfo.nameColumn && (
+                    <>
+                      {' '}· names from <span className="text-slate-300">{csvInfo.nameColumn}</span>
+                    </>
+                  )}
+                </p>
+              )}
+              {csvInfo && csvInfo.skippedRows.length > 0 && (
+                <ul className="mt-2 space-y-0.5 text-amber-400">
+                  {csvInfo.skippedRows.map((r) => (
+                    <li key={r.rowNumber}>Row {r.rowNumber}: {r.reason}</li>
+                  ))}
+                  {csvSkipped > csvInfo.skippedRows.length && (
+                    <li className="text-slate-500">…and {csvSkipped - csvInfo.skippedRows.length} more</li>
+                  )}
+                </ul>
               )}
             </div>
           )}

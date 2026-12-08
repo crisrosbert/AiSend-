@@ -257,7 +257,13 @@ function NewBroadcastWizard() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div
+      className={
+        currentStep === 0
+          ? 'mx-auto w-full max-w-[1320px] space-y-8 px-4 pb-10 sm:px-6 lg:px-10'
+          : 'mx-auto max-w-3xl space-y-8'
+      }
+    >
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>

@@ -34,6 +34,7 @@
 //
 // On a plan that allows it, add it to vercel.json instead.
 
+import { headerMediaFromAudienceFilter } from '@/lib/broadcasts/header-media'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { verifyCron, cronSecret } from '@/lib/cron/auth'
@@ -70,6 +71,7 @@ interface StalledBroadcast {
   user_id: string
   template_name: string
   template_language: string | null
+  audience_filter: Record<string, unknown> | null
 }
 
 interface ScheduledBroadcast {
@@ -130,7 +132,7 @@ export async function GET(request: Request) {
     }
 
     // Reconstruct the audience (strip wizard-only meta keys)
-    const { _template: storedTemplate, _current_step: _step, ...audience } = bc.audience_filter ?? {}
+    const { _template: storedTemplate, _current_step: _step, _header_media: _hm, ...audience } = bc.audience_filter ?? {}
     const template = (storedTemplate as Record<string, unknown>) ?? {
       name: bc.template_name,
       language: bc.template_language ?? 'en_US',
@@ -185,7 +187,7 @@ export async function GET(request: Request) {
   // Campaigns that say they are sending but have not been touched recently.
   const { data: broadcasts, error } = await admin
     .from('broadcasts')
-    .select('id, user_id, template_name, template_language')
+    .select('id, user_id, template_name, template_language, audience_filter')
     .eq('status', 'sending')
     .lt('updated_at', stalledBefore)
     .order('updated_at', { ascending: true })
@@ -255,6 +257,7 @@ export async function GET(request: Request) {
                 ],
                 template_name: broadcast.template_name,
                 template_language: broadcast.template_language ?? 'en_US',
+                header_media: headerMediaFromAudienceFilter(broadcast.audience_filter),
               }),
             })
             const data = await res.json().catch(() => ({}))

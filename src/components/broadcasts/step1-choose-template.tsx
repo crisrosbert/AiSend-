@@ -256,9 +256,16 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                       <div className="flex items-center justify-between gap-2 text-[11px] text-[color:var(--ink-3)]">
                         <span className="inline-flex items-center gap-1.5">
                           <span className={`h-1.5 w-1.5 rounded-full ${statusDot(template)}`} />
-                          {template.status ?? 'Approved'}
+                          {sendable ? (template.status ?? 'Approved') : `${template.status} · not sendable yet`}
                         </span>
-                        <span>{template.language ?? 'en_US'}</span>
+                        <span className="inline-flex items-center gap-2">
+                          {(template.header_type === 'image' || template.header_type === 'video') && (
+                            <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-medium text-[color:var(--ink-2)]">
+                              {template.header_type === 'image' ? 'Image' : 'Video'}
+                            </span>
+                          )}
+                          {template.language ?? 'en_US'}
+                        </span>
                       </div>
                       {isSelected && (
                         <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand)] shadow">

@@ -111,27 +111,27 @@ export function AgentPicker({ value, onChange }: AgentPickerProps) {
   const nothingToPick = !loading && agents.length === 0 && !hasEcommerceAgent;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+    <div className="space-y-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
       <div className="flex items-center gap-2">
-        <Bot className="h-4 w-4 text-violet-400" />
-        <label className="text-sm font-medium text-white">Who replies to this campaign?</label>
+        <Bot className="h-4 w-4 text-[var(--brand)]" />
+        <label className="text-sm font-semibold text-[color:var(--ink)]">Who replies to this campaign?</label>
       </div>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs leading-relaxed text-[color:var(--ink-3)]">
         Pick which AI agent handles replies from people who message back after this broadcast.
         Only your active, subscribed agents show up here.
       </p>
 
       {nothingToPick ? (
-        <p className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs text-slate-500">
+        <p className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2.5 text-xs text-[color:var(--ink-2)]">
           You don&apos;t have any active AI agents yet — replies won&apos;t be auto-answered.{' '}
-          <a href="/agents" className="text-violet-400 hover:underline">Create one</a> to enable this.
+          <a href="/agents" className="font-medium text-[color:var(--brand-deep)] hover:underline">Create one</a> to enable this.
         </p>
       ) : (
         <select
           value={selectValue}
           disabled={loading}
           onChange={(e) => handleChange(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white disabled:opacity-50"
+          className="h-9 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-sm text-[color:var(--ink)] outline-none focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-100)] disabled:opacity-50"
           aria-label="Agent that replies to this broadcast"
         >
           <option value="none">No AI Agent — I&apos;ll reply manually</option>
@@ -147,7 +147,7 @@ export function AgentPicker({ value, onChange }: AgentPickerProps) {
       )}
 
       {value.agentType && (
-        <p className="flex items-center gap-1.5 text-xs text-violet-400">
+        <p className="flex items-center gap-1.5 text-xs text-[color:var(--brand-deep)]">
           <Sparkles className="h-3 w-3" />
           Replies to this campaign will be answered by{' '}
           {value.agentType === 'ecommerce'

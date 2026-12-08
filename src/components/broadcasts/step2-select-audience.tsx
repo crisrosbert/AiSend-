@@ -40,9 +40,9 @@ interface AudienceConfig {
   customField?: CustomFieldFilter;
   csvContacts?: { phone: string; name?: string }[];
   excludeTagIds?: string[];
-  /** Only contacts created within this window — mirrors AiSensy's "Created At" filter. */
+  /** Only contacts created within this window. */
   createdWithin?: RecencyFilter;
-  /** Only contacts with a conversation active within this window — mirrors AiSensy's "Last Seen" filter. */
+  /** Only contacts with a conversation active within this window. */
   lastSeenWithin?: RecencyFilter;
 }
 
@@ -83,26 +83,26 @@ const audienceOptions: {
 }[] = [
   {
     type: 'all',
-    label: 'All Contacts',
+    label: 'All contacts',
     description: 'Send to every contact in your database',
     icon: Users,
   },
   {
     type: 'tags',
-    label: 'Filter by Tags',
+    label: 'Filter by tags',
     description: 'Target contacts with specific tags',
     icon: Tags,
   },
   {
     type: 'custom_field',
-    label: 'Custom Field',
+    label: 'Custom field',
     description: 'Filter by a custom field value',
     icon: Filter,
   },
   {
     type: 'csv',
-    label: 'Upload CSV',
-    description: 'Upload a list of phone numbers',
+    label: 'Upload a file',
+    description: 'Excel or CSV list of phone numbers',
     icon: Upload,
   },
 ];
@@ -402,400 +402,403 @@ export function Step2SelectAudience({
       audience.csvContacts &&
       audience.csvContacts.length > 0);
 
+  const card = 'rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm';
+  const fieldCls =
+    'h-9 rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 text-sm text-[color:var(--ink)] outline-none placeholder:text-[var(--ink-4)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-100)]';
+  const chip = (active: boolean, danger = false) =>
+    `inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+      active
+        ? danger
+          ? 'border-red-300 bg-red-50 text-red-700'
+          : 'border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)]'
+        : 'border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-2)] hover:bg-[var(--surface-2)]'
+    }`;
+  const presetBtn = (active: boolean) =>
+    `rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+      active
+        ? 'border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)]'
+        : 'border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-2)] hover:bg-[var(--surface-2)]'
+    }`;
+  const sectionTitle = 'text-sm font-semibold text-[color:var(--ink)]';
+  const hint = 'text-xs leading-relaxed text-[color:var(--ink-3)]';
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-white">Select Audience</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Choose who will receive this broadcast.
-        </p>
+        <h2 className="text-xl font-semibold text-[color:var(--ink)]">Select audience</h2>
+        <p className="mt-1 text-sm text-[color:var(--ink-2)]">Choose who will receive this broadcast.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {audienceOptions.map((option) => {
-          const isSelected = audience.type === option.type;
-          const Icon = option.icon;
-          return (
-            <button
-              key={option.type}
-              onClick={() =>
-                onUpdate({
-                  ...audience,
-                  type: option.type,
-                  // Wipe shape fields from other types to avoid stale
-                  // config leaking across selections.
-                  tagIds: option.type === 'tags' ? audience.tagIds : undefined,
-                  customField:
-                    option.type === 'custom_field'
-                      ? audience.customField
-                      : undefined,
-                  csvContacts:
-                    option.type === 'csv' ? audience.csvContacts : undefined,
-                })
-              }
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
-                isSelected
-                  ? 'border-violet-500 bg-violet-500/5 ring-1 ring-violet-500/30'
-                  : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
-              }`}
-            >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                  isSelected
-                    ? 'bg-violet-500/10 text-violet-400'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">{option.label}</p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {option.description}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {audience.type === 'tags' && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="mb-3 text-sm font-medium text-white">Select Tags</p>
-          {loadingTags ? (
-            <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
-          ) : tags.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              No tags found. Create tags in Settings.
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => {
-                const isSelected = audience.tagIds?.includes(tag.id);
-                return (
-                  <button
-                    key={tag.id}
-                    onClick={() => toggleTag(tag.id)}
-                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                      isSelected
-                        ? 'border-violet-500/30 bg-violet-500/10 text-violet-400'
-                        : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600'
-                    }`}
-                  >
-                    <span
-                      className="mr-1.5 h-2 w-2 rounded-full"
-                      style={{ backgroundColor: tag.color }}
-                    />
-                    {tag.name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {audience.type === 'custom_field' && (
-        <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-sm font-medium text-white">Custom Field Filter</p>
-          {loadingFields ? (
-            <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
-          ) : customFields.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              No custom fields defined. Create one in Settings → Custom Fields.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)]">
-              <select
-                value={audience.customField?.fieldId ?? ''}
-                onChange={(e) => updateCustomField({ fieldId: e.target.value })}
-                className="h-9 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-sm text-white outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
-              >
-                <option value="">Select field…</option>
-                {customFields.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.field_name}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={audience.customField?.operator ?? 'is'}
-                onChange={(e) =>
-                  updateCustomField({
-                    operator: e.target.value as CustomFieldOperator,
-                  })
-                }
-                className="h-9 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-sm text-white outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
-              >
-                {OPERATOR_OPTIONS.map((op) => (
-                  <option key={op.value} value={op.value}>
-                    {op.label}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={audience.customField?.value ?? ''}
-                onChange={(e) => updateCustomField({ value: e.target.value })}
-                placeholder="Value"
-                className="h-9 rounded-lg border border-slate-700 bg-slate-800 px-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
-              />
-            </div>
-          )}
-        </div>
-      )}
-
-      {audience.type === 'csv' && (
-        <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-sm font-medium text-white">Upload contacts (Excel or CSV)</p>
-          <p className="text-xs text-slate-400">
-            Excel (.xlsx) or CSV with a mobile number column. Numbers without a
-            country code are treated as India (+91). An optional name column is
-            used for personalization. A header row is optional.
-          </p>
-
-          <label
-            htmlFor="csv-upload"
-            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-slate-800/40 px-4 py-6 text-center transition-colors hover:border-violet-500/60"
-          >
-            <Upload className="h-6 w-6 text-slate-400" />
-            <span className="text-sm text-slate-300">
-              {csvFileName ? 'Choose a different file' : 'Click to upload an Excel or CSV file'}
-            </span>
-            <span className="text-xs text-slate-500">.xlsx · .csv · .txt</span>
-            <input
-              id="csv-upload"
-              type="file"
-              accept=".xlsx,.xlsm,.csv,.txt,text/csv"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleCsvFile(f);
-                e.target.value = '';
-              }}
-            />
-          </label>
-
-          {csvFileName && (
-            <div className="rounded-lg border border-slate-800 bg-slate-800/40 px-3 py-2 text-xs">
-              <p className="text-slate-300">
-                <span className="font-medium text-white">{csvFileName}</span>
-              </p>
-              {audience.csvContacts && audience.csvContacts.length > 0 && (
-                <p className="mt-1 text-emerald-400">
-                  {audience.csvContacts.length.toLocaleString()} valid contact
-                  {audience.csvContacts.length === 1 ? '' : 's'} loaded
-                  {csvSkipped > 0 && (
-                    <span className="text-slate-500"> · {csvSkipped} row{csvSkipped === 1 ? '' : 's'} skipped</span>
-                  )}
-                  {csvInfo && csvInfo.duplicates > 0 && (
-                    <span className="text-slate-500"> · {csvInfo.duplicates} duplicate{csvInfo.duplicates === 1 ? '' : 's'} removed</span>
-                  )}
-                </p>
-              )}
-              {csvInfo && (
-                <p className="mt-1 text-slate-500">
-                  Numbers read from <span className="text-slate-300">{csvInfo.phoneColumn}</span>
-                  {csvInfo.nameColumn && (
-                    <>
-                      {' '}· names from <span className="text-slate-300">{csvInfo.nameColumn}</span>
-                    </>
-                  )}
-                </p>
-              )}
-              {csvInfo && csvInfo.skippedRows.length > 0 && (
-                <ul className="mt-2 space-y-0.5 text-amber-400">
-                  {csvInfo.skippedRows.map((r) => (
-                    <li key={r.rowNumber}>Row {r.rowNumber}: {r.reason}</li>
-                  ))}
-                  {csvSkipped > csvInfo.skippedRows.length && (
-                    <li className="text-slate-500">…and {csvSkipped - csvInfo.skippedRows.length} more</li>
-                  )}
-                </ul>
-              )}
-            </div>
-          )}
-
-          {csvError && (
-            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-              {csvError}
-            </p>
-          )}
-
-          {audience.csvContacts && audience.csvContacts.length > 0 && (
-            <div className="rounded-lg border border-slate-800 bg-slate-800/30 p-2">
-              <p className="mb-1 px-1 text-[11px] uppercase tracking-wide text-slate-500">Preview</p>
-              <div className="max-h-32 overflow-y-auto">
-                {audience.csvContacts.slice(0, 5).map((c, i) => (
-                  <div key={i} className="flex justify-between px-1 py-0.5 text-xs text-slate-300">
-                    <span>{c.phone}</span>
-                    <span className="text-slate-500">{c.name || '—'}</span>
-                  </div>
-                ))}
-                {audience.csvContacts.length > 5 && (
-                  <p className="px-1 pt-1 text-[11px] text-slate-500">
-                    + {(audience.csvContacts.length - 5).toLocaleString()} more
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Recency filters — apply on top of whatever audience type is
-          selected, same as the exclude list below. */}
-      <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <div>
-          <p className="text-sm font-medium text-white">Recency</p>
-          <p className="text-xs text-slate-400">
-            Narrow to contacts who joined or were last active recently — optional, and safe to combine.
-          </p>
-        </div>
-
-        {([
-          { key: 'createdWithin' as const, label: 'Created At' },
-          { key: 'lastSeenWithin' as const, label: 'Last Seen' },
-        ]).map(({ key, label }) => {
-          const value = audience[key];
-          return (
-            <div key={key} className="space-y-2">
-              <p className="text-xs font-medium text-slate-300">{label}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                {([
-                  { preset: '24h' as const, label: 'In 24hr' },
-                  { preset: '7d' as const, label: 'This Week' },
-                  { preset: '30d' as const, label: 'This Month' },
-                ]).map((p) => (
-                  <button
-                    key={p.preset}
-                    onClick={() => updateRecency(key, { preset: p.preset, from: undefined, to: undefined })}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all ${
-                      value?.preset === p.preset
-                        ? 'border-violet-500/30 bg-violet-500/10 text-violet-300'
-                        : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-                <input
-                  type="date"
-                  value={value?.from ?? ''}
-                  onChange={(e) => updateRecency(key, { preset: undefined, from: e.target.value })}
-                  className="h-7 rounded-md border border-slate-700 bg-slate-800 px-2 text-xs text-white outline-none focus:border-violet-500"
-                />
-                <span className="text-xs text-slate-500">to</span>
-                <input
-                  type="date"
-                  value={value?.to ?? ''}
-                  onChange={(e) => updateRecency(key, { preset: undefined, to: e.target.value })}
-                  className="h-7 rounded-md border border-slate-700 bg-slate-800 px-2 text-xs text-white outline-none focus:border-violet-500"
-                />
-                {value && (
-                  <button
-                    onClick={() => clearRecency(key)}
-                    className="text-xs text-slate-500 hover:text-red-400"
-                  >
-                    Clear
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Opted-out contacts are always excluded — not a toggle, so this
-          can't be left off by accident. AiSensy makes you remember to
-          set "Opted In: Yes"; here it's just how sends work. */}
-      <div className="flex items-start gap-2 rounded-xl border border-emerald-900/40 bg-emerald-500/5 p-3">
-        <Users className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-        <p className="text-xs text-emerald-300">
-          Contacts who&apos;ve opted out are automatically excluded from every send — this isn&apos;t a
-          setting you can leave off by mistake.
-        </p>
-      </div>
-
-      {/* Exclude list — applies regardless of audience type */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <X className="h-4 w-4 text-red-400" />
-          <p className="text-sm font-medium text-white">
-            Exclude contacts with these tags
-          </p>
-          <span className="text-xs text-slate-500">(optional)</span>
-        </div>
-        {tags.length === 0 ? (
-          <p className="text-xs text-slate-500">No tags available.</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {tags.map((tag) => {
-              const isExcluded = audience.excludeTagIds?.includes(tag.id);
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-5">
+          {/* Audience type */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {audienceOptions.map((option) => {
+              const isSelected = audience.type === option.type;
+              const Icon = option.icon;
               return (
                 <button
-                  key={tag.id}
-                  onClick={() => toggleExcludeTag(tag.id)}
-                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                    isExcluded
-                      ? 'border-red-500/30 bg-red-500/10 text-red-300'
-                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600'
+                  key={option.type}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    onUpdate({
+                      ...audience,
+                      type: option.type,
+                      // Wipe shape fields from other types to avoid stale
+                      // config leaking across selections.
+                      tagIds: option.type === 'tags' ? audience.tagIds : undefined,
+                      customField:
+                        option.type === 'custom_field' ? audience.customField : undefined,
+                      csvContacts: option.type === 'csv' ? audience.csvContacts : undefined,
+                    })
+                  }
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
+                    isSelected
+                      ? 'border-[var(--brand)] bg-[var(--brand-50)] shadow-sm ring-2 ring-[var(--brand-100)]'
+                      : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)] hover:shadow-sm'
                   }`}
                 >
-                  <span
-                    className="mr-1.5 h-2 w-2 rounded-full"
-                    style={{ backgroundColor: tag.color }}
-                  />
-                  {tag.name}
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                      isSelected
+                        ? 'bg-[var(--brand)] !text-[#fff]'
+                        : 'bg-[var(--surface-2)] text-[color:var(--ink-3)]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[color:var(--ink)]">{option.label}</p>
+                    <p className="mt-0.5 text-xs text-[color:var(--ink-2)]">{option.description}</p>
+                  </div>
                 </button>
               );
             })}
           </div>
-        )}
+
+          {audience.type === 'tags' && (
+            <section className={card}>
+              <p className={`mb-3 ${sectionTitle}`}>Select tags</p>
+              {loadingTags ? (
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--brand)]" />
+              ) : tags.length === 0 ? (
+                <p className={hint}>No tags found. Create tags in Settings.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {tags.map((tag) => {
+                    const isSelected = !!audience.tagIds?.includes(tag.id);
+                    return (
+                      <button key={tag.id} type="button" onClick={() => toggleTag(tag.id)} className={chip(isSelected)}>
+                        <span className="mr-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                        {tag.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {audience.type === 'custom_field' && (
+            <section className={`${card} space-y-3`}>
+              <p className={sectionTitle}>Custom field filter</p>
+              {loadingFields ? (
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--brand)]" />
+              ) : customFields.length === 0 ? (
+                <p className={hint}>No custom fields defined. Create one in Settings, Custom Fields.</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)]">
+                  <select
+                    value={audience.customField?.fieldId ?? ''}
+                    onChange={(e) => updateCustomField({ fieldId: e.target.value })}
+                    className={fieldCls}
+                  >
+                    <option value="">Select field…</option>
+                    {customFields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.field_name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={audience.customField?.operator ?? 'is'}
+                    onChange={(e) => updateCustomField({ operator: e.target.value as CustomFieldOperator })}
+                    className={fieldCls}
+                  >
+                    {OPERATOR_OPTIONS.map((op) => (
+                      <option key={op.value} value={op.value}>
+                        {op.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={audience.customField?.value ?? ''}
+                    onChange={(e) => updateCustomField({ value: e.target.value })}
+                    placeholder="Value"
+                    className={fieldCls}
+                  />
+                </div>
+              )}
+            </section>
+          )}
+
+          {audience.type === 'csv' && (
+            <section className={`${card} space-y-3`}>
+              <div>
+                <p className={sectionTitle}>Upload contacts (Excel or CSV)</p>
+                <p className={`mt-1 ${hint}`}>
+                  Any file with a mobile number column. Numbers without a country code are treated as India
+                  (+91). A name column is used for personalization. A header row is optional.
+                </p>
+              </div>
+
+              <label
+                htmlFor="csv-upload"
+                className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] px-4 py-7 text-center transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-50)]"
+              >
+                <Upload className="h-5 w-5 text-[var(--ink-3)]" />
+                <span className="text-sm font-medium text-[color:var(--ink)]">
+                  {csvFileName ? 'Choose a different file' : 'Click to upload an Excel or CSV file'}
+                </span>
+                <span className="text-xs text-[color:var(--ink-3)]">.xlsx · .csv · .txt</span>
+                <input
+                  id="csv-upload"
+                  type="file"
+                  accept=".xlsx,.xlsm,.csv,.txt,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleCsvFile(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+
+              {csvFileName && (
+                <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-3 text-xs">
+                  <p className="font-medium text-[color:var(--ink)]">{csvFileName}</p>
+                  {audience.csvContacts && audience.csvContacts.length > 0 && (
+                    <p className="mt-1 font-medium text-[color:var(--brand-deep)]">
+                      {audience.csvContacts.length.toLocaleString()} valid contact
+                      {audience.csvContacts.length === 1 ? '' : 's'} loaded
+                      {csvSkipped > 0 && (
+                        <span className="font-normal text-[color:var(--ink-3)]">
+                          {' '}· {csvSkipped} row{csvSkipped === 1 ? '' : 's'} skipped
+                        </span>
+                      )}
+                      {csvInfo && csvInfo.duplicates > 0 && (
+                        <span className="font-normal text-[color:var(--ink-3)]">
+                          {' '}· {csvInfo.duplicates} duplicate{csvInfo.duplicates === 1 ? '' : 's'} removed
+                        </span>
+                      )}
+                    </p>
+                  )}
+                  {csvInfo && (
+                    <p className="mt-1 text-[color:var(--ink-3)]">
+                      Numbers read from <span className="text-[color:var(--ink-2)]">{csvInfo.phoneColumn}</span>
+                      {csvInfo.nameColumn && (
+                        <>
+                          {' '}· names from <span className="text-[color:var(--ink-2)]">{csvInfo.nameColumn}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
+                  {csvInfo && csvInfo.skippedRows.length > 0 && (
+                    <ul className="mt-2 space-y-0.5 text-amber-700">
+                      {csvInfo.skippedRows.map((r) => (
+                        <li key={r.rowNumber}>
+                          Row {r.rowNumber}: {r.reason}
+                        </li>
+                      ))}
+                      {csvSkipped > csvInfo.skippedRows.length && (
+                        <li className="text-[color:var(--ink-3)]">
+                          …and {csvSkipped - csvInfo.skippedRows.length} more
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              {csvError && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{csvError}</p>
+              )}
+
+              {audience.csvContacts && audience.csvContacts.length > 0 && (
+                <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2">
+                  <p className="mb-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--ink-3)]">
+                    Preview
+                  </p>
+                  <div className="max-h-36 overflow-y-auto">
+                    {audience.csvContacts.slice(0, 5).map((c, i) => (
+                      <div
+                        key={i}
+                        className="flex justify-between gap-3 px-1 py-1 text-xs text-[color:var(--ink)]"
+                      >
+                        <span className="font-mono">{c.phone}</span>
+                        <span className="truncate text-[color:var(--ink-3)]">{c.name || '—'}</span>
+                      </div>
+                    ))}
+                    {audience.csvContacts.length > 5 && (
+                      <p className="px-1 pt-1 text-[11px] text-[color:var(--ink-3)]">
+                        + {(audience.csvContacts.length - 5).toLocaleString()} more
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Recency filters apply on top of whichever audience type is selected. */}
+          <section className={`${card} space-y-4`}>
+            <div>
+              <p className={sectionTitle}>Recency</p>
+              <p className={`mt-0.5 ${hint}`}>
+                Optional. Narrow to contacts who joined or were last active recently. The two filters can be
+                combined.
+              </p>
+            </div>
+
+            {([
+              { key: 'createdWithin' as const, label: 'Created' },
+              { key: 'lastSeenWithin' as const, label: 'Last seen' },
+            ]).map(({ key, label }) => {
+              const value = audience[key];
+              return (
+                <div key={key} className="space-y-2">
+                  <p className="text-xs font-semibold text-[color:var(--ink-2)]">{label}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {([
+                      { preset: '24h' as const, label: 'Last 24 hours' },
+                      { preset: '7d' as const, label: 'This week' },
+                      { preset: '30d' as const, label: 'This month' },
+                    ]).map((p) => (
+                      <button
+                        key={p.preset}
+                        type="button"
+                        onClick={() => updateRecency(key, { preset: p.preset, from: undefined, to: undefined })}
+                        className={presetBtn(value?.preset === p.preset)}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                    <input
+                      type="date"
+                      value={value?.from ?? ''}
+                      onChange={(e) => updateRecency(key, { preset: undefined, from: e.target.value })}
+                      aria-label={`${label} from`}
+                      className="h-8 rounded-md border border-[var(--line-strong)] bg-[var(--surface)] px-2 text-xs text-[color:var(--ink)] outline-none focus:border-[var(--brand)]"
+                    />
+                    <span className="text-xs text-[color:var(--ink-3)]">to</span>
+                    <input
+                      type="date"
+                      value={value?.to ?? ''}
+                      onChange={(e) => updateRecency(key, { preset: undefined, to: e.target.value })}
+                      aria-label={`${label} to`}
+                      className="h-8 rounded-md border border-[var(--line-strong)] bg-[var(--surface)] px-2 text-xs text-[color:var(--ink)] outline-none focus:border-[var(--brand)]"
+                    />
+                    {value && (
+                      <button
+                        type="button"
+                        onClick={() => clearRecency(key)}
+                        className="text-xs font-medium text-[color:var(--ink-3)] hover:text-red-600"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+
+          {/* Exclude list: applies to every audience type */}
+          <section className={card}>
+            <div className="mb-3 flex items-center gap-2">
+              <X className="h-4 w-4 text-red-500" />
+              <p className={sectionTitle}>Exclude contacts with these tags</p>
+              <span className="text-xs text-[color:var(--ink-3)]">Optional</span>
+            </div>
+            {tags.length === 0 ? (
+              <p className={hint}>No tags available.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => {
+                  const isExcluded = !!audience.excludeTagIds?.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onClick={() => toggleExcludeTag(tag.id)}
+                      className={chip(isExcluded, true)}
+                    >
+                      <span className="mr-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                      {tag.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Summary column */}
+        <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-3)]">
+              Audience summary
+            </p>
+            {loadingCount ? (
+              <div className="mt-4 flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" />
+                <span className="text-sm text-[color:var(--ink-2)]">Calculating…</span>
+              </div>
+            ) : estimatedCount !== null ? (
+              <div className="mt-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tracking-tight text-[color:var(--ink)]">
+                    {estimatedCount.toLocaleString()}
+                  </span>
+                  <span className="text-sm text-[color:var(--ink-2)]">estimated recipients</span>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-[color:var(--ink-2)]">
+                Pick an audience to see how many people it reaches.
+              </p>
+            )}
+            {!loadingCount && estimatedCount !== null && excludedCount > 0 && (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
+                {excludedCount.toLocaleString()} contact{excludedCount === 1 ? '' : 's'} left out: no recorded
+                opt-in, or opted out. Marketing messages go only to opted-in contacts.
+              </p>
+            )}
+          </div>
+
+          {/* Opted-out contacts are always excluded. It is not a toggle, so it
+              cannot be left off by accident. */}
+          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--brand-200)] bg-[var(--brand-50)] p-4">
+            <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" />
+            <p className="text-xs leading-relaxed text-[color:var(--brand-deep)]">
+              Contacts who have opted out are excluded from every send automatically. This is not a setting
+              you can leave off by mistake.
+            </p>
+          </div>
+        </aside>
       </div>
 
-      {/* Audience Summary */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-        <p className="mb-2 text-sm font-medium text-white">Audience Summary</p>
-        {loadingCount ? (
-          <div className="flex items-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin text-violet-500" />
-            <span className="text-xs text-slate-400">Calculating…</span>
-          </div>
-        ) : estimatedCount !== null ? (
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-violet-400" />
-            <span className="text-sm text-white">
-              {estimatedCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-slate-400">estimated recipients</span>
-          </div>
-        ) : (
-          <p className="text-xs text-slate-500">
-            Select an audience type to see the estimate.
-          </p>
-        )}
-        {!loadingCount && estimatedCount !== null && excludedCount > 0 && (
-          <p className="mt-2 text-xs text-amber-400">
-            {excludedCount.toLocaleString()} contact{excludedCount === 1 ? '' : 's'} excluded: no
-            recorded opt-in, or opted out. Marketing messages go only to opted-in contacts.
-          </p>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between border-t border-slate-800 pt-4">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          className="border-slate-700 text-slate-300"
-        >
+      <div className="flex items-center justify-between border-t border-[var(--line)] pt-5">
+        <Button variant="outline" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
         <Button
           onClick={onNext}
           disabled={!isValid}
-          className="bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50"
+          className="bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)] disabled:opacity-50"
         >
           Next
           <ArrowRight className="h-4 w-4" />

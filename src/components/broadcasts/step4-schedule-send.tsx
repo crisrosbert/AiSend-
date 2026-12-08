@@ -19,6 +19,7 @@ import { useBusiness } from '@/hooks/use-business';
 import { useAuth } from '@/hooks/use-auth';
 import { WaPhonePreview, normalizeTemplateButtons } from '@/components/settings/wa-phone-preview';
 import { AgentPicker, type AgentSelection } from '@/components/broadcasts/agent-picker';
+import type { HeaderMedia } from '@/lib/broadcasts/header-media';
 
 interface AudienceConfig {
   type: string;
@@ -29,6 +30,8 @@ interface AudienceConfig {
 interface Step4Props {
   /** Variable mapping from the Personalize step, used to render the preview. */
   variables?: Record<string, { type: string; value: string }>;
+  /** Header image / video attached to every message, for media-header templates. */
+  headerMedia?: HeaderMedia | null;
   name: string;
   onNameChange: (name: string) => void;
   template: MessageTemplate;
@@ -44,6 +47,7 @@ interface Step4Props {
 
 export function Step4ScheduleSend({
   variables,
+  headerMedia,
   name,
   onNameChange,
   template,
@@ -161,7 +165,7 @@ export function Step4ScheduleSend({
       : audience.type === 'tags'
         ? `Tags (${audience.tagIds?.length ?? 0} selected)`
         : audience.type === 'csv'
-          ? 'CSV Upload'
+          ? 'Uploaded file'
           : 'Custom';
 
   // Format scheduled time for display
@@ -177,300 +181,285 @@ export function Step4ScheduleSend({
     });
   })();
 
+  const card = 'rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm';
+  const label = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-3)]';
+  const modeBtn = (active: boolean) =>
+    `flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all ${
+      active
+        ? 'border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)] ring-2 ring-[var(--brand-100)]'
+        : 'border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-2)] hover:bg-[var(--surface-2)]'
+    }`;
+
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-white">Review & Send</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Name your broadcast, review the details, and send.
+        <h2 className="text-xl font-semibold text-[color:var(--ink)]">Review and send</h2>
+        <p className="mt-1 text-sm text-[color:var(--ink-2)]">
+          Name your broadcast, check the details, and choose when it goes out.
         </p>
       </div>
 
-      {/* Broadcast Name */}
-      <div>
-        <label className="mb-1.5 block text-sm font-medium text-white">Broadcast Name</label>
-        <Input
-          value={name}
-          onChange={(e) => onNameChange(e.target.value)}
-          placeholder="e.g. Summer Sale Announcement"
-          aria-invalid={!name.trim()}
-          className={`bg-slate-800 text-white placeholder:text-slate-500 ${
-            name.trim() ? 'border-slate-700' : 'border-amber-500 focus-visible:ring-amber-500/30'
-          }`}
-        />
-        {!name.trim() && (
-          <p className="mt-1.5 text-xs font-medium text-amber-600">
-            Please enter a broadcast name to send this broadcast.
-          </p>
-        )}
-      </div>
-
-      {/* Summary Card */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-        <p className="text-sm font-medium text-white">Summary</p>
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <p className="text-xs text-slate-400">Template</p>
-            <p className="text-white">{template.name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Audience</p>
-            <p className="text-white">{audienceLabel}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Estimated Reach</p>
-            <div className="flex items-center gap-1.5">
-              {loadingReach ? (
-                <Loader2 className="h-3 w-3 animate-spin text-violet-500" />
-              ) : (
-                <>
-                  <Users className="h-3.5 w-3.5 text-violet-400" />
-                  <p className="font-medium text-white">{estimatedReach.toLocaleString()}</p>
-                </>
-              )}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Language</p>
-            <p className="text-white">{template.language ?? 'en_US'}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Schedule Section */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-white">When to Send</p>
-
-        {/* Toggle buttons */}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setSendMode('now')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all ${
-              sendMode === 'now'
-                ? 'border-violet-500 bg-violet-500/10 text-violet-300'
-                : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:border-slate-600 hover:text-slate-300'
-            }`}
-          >
-            <Zap className="h-4 w-4" />
-            Send Now
-          </button>
-          <button
-            type="button"
-            onClick={() => setSendMode('later')}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-all ${
-              sendMode === 'later'
-                ? 'border-violet-500 bg-violet-500/10 text-violet-300'
-                : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:border-slate-600 hover:text-slate-300'
-            }`}
-          >
-            <Clock className="h-4 w-4" />
-            Schedule for Later
-          </button>
-        </div>
-
-        {/* Date/time picker (shown when 'later' mode) */}
-        {sendMode === 'later' && (
-          <div className="rounded-xl border border-slate-700 bg-slate-800/40 p-4 space-y-4">
-            <div className="flex items-center gap-2 text-sm text-slate-300">
-              <Calendar className="h-4 w-4 text-violet-400" />
-              Pick a date and time to send your broadcast
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Date</label>
-                <Input
-                  type="date"
-                  value={scheduledDate}
-                  min={minDatetime.split('T')[0]}
-                  onChange={(e) => setScheduledDate(e.target.value)}
-                  className="border-slate-600 bg-slate-700 text-white [color-scheme:dark]"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-400">Time</label>
-                <Input
-                  type="time"
-                  value={scheduledTime}
-                  onChange={(e) => setScheduledTime(e.target.value)}
-                  className="border-slate-600 bg-slate-700 text-white [color-scheme:dark]"
-                />
-              </div>
-            </div>
-
-            {scheduleError && (
-              <p className="text-xs text-red-400">{scheduleError}</p>
-            )}
-
-            {!scheduleError && scheduledDisplayTime && (
-              <div className="flex items-center gap-2 rounded-lg bg-violet-500/10 px-3 py-2 text-xs text-violet-300">
-                <Clock className="h-3.5 w-3.5 shrink-0" />
-                Broadcast will be sent on <span className="ml-1 font-medium">{scheduledDisplayTime}</span>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Which AI agent handles replies to this campaign */}
-      <AgentPicker value={agentSelection} onChange={onAgentSelectionChange} />
-
-      {/* Processing overlay */}
-      {isProcessing && (
-        <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-violet-500" />
-              <p className="text-sm font-medium text-white">
-                {sendMode === 'later' ? 'Scheduling broadcast...' : 'Sending broadcast...'}
-              </p>
-            </div>
-            <span className="text-xs font-medium text-violet-400">{progress}%</span>
-          </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-800">
-            <div
-              className="h-1.5 rounded-full bg-violet-500 transition-all duration-300"
-              style={{ width: `${progress}%` }}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-5">
+          {/* Broadcast name */}
+          <section className={card}>
+            <label htmlFor="broadcast-name" className={label}>
+              Broadcast name
+            </label>
+            <Input
+              id="broadcast-name"
+              value={name}
+              onChange={(e) => onNameChange(e.target.value)}
+              placeholder="e.g. Summer sale announcement"
+              aria-invalid={!name.trim()}
+              className={`bg-[var(--surface)] text-[color:var(--ink)] placeholder:text-[var(--ink-4)] ${
+                name.trim() ? 'border-[var(--line-strong)]' : 'border-amber-400 focus-visible:ring-amber-300/40'
+              }`}
             />
-          </div>
-        </div>
-      )}
+            {!name.trim() && (
+              <p className="mt-1.5 text-xs font-medium text-amber-700">
+                Enter a name to enable Send. It is only visible to you.
+              </p>
+            )}
+          </section>
 
-      {!name.trim() && (
-        <p className="text-xs font-medium text-amber-600">
-          Please enter a broadcast name above to enable Send.
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          disabled={isProcessing}
-          className="border-slate-700 text-slate-300"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </Button>
-
-        <div className="flex items-center gap-2">
-          {onSaveDraft && (
-            <Button
-              variant="outline"
-              onClick={onSaveDraft}
-              disabled={!name.trim() || isProcessing}
-              className="border-slate-700 text-slate-300 hover:bg-slate-800 disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" />
-              Save as Draft
-            </Button>
-          )}
-
-          <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
-            <DialogTrigger
-              render={
-                <Button
-                  disabled={!name.trim() || isProcessing || !isScheduleValid}
-                  className="bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50"
-                />
-              }
-            >
-              {sendMode === 'later' ? (
-                <>
-                  <Clock className="h-4 w-4" />
-                  Schedule Broadcast
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  Send Broadcast
-                </>
-              )}
-            </DialogTrigger>
-            <DialogContent className="border-slate-700 bg-slate-900 sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle className="text-white">
-                  {sendMode === 'later' ? 'Confirm Scheduled Broadcast' : 'Confirm Broadcast'}
-                </DialogTitle>
-                <DialogDescription className="text-slate-400">
-                  {sendMode === 'later' ? (
-                    <>
-                      Your broadcast will be sent to{' '}
-                      <span className="font-medium text-white">{estimatedReach.toLocaleString()}</span>{' '}
-                      contacts using the{' '}
-                      <span className="font-medium text-white">{template.name}</span> template
-                      {scheduledDisplayTime && (
-                        <> on <span className="font-medium text-white">{scheduledDisplayTime}</span></>
-                      )}
-                      . You can cancel it from the Broadcasts page before it sends.
-                    </>
+          {/* Summary */}
+          <section className={card}>
+            <p className="mb-4 text-sm font-semibold text-[color:var(--ink)]">Summary</p>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-4">
+              <div className="min-w-0">
+                <dt className="text-xs text-[color:var(--ink-3)]">Template</dt>
+                <dd className="mt-0.5 truncate font-medium text-[color:var(--ink)]" title={template.name}>
+                  {template.name}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-[color:var(--ink-3)]">Audience</dt>
+                <dd className="mt-0.5 truncate font-medium text-[color:var(--ink)]">{audienceLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[color:var(--ink-3)]">Estimated reach</dt>
+                <dd className="mt-0.5 flex items-center gap-1.5 font-medium text-[color:var(--ink)]">
+                  {loadingReach ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand)]" />
                   ) : (
                     <>
-                      You are about to send this broadcast to{' '}
-                      <span className="font-medium text-white">{estimatedReach.toLocaleString()}</span>{' '}
-                      contacts using the{' '}
-                      <span className="font-medium text-white">{template.name}</span> template.
-                      This action cannot be undone.
+                      <Users className="h-3.5 w-3.5 text-[var(--brand)]" />
+                      {estimatedReach.toLocaleString()}
                     </>
                   )}
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[color:var(--ink-3)]">Language</dt>
+                <dd className="mt-0.5 font-medium text-[color:var(--ink)]">{template.language ?? 'en_US'}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {/* When to send */}
+          <section className={`${card} space-y-4`}>
+            <p className="text-sm font-semibold text-[color:var(--ink)]">When to send</p>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setSendMode('now')} className={modeBtn(sendMode === 'now')}>
+                <Zap className="h-4 w-4" />
+                Send now
+              </button>
+              <button type="button" onClick={() => setSendMode('later')} className={modeBtn(sendMode === 'later')}>
+                <Clock className="h-4 w-4" />
+                Schedule for later
+              </button>
+            </div>
+
+            {sendMode === 'later' && (
+              <div className="space-y-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-4">
+                <div className="flex items-center gap-2 text-sm text-[color:var(--ink-2)]">
+                  <Calendar className="h-4 w-4 text-[var(--brand)]" />
+                  Pick a date and time for the broadcast
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={label}>Date</label>
+                    <Input
+                      type="date"
+                      value={scheduledDate}
+                      min={minDatetime.split('T')[0]}
+                      onChange={(e) => setScheduledDate(e.target.value)}
+                      className="border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink)]"
+                    />
+                  </div>
+                  <div>
+                    <label className={label}>Time</label>
+                    <Input
+                      type="time"
+                      value={scheduledTime}
+                      onChange={(e) => setScheduledTime(e.target.value)}
+                      className="border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink)]"
+                    />
+                  </div>
+                </div>
+
+                {scheduleError && <p className="text-xs text-red-600">{scheduleError}</p>}
+
+                {!scheduleError && scheduledDisplayTime && (
+                  <div className="flex items-center gap-2 rounded-lg bg-[var(--brand-50)] px-3 py-2 text-xs text-[color:var(--brand-deep)]">
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
+                    Will be sent on <span className="font-semibold">{scheduledDisplayTime}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Which AI agent handles replies to this campaign */}
+          <AgentPicker value={agentSelection} onChange={onAgentSelectionChange} />
+
+          {/* Progress */}
+          {isProcessing && (
+            <div className="rounded-xl border border-[var(--brand-200)] bg-[var(--brand-50)] p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--brand)]" />
+                  <p className="text-sm font-medium text-[color:var(--ink)]">
+                    {sendMode === 'later' ? 'Scheduling broadcast…' : 'Sending broadcast…'}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-[color:var(--brand-deep)]">{progress}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[var(--brand-100)]">
+                <div
+                  className="h-1.5 rounded-full bg-[var(--brand)] transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-[color:var(--ink-2)]">
+                Keep this tab open until it finishes.
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-5">
+            <Button variant="outline" onClick={onBack} disabled={isProcessing}>
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </Button>
+
+            <div className="flex items-center gap-2">
+              {onSaveDraft && (
                 <Button
                   variant="outline"
-                  onClick={() => setShowConfirm(false)}
-                  className="border-slate-700 text-slate-300"
+                  onClick={onSaveDraft}
+                  disabled={!name.trim() || isProcessing}
+                  className="disabled:opacity-50"
                 >
-                  Cancel
+                  <Save className="h-4 w-4" />
+                  Save as draft
                 </Button>
-                <Button
-                  onClick={() => {
-                    setShowConfirm(false);
-                    onSend(getScheduledDate());
-                  }}
-                  className="bg-violet-600 text-white hover:bg-violet-700"
+              )}
+
+              <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
+                <DialogTrigger
+                  render={
+                    <Button
+                      disabled={!name.trim() || isProcessing || !isScheduleValid}
+                      className="bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)] disabled:opacity-50"
+                    />
+                  }
                 >
                   {sendMode === 'later' ? (
                     <>
                       <Clock className="h-4 w-4" />
-                      Confirm Schedule
+                      Schedule broadcast
                     </>
                   ) : (
                     <>
                       <Send className="h-4 w-4" />
-                      Confirm & Send
+                      Send broadcast
                     </>
                   )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>
+                      {sendMode === 'later' ? 'Confirm scheduled broadcast' : 'Confirm broadcast'}
+                    </DialogTitle>
+                    <DialogDescription>
+                      {sendMode === 'later' ? (
+                        <>
+                          Your broadcast will go to{' '}
+                          <span className="font-medium text-[color:var(--ink)]">{estimatedReach.toLocaleString()}</span>{' '}
+                          contacts using the{' '}
+                          <span className="font-medium text-[color:var(--ink)]">{template.name}</span> template
+                          {scheduledDisplayTime && (
+                            <> on <span className="font-medium text-[color:var(--ink)]">{scheduledDisplayTime}</span></>
+                          )}
+                          . You can cancel it from the Broadcasts page before it sends.
+                        </>
+                      ) : (
+                        <>
+                          You are about to send this broadcast to{' '}
+                          <span className="font-medium text-[color:var(--ink)]">{estimatedReach.toLocaleString()}</span>{' '}
+                          contacts using the{' '}
+                          <span className="font-medium text-[color:var(--ink)]">{template.name}</span> template.
+                          This cannot be undone.
+                        </>
+                      )}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setShowConfirm(false)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setShowConfirm(false);
+                        onSend(getScheduledDate());
+                      }}
+                      className="bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)]"
+                    >
+                      {sendMode === 'later' ? (
+                        <>
+                          <Clock className="h-4 w-4" />
+                          Confirm schedule
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4" />
+                          Confirm and send
+                        </>
+                      )}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
 
-      {/* Phone preview — what the customer will see */}
-      <aside className="lg:sticky lg:top-4 lg:self-start">
-        <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Message preview
-        </p>
-        <div className="rounded-3xl bg-gradient-to-b from-[#f4f9f6] to-[#e6efe9] px-3 py-6">
-          <WaPhonePreview
-            businessName={profile?.business_name ?? profile?.full_name ?? 'Your Business'}
-            headerType={template.header_type ?? ''}
-            headerContent={template.header_content ?? ''}
-            body={previewBody}
-            footer={template.footer_text ?? ''}
-            buttons={normalizeTemplateButtons(template.buttons)}
-            sampleValues={[]}
-          />
-        </div>
-        <p className="mt-2 text-center text-[11px] text-slate-500">
-          Preview with a sample customer. Every recipient gets their own details.
-        </p>
-      </aside>
+        {/* Phone preview: what the customer will see */}
+        <aside className="lg:sticky lg:top-4 lg:self-start">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-3)]">
+              Message preview
+            </p>
+            <div className="rounded-2xl bg-gradient-to-b from-[#f4f9f6] to-[#e6efe9] px-3 py-6">
+              <WaPhonePreview
+                businessName={profile?.business_name ?? profile?.full_name ?? 'Your Business'}
+                headerType={template.header_type ?? ''}
+                headerContent={headerMedia?.url ?? template.header_content ?? ''}
+                body={previewBody}
+                footer={template.footer_text ?? ''}
+                buttons={normalizeTemplateButtons(template.buttons)}
+                sampleValues={[]}
+              />
+            </div>
+            <p className="mt-3 text-center text-xs text-[color:var(--ink-2)]">
+              Shown with a sample customer. Every recipient gets their own details.
+            </p>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

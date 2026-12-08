@@ -10,14 +10,19 @@ import {
   ArrowRight,
   Check,
   Copy,
+  ImageIcon,
+  Loader2,
   Sparkles,
   Tag,
+  Trash2,
   Type,
+  Upload,
   User,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
 import { WaPhonePreview, normalizeTemplateButtons } from '@/components/settings/wa-phone-preview';
+import { templateNeedsHeaderMedia, type HeaderMedia } from '@/lib/broadcasts/header-media';
 
 type VariableType = 'static' | 'field' | 'custom_field';
 
@@ -30,6 +35,9 @@ interface Step3Props {
   template: MessageTemplate;
   variables: Record<string, VariableMapping>;
   onUpdate: (variables: Record<string, VariableMapping>) => void;
+  /** Image / video sent in the header of every message (media-header templates). */
+  headerMedia: HeaderMedia | null;
+  onHeaderMediaChange: (media: HeaderMedia | null) => void;
   onNext: () => void;
   onBack: () => void;
 }
@@ -62,10 +70,15 @@ export function Step3Personalize({
   template,
   variables,
   onUpdate,
+  headerMedia,
+  onHeaderMediaChange,
   onNext,
   onBack,
 }: Step3Props) {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  const mediaKind = templateNeedsHeaderMedia(template.header_type);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [linkDraft, setLinkDraft] = useState('');
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingFields, setLoadingFields] = useState(true);
   const [firstContact, setFirstContact] = useState<Contact | null>(null);
@@ -149,6 +162,59 @@ export function Step3Personalize({
     });
   }
 
+  // Meta takes JPEG/PNG up to 5 MB for an image header and MP4/3GP up to 16 MB
+  // for a video header, so reject anything else here, before the send.
+  async function handleMediaFile(file: File) {
+    if (!mediaKind || !user) return;
+    const isImage = mediaKind === 'image';
+    if (isImage && !/^image\/(jpeg|png)$/.test(file.type)) {
+      toast.error('Use a JPEG or PNG image.');
+      return;
+    }
+    if (!isImage && !/^video\/(mp4|3gpp)$/.test(file.type)) {
+      toast.error('Use an MP4 or 3GP video.');
+      return;
+    }
+    const maxMb = isImage ? 5 : 16;
+    if (file.size > maxMb * 1024 * 1024) {
+      toast.error(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is ${maxMb} MB.`);
+      return;
+    }
+    setMediaUploading(true);
+    try {
+      const supabase = createClient();
+      const ext = file.name.split('.').pop()?.toLowerCase() || (isImage ? 'jpg' : 'mp4');
+      const path = `${user.id}/broadcast-header-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { cacheControl: '3600', upsert: true, contentType: file.type });
+      if (upErr) {
+        toast.error(`Upload failed: ${upErr.message}`);
+        return;
+      }
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('avatars').getPublicUrl(path);
+      onHeaderMediaChange({ type: mediaKind, url: publicUrl });
+      toast.success(isImage ? 'Image added' : 'Video added');
+    } finally {
+      setMediaUploading(false);
+    }
+  }
+
+  function applyLink() {
+    if (!mediaKind) return;
+    const url = linkDraft.trim();
+    if (!/^https:\/\/\S+$/i.test(url)) {
+      toast.error('Paste a public https:// link to the file.');
+      return;
+    }
+    onHeaderMediaChange({ type: mediaKind, url });
+    setLinkDraft('');
+  }
+
+  const mediaMissing = !!mediaKind && !headerMedia;
+
   const previewContact = firstContact ?? SAMPLE_CONTACT;
   const previewCustomValues = useMemo(
     () => (firstContact ? firstContactCustomValues : new Map<string, string>()),
@@ -212,28 +278,123 @@ export function Step3Personalize({
     );
   }
 
+  const sourceBtn = (active: boolean) =>
+    `rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+      active
+        ? 'border-[var(--brand)] bg-[var(--brand-50)] text-[color:var(--brand-deep)]'
+        : 'border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-2)] hover:border-[var(--brand-200)] hover:bg-[var(--brand-50)]'
+    }`;
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-[#0c1f17]">Personalize Message</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Map each template variable to a contact field, custom field, or a
-          fixed value — then check the live preview on the right.
+        <h2 className="text-xl font-semibold text-[color:var(--ink)]">Personalize message</h2>
+        <p className="mt-1 text-sm text-[color:var(--ink-2)]">
+          Fill in each variable with a contact field, a custom field, or a fixed value. The preview on the
+          right updates as you go.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* ── Variable mapping ── */}
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {/* ── Left: header media + variables ── */}
+        <div className="min-w-0 space-y-4">
+          {mediaKind && (
+            <section
+              className={`rounded-xl border bg-[var(--surface)] p-5 shadow-sm ${
+                mediaMissing ? 'border-amber-300' : 'border-[var(--line)]'
+              }`}
+            >
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-[color:var(--ink)]">
+                    <ImageIcon className="h-4 w-4 text-[var(--brand)]" />
+                    Header {mediaKind}
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                      Required
+                    </span>
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[color:var(--ink-2)]">
+                    This template has a {mediaKind} header. WhatsApp needs the {mediaKind} attached to every
+                    message, and rejects the broadcast without it.
+                  </p>
+                </div>
+              </div>
+
+              {headerMedia ? (
+                <div className="flex items-center gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5">
+                  {headerMedia.type === 'image' ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={headerMedia.url} alt="" className="h-14 w-14 rounded-md object-cover" />
+                  ) : (
+                    <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[var(--line)]">
+                      <ImageIcon className="h-5 w-5 text-[var(--ink-3)]" />
+                    </div>
+                  )}
+                  <p className="min-w-0 flex-1 truncate text-xs text-[color:var(--ink-2)]">{headerMedia.url}</p>
+                  <button
+                    type="button"
+                    onClick={() => onHeaderMediaChange(null)}
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <label
+                    htmlFor="broadcast-header-media"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] px-4 py-6 text-center transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-50)]"
+                  >
+                    {mediaUploading ? (
+                      <Loader2 className="h-5 w-5 animate-spin text-[var(--brand)]" />
+                    ) : (
+                      <Upload className="h-5 w-5 text-[var(--ink-3)]" />
+                    )}
+                    <span className="text-sm font-medium text-[color:var(--ink)]">
+                      {mediaUploading ? 'Uploading…' : `Upload ${mediaKind}`}
+                    </span>
+                    <span className="text-xs text-[color:var(--ink-3)]">
+                      {mediaKind === 'image' ? 'JPEG or PNG, up to 5 MB' : 'MP4 or 3GP, up to 16 MB'}
+                    </span>
+                    <input
+                      id="broadcast-header-media"
+                      type="file"
+                      accept={mediaKind === 'image' ? 'image/jpeg,image/png' : 'video/mp4,video/3gpp'}
+                      className="hidden"
+                      disabled={mediaUploading}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void handleMediaFile(f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={linkDraft}
+                      onChange={(e) => setLinkDraft(e.target.value)}
+                      placeholder={`…or paste a public https:// link to the ${mediaKind}`}
+                      aria-label={`${mediaKind} link`}
+                      className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-sm text-[color:var(--ink)] outline-none placeholder:text-[var(--ink-4)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-100)]"
+                    />
+                    <Button type="button" variant="outline" size="sm" onClick={applyLink} disabled={!linkDraft.trim()}>
+                      Use link
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
           {placeholders.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#e7ece9] bg-white p-8 text-center">
-              <Sparkles className="mx-auto h-6 w-6 text-emerald-400" />
-              <p className="mt-3 text-sm font-medium text-[#0c1f17]">
-                Nothing to personalize
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                This template has no variables — every recipient gets the
-                exact same message.
+            <div className="rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] p-8 text-center">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-50)]">
+                <Sparkles className="h-5 w-5 text-[var(--brand)]" />
+              </div>
+              <p className="mt-3 text-sm font-medium text-[color:var(--ink)]">Nothing to personalize</p>
+              <p className="mt-1 text-sm text-[color:var(--ink-2)]">
+                This template has no variables, so every recipient gets the same message.
               </p>
             </div>
           ) : (
@@ -243,29 +404,27 @@ export function Step3Personalize({
               const filled = !!mapping.value?.trim();
 
               return (
-                <div
+                <section
                   key={placeholder}
-                  className={`rounded-xl border bg-white p-4 shadow-sm transition-colors ${
-                    filled ? 'border-[#e7ece9]' : 'border-amber-200'
+                  className={`rounded-xl border bg-[var(--surface)] p-5 shadow-sm transition-colors ${
+                    filled ? 'border-[var(--line)]' : 'border-amber-300'
                   }`}
                 >
-                  <div className="mb-3 flex items-center gap-2">
-                    <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-mono font-semibold text-emerald-700">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span className="inline-flex items-center rounded-md bg-[var(--brand-50)] px-2 py-0.5 font-mono text-xs font-semibold text-[color:var(--brand-deep)]">
                       {placeholder}
                     </span>
                     {filled ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand-deep)]">
                         <Check className="h-3 w-3" /> Mapped
                       </span>
                     ) : (
-                      <span className="text-xs font-medium text-amber-600">Needs a value</span>
+                      <span className="text-xs font-medium text-amber-700">Needs a value</span>
                     )}
                   </div>
 
-                  {/* Segmented type picker — a tap-to-switch pill row reads
-                      faster than a dropdown for a 3-option choice, and
-                      keeps all options visible at once. */}
-                  <div className="mb-3 inline-flex rounded-lg border border-[#e7ece9] bg-[#f8faf9] p-0.5">
+                  {/* Source picker: three options stay visible, no dropdown */}
+                  <div className="mb-3 inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-0.5">
                     {TYPE_OPTIONS.map((opt) => {
                       const active = mapping.type === opt.value;
                       return (
@@ -273,10 +432,10 @@ export function Step3Personalize({
                           key={opt.value}
                           type="button"
                           onClick={() => updateVariable(key, { type: opt.value, value: '' })}
-                          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                             active
-                              ? 'bg-emerald-500 text-white shadow-sm'
-                              : 'text-slate-500 hover:text-[#0c1f17]'
+                              ? 'bg-[var(--brand)] !text-[#fff] shadow-sm'
+                              : 'text-[color:var(--ink-2)] hover:text-[color:var(--ink)]'
                           }`}
                         >
                           <opt.icon className="h-3.5 w-3.5" />
@@ -291,7 +450,7 @@ export function Step3Personalize({
                       value={mapping.value}
                       onChange={(e) => updateVariable(key, { value: e.target.value })}
                       placeholder="Enter the value every recipient sees…"
-                      className="border-[#e7ece9] bg-white text-[#0c1f17] placeholder:text-slate-400"
+                      className="border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink)] placeholder:text-[var(--ink-4)]"
                     />
                   ) : mapping.type === 'field' ? (
                     <div className="flex flex-wrap gap-2">
@@ -300,21 +459,17 @@ export function Step3Personalize({
                           key={field.value}
                           type="button"
                           onClick={() => updateVariable(key, { value: field.value })}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            mapping.value === field.value
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-[#e7ece9] bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50'
-                          }`}
+                          className={sourceBtn(mapping.value === field.value)}
                         >
                           {field.label}
                         </button>
                       ))}
                     </div>
                   ) : loadingFields ? (
-                    <p className="text-xs text-slate-400">Loading custom fields…</p>
+                    <p className="text-xs text-[color:var(--ink-3)]">Loading custom fields…</p>
                   ) : customFields.length === 0 ? (
-                    <p className="text-xs text-slate-400">
-                      You have no custom fields yet — add one in Contacts.
+                    <p className="text-xs text-[color:var(--ink-3)]">
+                      You have no custom fields yet. Add one in Contacts.
                     </p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
@@ -323,80 +478,71 @@ export function Step3Personalize({
                           key={f.id}
                           type="button"
                           onClick={() => updateVariable(key, { value: f.id })}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            mapping.value === f.id
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                              : 'border-[#e7ece9] bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50'
-                          }`}
+                          className={sourceBtn(mapping.value === f.id)}
                         >
                           {f.field_name}
                         </button>
                       ))}
                     </div>
                   )}
-                </div>
+                </section>
               );
             })
           )}
 
           {unmappedKeys.length > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
-              Map every placeholder before continuing — still missing{' '}
-              <span className="font-mono font-semibold">{unmappedKeys.join(', ')}</span>.
-              Otherwise those placeholders ship to Meta as empty strings.
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+              Fill every variable before continuing. Still missing{' '}
+              <span className="font-mono font-semibold">{unmappedKeys.join(', ')}</span>, which would reach
+              recipients as empty text.
             </div>
           )}
         </div>
 
-        {/* ── Live preview — a phone-style mockup so this reads as what
-            the recipient will actually see, not an abstract text block ── */}
-        <div className="lg:sticky lg:top-4 lg:self-start">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Live Preview
-            </p>
-            <button
-              type="button"
-              onClick={copyPreview}
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:text-emerald-700"
-            >
-              <Copy className="h-3 w-3" /> Copy
-            </button>
-          </div>
+        {/* ── Right: phone preview ── */}
+        <aside className="lg:sticky lg:top-4 lg:self-start">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-3)]">Live preview</p>
+              <button
+                type="button"
+                onClick={copyPreview}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[color:var(--brand-deep)] hover:underline"
+              >
+                <Copy className="h-3 w-3" /> Copy text
+              </button>
+            </div>
 
-          <div className="rounded-3xl bg-gradient-to-b from-[#f4f9f6] to-[#e6efe9] px-3 py-6">
-            <WaPhonePreview
-              businessName={profile?.business_name ?? profile?.full_name ?? 'Your Business'}
-              headerType={template.header_type ?? ''}
-              headerContent={template.header_content ?? ''}
-              body={previewText}
-              footer={template.footer_text ?? ''}
-              buttons={normalizeTemplateButtons(template.buttons)}
-              sampleValues={[]}
-            />
+            <div className="rounded-2xl bg-gradient-to-b from-[#f4f9f6] to-[#e6efe9] px-3 py-6">
+              <WaPhonePreview
+                businessName={profile?.business_name ?? profile?.full_name ?? 'Your Business'}
+                headerType={template.header_type ?? ''}
+                headerContent={mediaKind ? (headerMedia?.url ?? '') : (template.header_content ?? '')}
+                body={previewText}
+                footer={template.footer_text ?? ''}
+                buttons={normalizeTemplateButtons(template.buttons)}
+                sampleValues={[]}
+              />
+            </div>
+            <p className="mt-3 text-center text-xs text-[color:var(--ink-2)]">
+              {loadingPreview ? 'Loading preview…' : `Previewing as ${previewLabel}`}
+            </p>
+            <p className="mt-1 text-center text-[11px] text-[color:var(--ink-3)]">
+              Variables are filled in per recipient when the campaign is sent.
+            </p>
           </div>
-          <p className="mt-2 text-center text-[11px] text-slate-500">
-            {loadingPreview ? 'Loading preview…' : `Previewing as ${previewLabel}`}
-          </p>
-          <p className="mt-2 text-[11px] text-slate-400">
-            Variables are filled in per recipient when the campaign is sent.
-          </p>
-        </div>
+        </aside>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#e7ece9] pt-4">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          className="border-[#e7ece9] text-slate-600 hover:bg-[#f8faf9]"
-        >
+      <div className="flex items-center justify-between border-t border-[var(--line)] pt-5">
+        <Button variant="outline" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
         <Button
           onClick={onNext}
-          disabled={unmappedKeys.length > 0}
-          className="bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50"
+          disabled={unmappedKeys.length > 0 || mediaMissing || mediaUploading}
+          className="bg-[var(--brand)] !text-[#fff] hover:bg-[var(--brand-deep)] disabled:opacity-50"
         >
           Next
           <ArrowRight className="h-4 w-4" />

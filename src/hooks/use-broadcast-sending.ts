@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADER_MEDIA_KEY, type HeaderMedia } from '@/lib/broadcasts/header-media';
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Contact, MessageTemplate } from '@/types';
@@ -66,6 +67,8 @@ interface BroadcastPayload {
   agentType?: string | null;
   /** Specific agents.id, when agentType isn't 'ecommerce'. */
   agentId?: string | null;
+  /** Image / video attached to the header of every message (templates with a media header). */
+  headerMedia?: HeaderMedia | null;
 }
 
 interface UseBroadcastSendingReturn {
@@ -396,6 +399,8 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             tagIds: payload.audience.tagIds,
             customField: payload.audience.customField,
             excludeTagIds: payload.audience.excludeTagIds,
+            // Stored so Resume and the sweep send the same header media.
+            ...(payload.headerMedia ? { [HEADER_MEDIA_KEY]: payload.headerMedia } : {}),
           },
           // Which agent answers replies to this campaign (broadcast
           // wizard's "Who replies to this campaign?" picker). Read back
@@ -484,6 +489,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           })),
           template_name: payload.template.name,
           template_language: payload.template.language ?? 'en_US',
+          header_media: payload.headerMedia ?? undefined,
         });
         const failAll = (error: string) => ({
           results: batch.map(

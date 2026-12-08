@@ -223,9 +223,23 @@ function readCellValue(cellAttrs: string, cellBody: string, sharedStrings: strin
       return '';
     default:
       // Numbers arrive as their exact decimal text — return it untouched so a
-      // long mobile number keeps every digit.
-      return raw;
+      // long mobile number keeps every digit. The one exception: a whole number
+      // with trailing zeros is stored by Excel in exponent form (8509635020 is
+      // saved as 8.50963502E9). Unlike a CSV export, a real numeric cell is
+      // exact, so expand it back to plain digits.
+      return expandExponent(raw);
   }
+}
+
+/** "8.50963502E9" -> "8509635020". Leaves anything it cannot expand exactly. */
+function expandExponent(raw: string): string {
+  const m = raw.trim().match(/^(\d)(?:\.(\d+))?E\+?(\d+)$/i);
+  if (!m) return raw;
+  const frac = m[2] ?? '';
+  const exp = Number(m[3]);
+  // Excel keeps 15 significant digits; beyond that the value is not exact.
+  if (exp + 1 > 15 || frac.length > exp) return raw;
+  return m[1] + frac + '0'.repeat(exp - frac.length);
 }
 
 // ── Public API ────────────────────────────────────────────────────────────

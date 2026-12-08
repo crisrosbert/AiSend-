@@ -217,7 +217,7 @@ export function TemplateManager() {
       const value = btn.value.trim();
       if (!btn.text.trim() || !value) continue;
       if (btn.type === 'phone' && !value.startsWith('+')) {
-        toast.error(`"${btn.text}" button needs the country code too, e.g. +919876543210 — not just ${value}.`);
+        toast.error(`"${btn.text}" button needs the country code too, e.g. +91XXXXXXXXXX — not just ${value}.`);
         return;
       }
       if (btn.type === 'url' && !/^https?:\/\/.+/i.test(value)) {
@@ -332,12 +332,6 @@ export function TemplateManager() {
 
   return (
     <div className="space-y-6 mt-4">
-      {/* PRE-BUILT TEMPLATE LIBRARY */}
-      <TemplateLibrary onUsed={() => { if (user) fetchTemplates(user.id); }} />
-
-      {/* DIVIDER */}
-      <div className="border-t border-[#e7ece9]" />
-
       {/* YOUR TEMPLATES */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -374,7 +368,7 @@ export function TemplateManager() {
         <Card className="bg-white border-[#e7ece9]">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-slate-500 text-sm">No templates yet.</p>
-            <p className="text-slate-400 text-xs mt-1">Use a template from the library above or create your own.</p>
+            <p className="text-slate-400 text-xs mt-1">Use a template from the library below or create your own.</p>
           </CardContent>
         </Card>
       ) : (
@@ -419,6 +413,12 @@ export function TemplateManager() {
           ))}
         </div>
       )}
+
+      {/* DIVIDER */}
+      <div className="border-t border-[#e7ece9]" />
+
+      {/* PRE-BUILT TEMPLATE LIBRARY — below the user's own templates so "New Template" is the first thing on the tab */}
+      <TemplateLibrary onUsed={() => { if (user) fetchTemplates(user.id); }} />
 
       {/* New Template Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -745,7 +745,7 @@ export function TemplateManager() {
                         className="w-32 shrink-0 border-[#e7ece9] bg-white text-[#0c1f17] placeholder:text-slate-400"
                       />
                       <Input
-                        placeholder={btn.type === 'url' ? 'https://performancemktg.net' : '+919876543210'}
+                        placeholder={btn.type === 'url' ? 'https://performancemktg.net' : '+91XXXXXXXXXX'}
                         value={btn.value}
                         onChange={(e) => {
                           const next = [...form.buttons];

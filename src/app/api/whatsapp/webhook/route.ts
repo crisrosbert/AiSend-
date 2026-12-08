@@ -620,6 +620,11 @@ async function handleStatusUpdate(
   if (status.status === 'sent' && !('sent_at' in update)) update.sent_at = tsIso
   if (status.status === 'delivered') update.delivered_at = tsIso
   if (status.status === 'read') update.read_at = tsIso
+  // Keep Meta's reason on the recipient so the campaign page can show it.
+  if (status.status === 'failed' && status.errors && status.errors.length > 0) {
+    const e = status.errors[0]
+    update.error_message = `${e.title || e.message || 'Delivery failed'} (code ${e.code ?? 'unknown'})`.slice(0, 500)
+  }
   const { error: recUpdateErr } = await supabaseAdmin()
     .from('broadcast_recipients')
     .update(update)

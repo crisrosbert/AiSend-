@@ -1,303 +1,351 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+// Campaign detail: who got the message, who read it, who replied, who failed.
+//
+// This route used to hold a stale copy of the Campaigns list, so clicking a
+// campaign only reloaded the list and there was no per-number view at all.
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-import { Broadcast } from '@/types';
-import { getBroadcastStatus } from '@/lib/broadcast-status';
 import { Button } from '@/components/ui/button';
+import { ArrowLeft, Download, Loader2, RefreshCw, Search } from 'lucide-react';
+import type { Broadcast, BroadcastRecipient } from '@/types';
+import { getBroadcastStatus } from '@/lib/broadcast-status';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { FileEdit, Plus, Radio, Trash2, Play } from 'lucide-react';
-import { useBusiness } from '@/hooks/use-business';
+  countRecipients,
+  explainFailure,
+  matchesFilter,
+  recipientsToCsv,
+  type RecipientFilter,
+} from '@/lib/broadcasts/recipient-summary';
+import { ResendUnreadButton } from '@/components/broadcasts/resend-unread-button';
+import { ResumeBroadcastButton } from '@/components/broadcasts/resume-broadcast-button';
 
-function RateCell({
-  value,
-  total,
-  color,
-}: {
-  value: number;
-  total: number;
-  color: string;
-}) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#e7ece9]">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
-      </div>
-      <span className="text-xs tabular-nums text-slate-500">{pct}%</span>
-    </div>
-  );
+const PAGE_SIZE = 1000;
+const MAX_ROWS = 20000;
+const POLL_MS = 15000;
+
+type Row = BroadcastRecipient & { contact?: { name?: string | null; phone?: string | null } | null };
+
+const STATUS_STYLE: Record<string, { label: string; cls: string }> = {
+  pending: { label: 'Pending', cls: 'bg-[var(--surface-2)] text-[color:var(--ink-2)] border-[var(--line-strong)]' },
+  sent: { label: 'Sent', cls: 'bg-[#EAF2FB] text-[#1D4E89] border-[#C9DDF3]' },
+  delivered: { label: 'Delivered', cls: 'bg-[var(--brand-50)] text-[color:var(--brand-deep)] border-[var(--brand-200)]' },
+  read: { label: 'Read', cls: 'bg-[var(--brand-100)] text-[color:var(--brand-deep)] border-[var(--brand-200)]' },
+  replied: { label: 'Replied', cls: 'bg-[#F1EAFB] text-[#5B2A99] border-[#DCCBF3]' },
+  failed: { label: 'Failed', cls: 'bg-red-50 text-red-700 border-red-200' },
+};
+
+function fmt(iso?: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-export default function BroadcastsPage() {
-  const router = useRouter();
-  const supabase = createClient();
+export default function CampaignDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
 
-  const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
-  const [drafts, setDrafts] = useState<Broadcast[]>([]);
+  const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
+  const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const { businessId, loading: businessLoading } = useBusiness();
+  const [refreshing, setRefreshing] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const [filter, setFilter] = useState<RecipientFilter>('all');
+  const [query, setQuery] = useState('');
 
-  const fetchBroadcasts = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (businessLoading) return;
-      if (!businessId) { setDrafts([]); setBroadcasts([]); setLoading(false); return; }
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!id) return;
+      if (quiet) setRefreshing(true);
+      try {
+        const supabase = createClient();
+        const { data: bc, error: bcErr } = await supabase.from('broadcasts').select('*').eq('id', id).maybeSingle();
+        if (bcErr) throw bcErr;
+        if (!bc) {
+          setMissing(true);
+          return;
+        }
+        setBroadcast(bc as Broadcast);
 
-      const { data, error } = await supabase
-        .from('broadcasts')
-        .select('*')
-        .eq('business_id', businessId)
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      const all = data ?? [];
-      setDrafts(all.filter((b) => b.status === 'draft'));
-      setBroadcasts(all.filter((b) => b.status !== 'draft'));
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load broadcasts');
-    } finally {
-      setLoading(false);
-    }
-  }, [supabase, businessId, businessLoading]);
-
-  useEffect(() => { fetchBroadcasts(); }, [fetchBroadcasts]);
-
-  async function deleteDraft(id: string) {
-    setDeletingId(id);
-    try {
-      const res = await fetch(`/api/broadcasts/draft?id=${id}`, { method: 'DELETE' });
-      if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d.error ?? 'Delete failed');
+        const all: Row[] = [];
+        for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
+          const { data, error } = await supabase
+            .from('broadcast_recipients')
+            .select('*, contact:contacts(name, phone)')
+            .eq('broadcast_id', id)
+            .order('created_at', { ascending: true })
+            .range(from, from + PAGE_SIZE - 1);
+          if (error) throw error;
+          all.push(...((data ?? []) as unknown as Row[]));
+          if (!data || data.length < PAGE_SIZE) break;
+        }
+        setRows(all);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Could not load this campaign');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-      toast.success('Draft deleted');
-      fetchBroadcasts();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete draft');
-    } finally {
-      setDeletingId(null);
-      setConfirmDeleteId(null);
-    }
+    },
+    [id],
+  );
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const counts = useMemo(() => countRecipients(rows), [rows]);
+
+  // Keep the numbers fresh while WhatsApp is still reporting back.
+  const live = !!broadcast && (broadcast.status === 'sending' || counts.pending > 0 || counts.inTransit > 0);
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === 'visible') void load(true);
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, [live, load]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (!matchesFilter(r.status, filter)) return false;
+      if (!q) return true;
+      return (r.contact?.name ?? '').toLowerCase().includes(q) || (r.contact?.phone ?? '').toLowerCase().includes(q);
+    });
+  }, [rows, filter, query]);
+
+  function exportCsv() {
+    const csv = recipientsToCsv(
+      visible.map((r) => ({
+        name: r.contact?.name ?? null,
+        phone: r.contact?.phone ?? null,
+        status: r.status,
+        sent_at: r.sent_at,
+        delivered_at: r.delivered_at,
+        read_at: r.read_at,
+        replied_at: r.replied_at,
+        error_message: r.error_message,
+      })),
+    );
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(broadcast?.name ?? 'campaign').replace(/[^a-z0-9-_]+/gi, '_')}-${filter}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
-  return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0c1f17]" style={{ fontFamily: 'var(--font-display)' }}>
-            Campaigns
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Send bulk messages to your contacts using approved templates.
-          </p>
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-[1320px] px-4 py-10 sm:px-6 lg:px-10">
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--brand)]" />
         </div>
-        <Button
-          onClick={() => router.push('/broadcasts/new')}
-          className="bg-emerald-500 text-white hover:bg-emerald-600"
-        >
-          <Plus className="h-4 w-4" />
-          New Broadcast
-        </Button>
       </div>
+    );
+  }
 
-      {/* Drafts section */}
-      {drafts.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <FileEdit className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-bold text-[#0c1f17]">
-              Saved drafts ({drafts.length})
-            </h2>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {drafts.map((draft) => {
-              const af = (draft.audience_filter as Record<string, unknown>) ?? {};
-              const audienceType = (af.type as string) ?? 'all';
-              const step = typeof af._current_step === 'number' ? af._current_step : 0;
-              const stepLabels = ['Template', 'Audience', 'Personalise', 'Review'];
-              const isDeleting = deletingId === draft.id;
-              const isConfirming = confirmDeleteId === draft.id;
-
-              return (
-                <div
-                  key={draft.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#e7ece9] bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div className="mb-3 space-y-1">
-                    <p className="font-semibold text-[#0c1f17]">{draft.name}</p>
-                    {draft.template_name && (
-                      <p className="text-xs text-slate-500">
-                        Template: <span className="font-medium text-slate-700">{draft.template_name}</span>
-                      </p>
-                    )}
-                    <p className="text-xs text-slate-500">
-                      Audience: <span className="font-medium capitalize text-slate-700">{audienceType}</span>
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Last step:{' '}
-                      <span className="font-medium text-emerald-600">{stepLabels[step] ?? 'Template'}</span>
-                    </p>
-                    <p className="text-xs text-slate-400">
-                      {new Date(draft.created_at).toLocaleDateString(undefined, {
-                        day: 'numeric', month: 'short', year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => router.push(`/broadcasts/new?draft=${draft.id}`)}
-                      className="flex-1 bg-emerald-500 text-white hover:bg-emerald-600"
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      Resume
-                    </Button>
-
-                    {/* Inline confirm — same pattern as broadcasts/[id]/page.tsx */}
-                    {isConfirming ? (
-                      <div className="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1">
-                        <span className="text-xs text-red-600">Sure?</span>
-                        <button
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-1 text-xs text-slate-400 hover:text-slate-700"
-                        >
-                          No
-                        </button>
-                        <button
-                          onClick={() => deleteDraft(draft.id)}
-                          disabled={isDeleting}
-                          className="px-1 text-xs text-red-600 hover:text-red-700 disabled:opacity-50"
-                        >
-                          {isDeleting ? '…' : 'Yes'}
-                        </button>
-                      </div>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setConfirmDeleteId(draft.id)}
-                        className="border-[#e7ece9] bg-white text-slate-400 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+  if (missing || !broadcast) {
+    return (
+      <div className="mx-auto w-full max-w-[1320px] px-4 py-10 sm:px-6 lg:px-10">
+        <Link href="/broadcasts" className="inline-flex items-center gap-1.5 text-sm text-[color:var(--ink-2)] hover:text-[color:var(--ink)]">
+          <ArrowLeft className="h-4 w-4" /> Campaigns
+        </Link>
+        <div className="mt-6 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] p-10 text-center text-sm text-[color:var(--ink-2)]">
+          This campaign was not found. It may have been deleted.
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {/* Sent broadcasts */}
+  const bStatus = getBroadcastStatus(broadcast.status);
+  const stats: { key: RecipientFilter; label: string; value: number; hint?: string }[] = [
+    { key: 'all', label: 'Recipients', value: counts.total },
+    { key: 'delivered', label: 'Delivered', value: counts.delivered },
+    { key: 'read', label: 'Read', value: counts.read },
+    { key: 'replied', label: 'Replied', value: counts.replied },
+    { key: 'failed', label: 'Failed', value: counts.failed },
+  ];
+  const tabs: { key: RecipientFilter; label: string; value: number }[] = [
+    { key: 'all', label: 'All', value: counts.total },
+    { key: 'delivered', label: 'Delivered', value: counts.delivered },
+    { key: 'read', label: 'Read', value: counts.read },
+    { key: 'replied', label: 'Replied', value: counts.replied },
+    { key: 'failed', label: 'Failed', value: counts.failed },
+    { key: 'pending', label: 'Not delivered yet', value: counts.pending + counts.inTransit },
+  ];
+  const pct = (n: number) => (counts.total > 0 ? Math.round((n / counts.total) * 100) : 0);
+  const unread = Math.max(0, counts.delivered - counts.read) + counts.inTransit;
+
+  return (
+    <div className="mx-auto w-full max-w-[1320px] space-y-6 px-4 pb-10 pt-2 sm:px-6 lg:px-10">
       <div className="space-y-3">
-        {drafts.length > 0 && broadcasts.length > 0 && (
-          <h2 className="text-sm font-bold text-[#0c1f17]">Sent campaigns</h2>
-        )}
-
-        {loading ? (
-          <div className="flex h-32 items-center justify-center">
-            <span className="text-sm text-slate-400">Loading…</span>
-          </div>
-        ) : broadcasts.length === 0 && drafts.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-[#e7ece9] bg-white shadow-sm">
-            <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500">
-              <Radio className="h-7 w-7" />
+        <Link href="/broadcasts" className="inline-flex items-center gap-1.5 text-sm text-[color:var(--ink-2)] hover:text-[color:var(--ink)]">
+          <ArrowLeft className="h-4 w-4" /> Campaigns
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="truncate text-2xl font-semibold tracking-tight text-[color:var(--ink)]">{broadcast.name}</h1>
+              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${bStatus.classes}`}>
+                {bStatus.label}
+              </span>
             </div>
-            <p className="text-sm font-semibold text-[#0c1f17]">No broadcasts yet</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Create your first broadcast to reach your contacts at scale.
+            <p className="mt-1 text-sm text-[color:var(--ink-2)]">
+              Template <span className="font-medium text-[color:var(--ink)]">{broadcast.template_name}</span>
+              {' · '}
+              {broadcast.template_language ?? 'en_US'}
+              {' · '}
+              {fmt(broadcast.created_at)}
             </p>
-            <Button
-              onClick={() => router.push('/broadcasts/new')}
-              className="mt-4 bg-emerald-500 text-white hover:bg-emerald-600"
-            >
-              <Plus className="h-4 w-4" />
-              New Broadcast
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ResumeBroadcastButton broadcastId={broadcast.id} onFinished={() => void load(true)} />
+            {unread > 0 && <ResendUnreadButton broadcast={broadcast} unreadCount={unread} />}
+            <Button variant="outline" size="sm" onClick={() => void load(true)} disabled={refreshing}>
+              {refreshing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+              Refresh
             </Button>
           </div>
-        ) : broadcasts.length === 0 ? (
-          <div className="flex h-32 flex-col items-center justify-center rounded-2xl border border-[#e7ece9] bg-white shadow-sm">
-            <p className="text-sm text-slate-400">
-              No sent campaigns yet — finish a draft to send your first broadcast.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[#e7ece9] bg-white shadow-sm">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-[#e7ece9] hover:bg-transparent">
-                  <TableHead className="text-slate-400">Name</TableHead>
-                  <TableHead className="hidden text-slate-400 md:table-cell">Template</TableHead>
-                  <TableHead className="hidden text-right text-slate-400 sm:table-cell">Recipients</TableHead>
-                  <TableHead className="hidden text-slate-400 lg:table-cell">Delivery</TableHead>
-                  <TableHead className="hidden text-slate-400 lg:table-cell">Read</TableHead>
-                  <TableHead className="text-slate-400">Status</TableHead>
-                  <TableHead className="hidden text-slate-400 sm:table-cell">Date</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {broadcasts.map((broadcast) => {
-                  const status = getBroadcastStatus(broadcast.status);
-                  return (
-                    <TableRow
-                      key={broadcast.id}
-                      className="cursor-pointer border-[#e7ece9] hover:bg-[#f8faf9]"
-                      onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
-                    >
-                      <TableCell className="font-semibold text-[#0c1f17]">{broadcast.name}</TableCell>
-                      <TableCell className="hidden text-slate-600 md:table-cell">{broadcast.template_name}</TableCell>
-                      <TableCell className="hidden text-right text-slate-600 tabular-nums sm:table-cell">{broadcast.total_recipients}</TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        <RateCell value={broadcast.delivered_count} total={broadcast.total_recipients} color="bg-emerald-500" />
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        <RateCell value={broadcast.read_count} total={broadcast.total_recipients} color="bg-blue-500" />
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}>
-                          {status.pulse && (
-                            <span className="relative flex h-1.5 w-1.5">
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
-                              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-yellow-400" />
-                            </span>
-                          )}
-                          {status.label}
-                        </span>
-                      </TableCell>
-                      <TableCell className="hidden text-slate-400 sm:table-cell">
-                        {broadcast.status === 'scheduled' && broadcast.scheduled_at ? (
-                          <span className="text-blue-400">
-                            {new Date(broadcast.scheduled_at).toLocaleDateString([], {
-                              month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-                            })}
-                          </span>
-                        ) : (
-                          new Date(broadcast.created_at).toLocaleDateString()
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+        </div>
       </div>
+
+      {/* Headline numbers: click one to filter the list below */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {stats.map((s) => {
+          const active = filter === s.key;
+          const danger = s.key === 'failed' && s.value > 0;
+          return (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => setFilter(s.key)}
+              aria-pressed={active}
+              className={`rounded-xl border p-4 text-left transition-all ${
+                active
+                  ? 'border-[var(--brand)] bg-[var(--brand-50)] ring-2 ring-[var(--brand-100)]'
+                  : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--line-strong)] hover:shadow-sm'
+              }`}
+            >
+              <p className="text-xs font-medium text-[color:var(--ink-3)]">{s.label}</p>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums ${danger ? 'text-red-600' : 'text-[color:var(--ink)]'}`}>
+                {s.value.toLocaleString()}
+              </p>
+              {s.key !== 'all' && (
+                <p className="mt-0.5 text-xs text-[color:var(--ink-3)]">{pct(s.value)}% of {counts.total.toLocaleString()}</p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {(counts.pending > 0 || counts.inTransit > 0) && (
+        <p className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs leading-relaxed text-[color:var(--ink-2)]">
+          {counts.inTransit > 0 && <>{counts.inTransit} message{counts.inTransit === 1 ? '' : 's'} accepted by WhatsApp but not confirmed delivered yet. This updates by itself. </>}
+          {counts.pending > 0 && <>{counts.pending} not sent yet.</>}
+        </p>
+      )}
+
+      {/* Filters + search */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Recipient status">
+          {tabs.map((t) => {
+            const active = filter === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(t.key)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-[var(--brand)] bg-[var(--brand)] !text-[#fff]'
+                    : 'border-[var(--line-strong)] bg-[var(--surface)] text-[color:var(--ink-2)] hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                {t.label}
+                <span className={active ? 'opacity-80' : 'text-[color:var(--ink-3)]'}>{t.value}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-3)]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name or number"
+              aria-label="Search recipients"
+              className="h-9 w-56 rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[color:var(--ink)] outline-none placeholder:text-[var(--ink-4)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand-100)]"
+            />
+          </div>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={visible.length === 0}>
+            <Download className="h-3.5 w-3.5" />
+            Download CSV
+          </Button>
+        </div>
+      </div>
+
+      {/* Per-number table */}
+      <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[820px] text-sm">
+            <thead>
+              <tr className="border-b border-[var(--line)] bg-[var(--surface-2)] text-left text-xs font-semibold uppercase tracking-wide text-[color:var(--ink-3)]">
+                <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">Number</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Delivered</th>
+                <th className="px-4 py-3">Read</th>
+                <th className="px-4 py-3">Replied</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-[color:var(--ink-2)]">
+                    {rows.length === 0 ? 'No recipients were recorded for this campaign.' : 'No one matches this filter.'}
+                  </td>
+                </tr>
+              ) : (
+                visible.map((r) => {
+                  const st = STATUS_STYLE[r.status] ?? STATUS_STYLE.pending;
+                  return (
+                    <tr key={r.id} className="border-b border-[var(--line)] last:border-0 align-top">
+                      <td className="px-4 py-3 font-medium text-[color:var(--ink)]">{r.contact?.name?.trim() || 'Unknown'}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-[color:var(--ink-2)]">{r.contact?.phone ?? '—'}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${st.cls}`}>{st.label}</span>
+                        {r.status === 'failed' && (
+                          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-red-700">{explainFailure(r.error_message)}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[color:var(--ink-2)]">{fmt(r.delivered_at)}</td>
+                      <td className="px-4 py-3 text-xs text-[color:var(--ink-2)]">{fmt(r.read_at)}</td>
+                      <td className="px-4 py-3 text-xs text-[color:var(--ink-2)]">{fmt(r.replied_at)}</td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p className="text-xs text-[color:var(--ink-3)]">
+        Read and reply times appear only for people who have read receipts on. Someone can read a message and still
+        show as Delivered.
+      </p>
     </div>
   );
 }

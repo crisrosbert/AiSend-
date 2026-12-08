@@ -82,10 +82,38 @@ function maxPlaceholder(text: string): number {
   return max;
 }
 
-const COMMON_LANGUAGE_CODES = [
-  'en_US', 'en_GB', 'en', 'hi', 'es', 'es_ES', 'es_MX', 'fr', 'fr_FR',
-  'de', 'it', 'pt_BR', 'pt_PT', 'nl', 'pl', 'ru', 'tr', 'lt',
+// Template languages offered in the form. The value is the exact code Meta uses.
+const TEMPLATE_LANGUAGES: { code: string; label: string }[] = [
+  { code: 'en_US', label: 'English (US)' },
+  { code: 'hi', label: 'Hindi (हिन्दी)' },
+  { code: 'en_GB', label: 'English (UK)' },
+  { code: 'en', label: 'English' },
+  { code: 'bn', label: 'Bengali' },
+  { code: 'gu', label: 'Gujarati' },
+  { code: 'kn', label: 'Kannada' },
+  { code: 'ml', label: 'Malayalam' },
+  { code: 'mr', label: 'Marathi' },
+  { code: 'pa', label: 'Punjabi' },
+  { code: 'ta', label: 'Tamil' },
+  { code: 'te', label: 'Telugu' },
+  { code: 'ur', label: 'Urdu' },
+  { code: 'es', label: 'Spanish' },
+  { code: 'es_ES', label: 'Spanish (Spain)' },
+  { code: 'es_MX', label: 'Spanish (Mexico)' },
+  { code: 'fr', label: 'French' },
+  { code: 'de', label: 'German' },
+  { code: 'it', label: 'Italian' },
+  { code: 'pt_BR', label: 'Portuguese (Brazil)' },
+  { code: 'pt_PT', label: 'Portuguese (Portugal)' },
+  { code: 'nl', label: 'Dutch' },
+  { code: 'pl', label: 'Polish' },
+  { code: 'ru', label: 'Russian' },
+  { code: 'tr', label: 'Turkish' },
+  { code: 'ar', label: 'Arabic' },
+  { code: 'id', label: 'Indonesian' },
 ];
+
+const DEVANAGARI = /[\u0900-\u097F]/;
 
 export function TemplateManager() {
   const supabase = createClient();
@@ -435,20 +463,44 @@ export function TemplateManager() {
 
               <div className="space-y-2">
                 <Label className="text-slate-700">Language</Label>
-                <Input
-                  list="template-language-codes"
-                  placeholder="en_US"
-                  value={form.language}
-                  onChange={(e) => setForm({ ...form, language: e.target.value })}
-                  className="bg-white border-[#e7ece9] text-[#0c1f17] placeholder:text-slate-400"
-                />
-                <datalist id="template-language-codes">
-                  {COMMON_LANGUAGE_CODES.map((code) => (<option key={code} value={code} />))}
-                </datalist>
-                <p className="text-[11px] text-slate-400">
-                  Must match the exact code the template is approved under on Meta — e.g.{' '}
-                  <code>en_US</code> and <code>hi</code> are distinct.
-                </p>
+                <Select
+                  value={form.language || 'en_US'}
+                  onValueChange={(val) => setForm({ ...form, language: val || 'en_US' })}
+                >
+                  <SelectTrigger className="w-full bg-white border-[#e7ece9] text-[#0c1f17]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border-[#e7ece9]">
+                    {/* A language already on the form that is not in the list (older template) stays selectable. */}
+                    {!TEMPLATE_LANGUAGES.some((l) => l.code === form.language) && form.language && (
+                      <SelectItem value={form.language} className="text-[#0c1f17] focus:bg-slate-100">
+                        {form.language}
+                      </SelectItem>
+                    )}
+                    {TEMPLATE_LANGUAGES.map((l) => (
+                      <SelectItem key={l.code} value={l.code} className="text-[#0c1f17] focus:bg-slate-100">
+                        {l.label} · {l.code}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {DEVANAGARI.test(form.body_text) && form.language !== 'hi' ? (
+                  <p className="text-[11px] text-amber-700">
+                    Your message is in Hindi, so choose Hindi (hi) here.{' '}
+                    <button
+                      type="button"
+                      className="font-medium underline"
+                      onClick={() => setForm({ ...form, language: 'hi' })}
+                    >
+                      Set to Hindi
+                    </button>
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-400">
+                    Must match the language the template will be approved under on Meta; <code>en_US</code> and{' '}
+                    <code>hi</code> are different.
+                  </p>
+                )}
               </div>
             </div>
 

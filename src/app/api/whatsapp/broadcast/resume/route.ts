@@ -20,6 +20,7 @@
 // billing path, and they would drift. So this route decides WHO still
 // needs a message and delegates HOW to the endpoint that already knows.
 
+import { headerMediaFromAudienceFilter } from '@/lib/broadcasts/header-media'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
     // — and pay for — another tenant's campaign by guessing a uuid.
     const { data: broadcast } = await supabase
       .from('broadcasts')
-      .select('id, template_name, template_language, status')
+      .select('id, template_name, template_language, status, audience_filter')
       .eq('id', broadcastId)
       .eq('user_id', user.id)
       .maybeSingle()
@@ -123,6 +124,7 @@ export async function POST(request: Request) {
                 ],
                 template_name: broadcast.template_name,
                 template_language: broadcast.template_language ?? 'en_US',
+                header_media: headerMediaFromAudienceFilter(broadcast.audience_filter),
               }),
             })
             const data = await res.json().catch(() => ({}))

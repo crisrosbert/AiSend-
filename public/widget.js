@@ -241,9 +241,14 @@
     document.documentElement.style.setProperty('--aisend-primary', config.primary_color);
     var waStrip = document.getElementById('aisend-wa-strip');
     if (waStrip) {
-      // Rebuild the link at click time so it names the page the visitor is on now.
-      waStrip.addEventListener('click', function () {
-        waStrip.href = waLink(waDigits(config.business_phone), document.title, window.location.href);
+      // Refresh the link BEFORE the click (never inside it): the site's tracking
+      // script adds "(Ref ABC123)" at click time, and rewriting the link after
+      // that would drop the reference and the tap could never be matched to the chat.
+      var refreshWaLink = function () {
+        waStrip.setAttribute('href', waLink(waDigits(config.business_phone), document.title, window.location.href));
+      };
+      ['mouseenter', 'focus', 'touchstart'].forEach(function (ev) {
+        waStrip.addEventListener(ev, refreshWaLink, { passive: true });
       });
     }
     maybeAutoOpen();
@@ -260,6 +265,22 @@
 
   // Optional: open the chat once after N seconds, unless this page is excluded,
   // the visitor already opened it, or it already auto-opened in this tab.
+  // On phones the visible area changes when the browser's address bar or the
+  // keyboard appears. Pin the chat to the visible area so the header and its
+  // close button can never be pushed off the top of the screen.
+  function fitToVisibleArea() {
+    var panel = document.getElementById('aisend-panel');
+    var vv = window.visualViewport;
+    if (!panel || !vv) return;
+    if (window.innerWidth > 480) { panel.style.height = ''; panel.style.top = ''; return; }
+    panel.style.top = vv.offsetTop + 'px';
+    panel.style.height = vv.height + 'px';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitToVisibleArea);
+    window.visualViewport.addEventListener('scroll', fitToVisibleArea);
+  }
+
   function maybeAutoOpen() {
     if (config.auto_open_enabled !== true) return;
     if (isPathExcluded(window.location.pathname, parseExcludeList(config.auto_open_exclude))) return;
@@ -345,10 +366,14 @@
       renderSuggestions();
     }
     if (isOpen) {
-      setTimeout(function () {
-        var inp = document.getElementById('aisend-input');
-        if (inp) inp.focus();
-      }, 100);
+      fitToVisibleArea();
+      // On a phone, focusing here would pop the keyboard up over the greeting.
+      if (window.innerWidth > 480) {
+        setTimeout(function () {
+          var inp = document.getElementById('aisend-input');
+          if (inp) inp.focus();
+        }, 100);
+      }
     }
   }
 
@@ -716,7 +741,10 @@
       '.aisend-typing span:nth-child(2){animation-delay:.2s}' +
       '.aisend-typing span:nth-child(3){animation-delay:.4s}' +
       '@keyframes aisendBlink{0%,80%,100%{opacity:.3}40%{opacity:1}}' +
-      '@media(max-width:480px){.aisend-panel{width:100vw;height:100vh;max-width:100vw;max-height:100vh;bottom:0;right:0;border-radius:0}}';
+      '@media(max-width:480px){.aisend-panel{top:0;left:0;right:0;bottom:auto;width:100%;max-width:100%;height:100vh;max-height:none;border-radius:0}' +
+      '.aisend-header{padding-top:max(16px,env(safe-area-inset-top))}' +
+      '.aisend-close{width:44px;height:44px;margin:-8px -8px -8px 0;display:flex;align-items:center;justify-content:center;font-size:30px}}' +
+      '@supports(height:100dvh){@media(max-width:480px){.aisend-panel{height:100dvh}}}';
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);

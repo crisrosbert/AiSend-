@@ -172,7 +172,7 @@ Any one of these is a reason to slow down and review your list and templates. It
 
 # A safe campaign, from start to finish
 
-Here is the flow we would suggest for a small business that wants to send an offer to its customers without risking its number.
+Here is the flow we would suggest for a small business that wants to send an offer to its customers while following WhatsApp's policies.
 
 1. **Build the list from consent.** Use only contacts who agreed to hear from you on WhatsApp.
 2. **Write the template.** Use our [template generator](/tools/whatsapp-template-generator) to preview it and catch common rejection reasons.

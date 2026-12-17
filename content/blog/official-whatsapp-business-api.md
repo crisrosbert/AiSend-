@@ -81,7 +81,7 @@ Perform automated marketing actions, communicate directly with your customers, a
 
 ### Official, Secure & Built for Business
 
-WhatsApp Business API is the official solution by Meta for companies that wish to communicate with customers on a large scale. Create campaigns, automate conversations and integrate WhatsApp with the applications your company is using.
+The WhatsApp Business Platform is Meta's official way for companies to message customers at scale. PerfChat is an independent product built on it, and is not affiliated with Meta or WhatsApp. Create campaigns, automate conversations and integrate WhatsApp with the applications your company is using.
 
 ## Ready to Put WhatsApp to Work?
 
@@ -123,7 +123,7 @@ See how your WhatsApp campaigns are performing from one dashboard. Track deliver
 
 ### Connect With the Tools You Already Use
 
-WhatsApp doesn't have to work alone. Connect PerfChat with tools like Shopify, Zoho, HubSpot, Google Sheets, and other business tools to keep your workflows connected.
+WhatsApp doesn't have to work alone. Connect PerfChat with tools like Shopify, Zoho and Google Sheets to keep your workflows connected.
 
 ### Chat With Customers in Real Time
 
@@ -189,9 +189,9 @@ Manage WhatsApp campaigns for multiple clients, generate leads, automate follow-
 ![Why Get WhatsApp Business API with PerfChat?: illustration](https://app.performancemktg.net/covers/blog-official-whatsapp-business-api-5.webp)
 Getting started with WhatsApp API doesn't have to be complicated. PerfChat keeps the setup simple and helps you get going without the usual hassle.
 
-### Official WhatsApp API
+### Built on the Official Platform
 
-Get access to the official WhatsApp Business API and build your customer communication on a trusted platform.
+Connect your number to Meta's WhatsApp Business Platform through PerfChat and send messages that follow WhatsApp's policies.
 
 ### Free to Get Started
 

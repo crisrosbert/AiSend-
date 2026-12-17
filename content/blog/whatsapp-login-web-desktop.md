@@ -20,7 +20,7 @@ coverMobile: https://app.performancemktg.net/covers/blog-whatsapp-login-web-desk
 
 - If you fail to sign in, make sure that your internet connection works, update your WhatsApp app, clear browser cache, or connect the device once again.
 
-- For businesses needing bulk messages, automation, multi-agent support, analytics, bots, integrations or Click-to-WhatsApp Ads, [WhatsApp Business API](/blog/official-whatsapp-business-api) is available through Performancemktg.
+- For businesses needing bulk messages, automation, multi-agent support, analytics, bots, integrations or Click-to-WhatsApp Ads, [WhatsApp Business API](/blog/official-whatsapp-business-api) is available through PerfChat.
 
 Setting up WhatsApp on your computer is easy if you know the process. This guide explains how to log in to WhatsApp on Android, iPhone, and PC, and how to use it with or without your phone.
 
@@ -260,7 +260,7 @@ For example, the WhatsApp Business App:
 
 - Does not allow clickable buttons in messages.
 
-- Does not offer the option to get a WhatsApp Blue Tick.
+- Does not offer a path to the verified badge (the blue tick), which Meta grants.
 
 These limits can make it harder to manage WhatsApp as your business grows.
 
@@ -308,7 +308,7 @@ Once the API is set up, businesses can:
 
 5.  Run Click-to-WhatsApp Ads and bring customers directly to WhatsApp.
 
-6.  Apply for a WhatsApp Blue Tick if they meet Meta's requirements.
+6.  Apply for the verified badge. Meta decides who is eligible.
 
 These features make it easier to manage customer communication as your business grows.
 

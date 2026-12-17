@@ -59,7 +59,7 @@ Check these before you sign up:
 
 - **Official status.** Confirm they are an approved Meta partner. Ask for proof.
 - **Pricing clarity.** Understand the platform fee and the per-message cost charged by Meta.
-- **Free plan or trial.** Test before you commit.
+- **Free plan.** Test before you commit.
 - **Ease of use.** Can your team run a campaign without a developer?
 - **Inbox and automation.** Do you need chatbots and team routing?
 - **Support.** Local-language and quick support matters.

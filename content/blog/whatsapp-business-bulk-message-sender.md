@@ -40,7 +40,7 @@ Details: unofficial vs official WhatsApp API.
 
 ## How official bulk messaging works in PerfChat
 
-1. **Connect your number** to the official WhatsApp Business API through PerfChat. See [what a BSP does](/blog/whatsapp-business-solution-provider-bsp).
+1. **Connect your number** to the official WhatsApp Business API through PerfChat, an independent product built on the WhatsApp Business Platform. See [what a BSP does](/blog/whatsapp-business-solution-provider-bsp).
 2. **Import your contacts** from a CSV or your CRM, with opt-in.
 3. **Create a template** with personalisation, a CTA or quick-reply buttons.
 4. **Submit it for approval.** Meta reviews templates.
@@ -110,7 +110,7 @@ Yes. Opt-in protects your quality rating and follows the Business Messaging Poli
 Yes, in approved templates. Supported formats depend on the template type.
 
 **Is there a free way to send bulk WhatsApp messages?**
-PerfChat offers a free plan and trial, and Meta may charge per message for some message types.
+PerfChat offers a free plan, and Meta may charge per message for some message types.
 
 ## Send your first official bulk campaign
 

@@ -331,7 +331,7 @@ The WhatsApp Business API is useful when you:
 
 - Want detailed campaign reports
 
-- Need to retarget based on customer behavior.
+- Want to follow up based on who read or replied.
 
 - Require chatbots or automated replies.
 
@@ -465,15 +465,11 @@ Having a good history of messaging can go a long way to increasing the sending c
 
 Make sure that you are aware of your messaging cap on Meta prior to starting your campaign.
 
-## How to Send Retargeting WhatsApp Broadcast Campaigns?
+## How to Send Follow-up WhatsApp Broadcast Campaigns?
 
-Follow-up is not always the same for everyone. Retargeting allows you to create another broadcast depending on how customers have reacted to your initial campaign. For example, you can target people who:
+Follow-up is not always the same for everyone. In PerfChat you can filter a campaign's recipients by status, export the list and send another broadcast to the people it fits. For example, you can follow up with people who:
 
 - Read your previous message.
-
-- Clicked a CTA.
-
-- Received the message but did not read it.
 
 - Replied to your campaign.
 
@@ -481,7 +477,7 @@ You can then send a more relevant follow-up.
 
 For example:
 
-**Clicked the offer but did not buy?**
+**Read the offer but did not reply?**
 
 Send a reminder with the offer, product details, or a limited-time CTA.
 

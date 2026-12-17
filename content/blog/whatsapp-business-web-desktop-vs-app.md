@@ -338,9 +338,9 @@ Follow these simple tips to manage customer chats better.
 
 - Use greeting messages and chatbots to save time.
 
-## How Performancemktg Can Improve WhatsApp Business Communication
+## How PerfChat Can Improve WhatsApp Business Communication
 
-WhatsApp Business Web is enough for handling regular customer chats. But when the number of conversations starts growing, things can get harder to manage. Teams may need automation, customer data, and a better way to track their work. Performance mktg can help businesses handle these tasks through WhatsApp.
+WhatsApp Business Web is enough for handling regular customer chats. But when the number of conversations starts growing, things can get harder to manage. Teams may need automation, customer data, and a better way to track their work. PerfChat can help businesses handle these tasks through WhatsApp.
 
 ### Shared Team Inbox
 

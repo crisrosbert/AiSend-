@@ -14,9 +14,9 @@ Got a long customer list? No need to message everyone one by one. With PerfChat,
 
 One campaign. Multiple customers. Less manual work.
 
-**Powered by the Official WhatsApp Business API**
+**Built on the WhatsApp Business Platform.** PerfChat is an independent product. It is not affiliated with Meta or WhatsApp.
 
-**Start for Free** | **Book a Demo**
+[Start on the Free plan](/signup) | [Book a Demo](/contact)
 
 ## Why Are Businesses Choosing WhatsApp Marketing?
 
@@ -62,7 +62,7 @@ Check delivery, reads, clicks, and replies from your campaign dashboard. You can
 
 ### Give Interested Customers Another Nudge
 
-Some customers may read your message. Others may click or reply. Retarget these audiences with a follow-up campaign based on what they did.
+Some customers will read your message and others will reply. Filter a campaign's recipients by delivered, read or replied, export that list, and send a follow-up to the people it fits.
 
 ### Connect WhatsApp to Your Workflow
 
@@ -186,9 +186,9 @@ Yes. You are able to send bulk WhatsApp messages using the WhatsApp business API
 
 Yes, because sending spam messages or violating WhatsApp’s rules can get your number blocked.
 
-### Ca PerfChat Connect With Other Business Tools?
+### Can PerfChat Connect With Other Business Tools?
 
-Yes. PerfChat platform enables integration between WhatsApp with tools like CRM and eCommerce. It assists manage customer communication and automate workflows.
+Yes. PerfChat connects with tools such as Shopify, Zoho and Google Sheets, so you can bring in contacts and keep your workflows linked.
 
 ### How Much Does It Cost to Send Bulk WhatsApp Messages?
 

@@ -282,7 +282,7 @@ Lead-driven. Use click-to-WhatsApp ads for free entry windows, then nurture insi
 
 Use this checklist when you shortlist providers.
 
-1. **Official partner status.** Confirm that the provider is an approved Meta partner so your number and data stay compliant.
+1. **Official platform.** Confirm that the provider runs on Meta's WhatsApp Business Platform, not an unofficial tool that puts your number at risk.
 2. **Transparent pricing.** Message charges must appear as their own line.
 3. **Inbox quality.** Look for assignment rules, labels, notes and fast search.
 4. **Campaign tools.** Segmentation, scheduling, retries and delivery reports.
@@ -291,7 +291,7 @@ Use this checklist when you shortlist providers.
 7. **Support in your language and time zone.** Fast help matters most during template rejections and number issues.
 8. **Data ownership.** You should be able to export contacts and conversations.
 9. **Security.** Role-based access, two-step login and audit logs for teams.
-10. **Trial or demo.** A short test with your real use case beats any feature page.
+10. **Free plan or demo.** A short test with your real use case beats any feature page.
 
 If you are still choosing between the free WhatsApp Business app and the API, remember that the app suits one phone and a handful of chats, while the API is built for team inboxes, automation and campaigns at scale.
 

@@ -114,15 +114,7 @@ Here are some of its features that you may use:
 
 - CRM integrations
 
-Meta supports two API options:
-
-1. WhatsApp On-Premise API
-
-2. WhatsApp Cloud API
-
-#### WhatsApp On-Premise API
-
-For On-Premise API, the company or the solution provider is responsible for handling the infrastructure. It offers more control to the business, but it requires a technically challenging setup.
+Meta offers the WhatsApp Business Platform through its Cloud API. (The older On-Premise API has been retired.)
 
 #### WhatsApp Cloud API
 
@@ -158,7 +150,7 @@ The business can connect directly to the Cloud API using Meta or a supported pla
 
 There are several automated WhatsApp applications available on the market. All offer different functions for marketing, sales and customer service.
 
-Before deciding on an application that would fit your needs, do not hesitate to have a free trial period or request a demo first.
+Before deciding on an application that would fit your needs, try a free plan or request a demo first.
 
 In case you require an easy method for automating your WhatsApp marketing and customer communications, PerfChat is here to help.
 
@@ -294,15 +286,13 @@ The response of a customer initiates the next step automatically. For instance, 
 
 AI can understand the meaning of the customer rather than focusing on the words used by the customer. For instance, "Where is my order?" and "When will my package arrive?" carry the same meaning. An AI-driven bot can act accordingly.
 
-### 4. Invoicing
+### 4. Invoices and payment reminders
 
-You can connect your sales workflow with invoicing.
+You can send invoice and payment reminder messages using approved templates, personalised with the customer's name, amount and due date.
 
-Customer details can be used to create and send personalised invoices through the automated workflow.
+### 5. Customer feedback
 
-### 5. Net Promoter Score
-
-Customers can be asked for a rating of their experience after the conversation or sale. This will provide you with valuable information regarding customer service.
+Customers can be asked for a rating of their experience after the conversation or sale, for example with a short WhatsApp Flow survey. This will provide you with valuable information regarding customer service.
 
 ### 6. Personalised messages
 

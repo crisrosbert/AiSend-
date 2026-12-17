@@ -1,5 +1,6 @@
 'use client';
 import { TemplateLibrary } from './template-library';
+import './template-dialog.css';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, Trash2, Loader2, RefreshCw, Link2, Upload, Phone, ExternalLink, MessageSquareReply } from 'lucide-react';
@@ -422,7 +423,7 @@ export function TemplateManager() {
 
       {/* New Template Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden bg-white border-[#e7ece9] p-0 sm:max-w-lg">
+        <DialogContent className="tpl-dialog flex max-h-[92vh] flex-col gap-0 overflow-hidden bg-white border-[#e7ece9] p-0 sm:max-w-3xl">
           <DialogHeader className="border-b border-[#e7ece9] px-4 pt-4 pb-3">
             <DialogTitle className="text-[#0c1f17]">New Message Template</DialogTitle>
             <DialogDescription className="text-slate-500">
@@ -508,7 +509,12 @@ export function TemplateManager() {
               <Label className="text-slate-700">Header Type</Label>
               <Select
                 value={form.header_type}
-          onValueChange={(val) => setForm({ ...form, header_type: val && val !== 'none' ? val : '' })}
+          onValueChange={(val) => {
+            const next = val && val !== 'none' ? val : '';
+            setForm({ ...form, header_type: next });
+            // Image/video headers open straight on "Upload a file" so no extra click is needed.
+            if (next === 'image' || next === 'video') setMediaMode('upload');
+          }}
               >
                 <SelectTrigger className="w-full bg-white border-[#e7ece9] text-[#0c1f17]">
                   <SelectValue placeholder="None" />
@@ -570,17 +576,27 @@ export function TemplateManager() {
                     className="border-[#e7ece9] bg-white text-[#0c1f17] placeholder:text-slate-400"
                   />
                 ) : (
-                  <Input
-                    type="file"
-                    accept={form.header_type === 'image' ? 'image/*' : 'video/*'}
-                    disabled={mediaUploading}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = '';
-                      if (file) void handleMediaUpload(file);
-                    }}
-                    className="border-[#e7ece9] bg-white text-[#0c1f17]"
-                  />
+                  <div className="tpl-upload">
+                    <input
+                      id="tpl-media-file"
+                      type="file"
+                      className="tpl-upload-input"
+                      accept={form.header_type === 'image' ? 'image/*' : 'video/*'}
+                      disabled={mediaUploading}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) void handleMediaUpload(file);
+                      }}
+                    />
+                    <label htmlFor="tpl-media-file" className="tpl-upload-btn" aria-disabled={mediaUploading}>
+                      <Upload className="h-4 w-4" />
+                      {mediaUploading ? 'Uploading…' : form.header_content ? `Replace ${form.header_type}` : `Choose ${form.header_type}`}
+                    </label>
+                    <span className="tpl-upload-hint">
+                      {form.header_content ? 'Uploaded. You can replace it.' : `${form.header_type === 'image' ? 'JPG or PNG' : 'MP4'}, up to 16 MB`}
+                    </span>
+                  </div>
                 )}
                 {mediaUploading && (
                   <p className="text-[11px] text-slate-400 flex items-center gap-1">

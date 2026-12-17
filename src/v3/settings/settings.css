@@ -8,9 +8,9 @@
 .st3-loading{display:flex;align-items:center;justify-content:center;height:16rem;font-size:14px;color:var(--ink-3)}
 
 /* ── stage ── */
-.st3-glass{position:relative;border-radius:34px;padding:22px;overflow:hidden;min-height:calc(100vh - 120px);background:linear-gradient(135deg,#F3C9A3,#CFC0F2 55%,#A9DCC8);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 40px rgba(17,27,33,.08)}
+.st3-glass{position:relative;border-radius:34px;padding:22px;overflow:hidden;min-height:calc(100vh - 120px);background:linear-gradient(135deg,#FFFFFF,#E6E0FA 52%,#B9E6D2);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 40px rgba(17,27,33,.08)}
 .st3-blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.95;pointer-events:none}
-.st3-blob.b1{width:360px;height:360px;background:#F08F55;left:-90px;top:-80px}
+.st3-blob.b1{width:360px;height:360px;background:#FFFFFF;left:-90px;top:-80px}
 .st3-blob.b2{width:400px;height:400px;background:#8B73E6;right:-100px;top:35%}
 .st3-blob.b3{width:340px;height:340px;background:#3FBF94;left:30%;bottom:-120px}
 .st3-gin{position:relative;display:grid;gap:18px}

@@ -13,6 +13,8 @@
 .st3-blob.b1{width:360px;height:360px;background:#FFFFFF;left:-90px;top:-80px}
 .st3-blob.b2{width:400px;height:400px;background:#8B73E6;right:-100px;top:35%}
 .st3-blob.b3{width:340px;height:340px;background:#3FBF94;left:30%;bottom:-120px}
+/* The purple and green spots are switched off: the page keeps one calm gradient. */
+.st3-blob.b2,.st3-blob.b3{display:none}
 .st3-gin{position:relative;display:grid;gap:18px}
 
 /* ── glass surface + header ── */

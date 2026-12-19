@@ -100,8 +100,8 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Meta / WhatsApp:</strong> to deliver messages through the WhatsApp Business Platform.</li>
         <li><strong>OpenAI and Google (Gemini):</strong> AI providers that process customer message text and conversation context when a business enables AI agents, to generate replies.</li>
-        <li><strong>Supabase:</strong> our database and authentication provider, which stores account data, contacts, conversations and messages.</li>
-        <li><strong>Our hosting provider:</strong> which runs the application and processes requests and logs on our behalf.</li>
+        <li><strong>Supabase:</strong> our database and authentication provider, which stores account data, contacts, conversations and messages. Our database is hosted in Tokyo, Japan.</li>
+        <li><strong>Our hosting provider (Vercel):</strong> which runs the application and processes requests and logs on our behalf.</li>
         <li><strong>Razorpay:</strong> our payment processor, for subscription payments.</li>
         <li><strong>Google (only if you enable the Google Sheets integration):</strong> to write lead rows to your spreadsheet.</li>
         <li><strong>Authorities</strong> when required by law or to protect rights and safety.</li>
@@ -114,7 +114,8 @@ export default function PrivacyPage() {
       <h3>Transfers outside India</h3>
       <p>
         Some of these providers (including Meta, OpenAI, Google and Supabase) store or process data
-        on servers located outside India. By using the Service you understand that your data, and
+        on servers located outside India (for example, our database is hosted by Supabase in Tokyo,
+        Japan). By using the Service you understand that your data, and
         your customers&apos; message data, may be transferred to and processed in other countries.
         We transfer data only to the providers listed above and only to deliver the Service.
       </p>

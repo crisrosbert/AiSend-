@@ -22,6 +22,13 @@ const MASKED_TOKEN = '••••••••••••••••';
 type ConnectionStatus = 'connected' | 'disconnected' | 'unknown';
 type ResetReason = 'token_corrupted' | 'meta_api_error' | 'reconnect_required' | null;
 
+
+/** The top-bar badge caches its status for 5 minutes in this tab; drop it
+ *  after a save or disconnect so the badge re-checks on the next page. */
+function clearHeaderWaStatus() {
+  try { sessionStorage.removeItem('aisend_wa_status'); } catch {}
+}
+
 export function WhatsAppConfig() {
   const supabase = createClient();
   const { user, loading: authLoading } = useAuth();
@@ -232,6 +239,10 @@ export function WhatsAppConfig() {
       toast.success(data.phone_info?.verified_name
         ? `Connected to ${data.phone_info.verified_name}`
         : 'Configuration saved successfully');
+      if (data.subscribe_warning) {
+        toast.warning(`Saved, but incoming messages may not arrive yet: ${data.subscribe_warning}`);
+      }
+      clearHeaderWaStatus();
       if (user) await fetchConfig(user.id);
     } catch (err) {
       console.error('Save error:', err);
@@ -279,6 +290,7 @@ export function WhatsAppConfig() {
           ? 'WhatsApp disconnected. Your contacts and messages are kept.'
           : 'WhatsApp disconnected on our side. Your contacts and messages are kept. (We could not notify Meta; remove this app from your WhatsApp Business settings if needed.)',
       );
+      clearHeaderWaStatus();
       setAccessToken(''); setVerifyToken('');
       setTokenEdited(false); setConnectionStatus('disconnected');
       setResetReason(null); setStatusMessage('');

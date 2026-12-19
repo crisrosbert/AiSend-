@@ -135,6 +135,24 @@ export async function GET() {
 }
 
 /**
+ * POST /{waba_id}/subscribed_apps. Returns null on success, or a short
+ * message for the user when Meta refused or could not be reached.
+ */
+async function subscribeAppToWaba(wabaId: string, accessToken: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${GRAPH_BASE_URL}/${encodeURIComponent(wabaId)}/subscribed_apps`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (res.ok) return null
+    const e = await res.json().catch(() => ({}))
+    return e?.error?.message || 'Could not subscribe the app to your WhatsApp Business Account.'
+  } catch {
+    return 'Could not subscribe the app to your WhatsApp Business Account (network).'
+  }
+}
+
+/**
  * POST /api/whatsapp/config
  *
  * Saves or updates the WhatsApp config for the authenticated user.
@@ -263,7 +281,17 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, phone_info: phoneInfo })
+    // Subscribe our app to the WABA so replies, opt-outs and delivery
+    // statuses reach the webhook. Embedded Signup already does this; a
+    // manual save must too, because "Disconnect WhatsApp" unsubscribes the
+    // app from the WABA. Best effort: the credentials are saved either way.
+    const subscribeWarning = waba_id ? await subscribeAppToWaba(waba_id, access_token) : null
+
+    return NextResponse.json({
+      success: true,
+      phone_info: phoneInfo,
+      ...(subscribeWarning ? { subscribe_warning: subscribeWarning } : {}),
+    })
   } catch (error) {
     console.error('Error in WhatsApp config POST:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

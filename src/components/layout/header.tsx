@@ -89,7 +89,9 @@ function WhatsappStatusPill() {
       const raw = sessionStorage.getItem(WA_STATUS_KEY);
       if (raw) {
         const c = JSON.parse(raw) as { s: WaState; t: number };
-        if (Date.now() - c.t < WA_STATUS_TTL_MS && (c.s === "connected" || c.s === "disconnected")) {
+        // Only a "connected" answer is reused: a cached "disconnected" would
+        // hide a connection the user has just made.
+        if (Date.now() - c.t < WA_STATUS_TTL_MS && c.s === "connected") {
           setState(c.s);
           return;
         }
@@ -105,7 +107,10 @@ function WhatsappStatusPill() {
         if (transient) { setState("unknown"); return; }
         const s: WaState = p && p.connected === true ? "connected" : "disconnected";
         setState(s);
-        try { sessionStorage.setItem(WA_STATUS_KEY, JSON.stringify({ s, t: Date.now() })); } catch {}
+        try {
+          if (s === "connected") sessionStorage.setItem(WA_STATUS_KEY, JSON.stringify({ s, t: Date.now() }));
+          else sessionStorage.removeItem(WA_STATUS_KEY);
+        } catch {}
       })
       .catch(() => { if (alive) setState("unknown"); });
     return () => { alive = false; };
